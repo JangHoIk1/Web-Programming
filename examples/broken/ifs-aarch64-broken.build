@@ -1,0 +1,48 @@
+###############################################################################
+# ifs-lens example — an image with the mistakes that cost a flash cycle.
+#
+#   ifs-lens analyze examples/broken/ifs-aarch64-broken.build \
+#       --sysroot examples/sysroot-fixture --max-size 1M
+#
+# Five things are wrong on purpose, and each one is a message mkifs only gives
+# you after it has already refused the build:
+#
+#   1. devnp-emac0 is a typo: nothing with that name is in $QNX_TARGET
+#   2. libc.so is listed twice
+#   3. [preserve] is not a mkifs attribute
+#   4. ping needs libsocket.so.1, and libsocket is not in the image
+#   5. the script starts ntpd, which is not in the image
+#   plus a stray x86_64 binary and an image that is over the 1 MiB budget
+###############################################################################
+
+[search=${QNX_TARGET}/${PROCESSOR}/boot/sys:${QNX_TARGET}/${PROCESSOR}/sbin:${QNX_TARGET}/${PROCESSOR}/usr/sbin:${QNX_TARGET}/${PROCESSOR}/bin:${QNX_TARGET}/${PROCESSOR}/usr/bin:${QNX_TARGET}/${PROCESSOR}/lib]
+
+[virtual=aarch64le,elf] .bootstrap = {
+    startup-aarch64-qemu-virt -v
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/lib/dll
+    [pri=13] procnto-v8
+}
+
+[+script] .script = {
+    devc-ser8250 -e -b115200 0x9000000,33 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+    display_msg "Welcome"
+    slogger2 &
+    ntpd -d &
+    ping -c 1 127.0.0.1
+}
+
+libc.so
+libc.so
+libslog2.so
+libz.so
+
+[preserve]
+devnp-emac0
+[uid=5 gid=5] dumper
+slogger2
+devc-ser8250
+display_msg
+ping
+stray-tool

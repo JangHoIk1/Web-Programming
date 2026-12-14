@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifs-lens"
+version = "1.0.0"
+description = "Static analyzer for QNX SDP 8.0 system image buildfiles (mkifs input)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Hoik Jang" }]
+keywords = ["qnx", "mkifs", "ifs", "rtos", "buildfile", "embedded"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: System :: Operating System Kernels",
+]
+dependencies = []
+
+[project.scripts]
+ifs-lens = "ifs_lens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

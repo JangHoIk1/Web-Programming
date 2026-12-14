@@ -1,0 +1,47 @@
+###############################################################################
+# ifs-lens example — QEMU virt, aarch64, QNX SDP 8.0 (QNX Everywhere)
+#
+#   mkifs -v examples/qemu-aarch64.build ifs-qemu-aarch64.ifs
+#   ifs-lens analyze examples/qemu-aarch64.build --sysroot examples/sysroot-fixture
+#
+# The shape of a bootable image: a .bootstrap section with the startup binary
+# and procnto, a startup script, and the modules that script starts. Point
+# --sysroot at your own $QNX_TARGET to check the real tree.
+###############################################################################
+
+[search=${QNX_TARGET}/${PROCESSOR}/boot/sys:${QNX_TARGET}/${PROCESSOR}/sbin:${QNX_TARGET}/${PROCESSOR}/usr/sbin:${QNX_TARGET}/${PROCESSOR}/bin:${QNX_TARGET}/${PROCESSOR}/usr/bin:${QNX_TARGET}/${PROCESSOR}/lib:${QNX_TARGET}/${PROCESSOR}/lib/dll:${QNX_TARGET}/${PROCESSOR}/usr/lib]
+
+[virtual=aarch64le,elf] .bootstrap = {
+    startup-aarch64-qemu-virt -v
+    PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin LD_LIBRARY_PATH=/proc/boot:/lib:/lib/dll:/usr/lib
+    [pri=13] procnto-v8
+    [+session] pdebug -s 1024 -n"::1"
+}
+
+[+script] .script = {
+    devc-ser8250 -e -b115200 0x9000000,33 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+    display_msg "Welcome to QNX 8.0 on QEMU virt"
+    slogger2 &
+    dumper &
+    pipe &
+    if_up -p lo
+}
+
+# The runtime the image needs: libc, the logging and socket libraries.
+libc.so
+libslog2.so
+libsocket.so
+libz.so
+
+# Every dynamically linked binary loads through the loader named here.
+[type=link] /usr/lib/ldqnx.so.2=libc.so
+
+# The modules the startup script starts.
+devc-ser8250
+display_msg
+slogger2
+dumper
+pipe
+if_up
