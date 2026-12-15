@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청약 가점 계산기 — 내 통장의 84점</title>
+<meta name="description" content="무주택기간·부양가족수·청약통장 가입기간으로 민영주택 일반공급 청약 가점(84점 만점)을 30초에 계산합니다.">
+<style>
+  :root{
+    --ink:#12211c; --ink-2:#4a5b55; --line:#dfe6e2; --bg:#f6f8f7;
+    --green:#0f7a5a; --green-2:#e6f3ee; --gold:#b07a1e; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:28px 20px 64px}
+  header h1{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.02em}
+  header p{margin:0;color:var(--ink-2);font-size:.94rem}
+  .badge{display:inline-block;margin-top:14px;padding:4px 10px;border:1px solid var(--line);
+    border-radius:999px;background:#fff;color:var(--ink-2);font-size:.78rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-weight:700;font-size:.95rem;margin-bottom:4px}
+  .hint{color:var(--ink-2);font-size:.8rem;margin:0 0 8px}
+  .row{display:flex;gap:10px;align-items:center}
+  input[type=number]{
+    -moz-appearance:textfield; appearance:textfield;
+    font:inherit; font-weight:600; color:var(--ink);
+    width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#fff;
+  }
+  input[type=number]:focus{outline:2px solid var(--green);outline-offset:1px}
+  .unit{color:var(--ink-2);font-size:.9rem;white-space:nowrap}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{font:inherit;font-size:.82rem;color:var(--green);background:var(--green-2);
+    border:1px solid #cfe9df;border-radius:999px;padding:6px 11px;cursor:pointer}
+  .chip:active{transform:scale(.97)}
+
+  .total{display:flex;align-items:flex-end;gap:8px;margin:0}
+  .total b{font-size:3rem;line-height:1;letter-spacing:-.03em}
+  .total span{color:var(--ink-2);font-size:.95rem;padding-bottom:6px}
+  .grade{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--gold);
+    background:#fdf7ea;border-radius:0 8px 8px 0;font-size:.9rem;color:#6b5320}
+  .bars{margin-top:16px}
+  .bar{margin-top:14px}
+  .bar .top{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px}
+  .bar .top em{font-style:normal;color:var(--ink-2)}
+  .track{height:10px;background:#eceff0;border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#0f7a5a,#3caa86);
+    width:0;transition:width .45s cubic-bezier(.2,.7,.3,1)}
+  .fill.gold{background:linear-gradient(90deg,#b07a1e,#d9a94a)}
+
+  .sim{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:.9rem;color:var(--ink-2)}
+  .sim b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:12px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--ink-2);font-weight:600}
+  details{margin-top:14px;font-size:.88rem;color:var(--ink-2)}
+  details summary{cursor:pointer;color:var(--green);font-weight:700}
+  footer{margin-top:26px;color:var(--ink-2);font-size:.8rem;text-align:center}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#eaf2ee;--ink-2:#a6b6b0;--line:#2b3a35;--bg:#101815;--card:#16211d;--green:#4fc39c;--green-2:#1d3a31}
+    input[type=number]{background:#101815;color:var(--ink)}
+    .grade{background:#2a2313;color:#e6c98b}
+    .track{background:#22302b}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>청약 가점 계산기</h1>
+    <p>무주택기간·부양가족수·청약통장 가입기간 세 항목으로 <b>민영주택 일반공급 가점(84점 만점)</b>을 계산합니다. 입력한 값은 어디에도 저장되지 않고 이 화면 안에서만 쓰입니다.</p>
+    <span class="badge">무가입 · 무광고 · 오프라인 동작</span>
+  </header>
+
+  <section class="card" aria-label="입력">
+    <div class="field">
+      <label for="homeless">무주택기간</label>
+      <p class="hint">만 30세(미혼) 또는 혼인신고일부터 계산합니다. 최대 15년까지 반영됩니다.</p>
+      <div class="row">
+        <input id="homeless" type="number" min="0" max="40" step="1" value="3" inputmode="numeric">
+        <span class="unit">년</span>
+        <input id="homelessM" type="number" min="0" max="11" step="1" value="0" inputmode="numeric">
+        <span class="unit">개월</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="family">부양가족수</label>
+      <p class="hint">본인을 제외한 수입니다. 배우자·자녀·부모 중 3년 이상 같은 주민등록등본에 있는 사람.</p>
+      <div class="row">
+        <input id="family" type="number" min="0" max="10" step="1" value="1" inputmode="numeric">
+        <span class="unit">명</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="account">청약통장 가입기간</label>
+      <p class="hint">가입일부터 신청일까지. 최대 15년까지 반영됩니다.</p>
+      <div class="row">
+        <input id="account" type="number" min="0" max="40" step="1" value="5" inputmode="numeric">
+        <span class="unit">년</span>
+        <input id="accountM" type="number" min="0" max="11" step="1" value="6" inputmode="numeric">
+        <span class="unit">개월</span>
+      </div>
+    </div>
+    <div class="quick">
+      <button class="chip" type="button" data-set="social">사회초년생 예시</button>
+      <button class="chip" type="button" data-set="newly">신혼 3년차 예시</button>
+      <button class="chip" type="button" data-set="long">장기 통장 예시</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="결과" aria-live="polite">
+    <p class="total"><b id="total">0</b><span>/ 84점</span></p>
+    <p class="grade" id="grade">값을 입력하면 결과가 바로 바뀝니다.</p>
+
+    <div class="bars">
+      <div class="bar">
+        <div class="top"><span>무주택기간</span><em><b id="s1">0</b> / 32점</em></div>
+        <div class="track"><div class="fill" id="b1"></div></div>
+      </div>
+      <div class="bar">
+        <div class="top"><span>부양가족수</span><em><b id="s2">0</b> / 35점</em></div>
+        <div class="track"><div class="fill" id="b2"></div></div>
+      </div>
+      <div class="bar">
+        <div class="top"><span>통장 가입기간</span><em><b id="s3">0</b> / 17점</em></div>
+        <div class="track"><div class="fill gold" id="b3"></div></div>
+      </div>
+    </div>
+
+    <p class="sim" id="sim"></p>
+
+    <table aria-label="점수표">
+      <thead><tr><th>무주택기간</th><th>점수</th><th>통장기간</th><th>점수</th></tr></thead>
+      <tbody id="grid"></tbody>
+    </table>
+
+    <details>
+      <summary>이 계산기가 반영하는 것과 반영하지 않는 것</summary>
+      <p>반영: 무주택기간 2~32점, 부양가족수 5~35점, 청약통장 가입기간 1~17점. 세 항목의 합이 84점입니다.</p>
+      <p>반영하지 않음: 특별공급(신혼부부·생애최초·다자녀 등)은 가점이 아니라 자격과 추첨으로 정해지므로 이 계산기의 대상이 아닙니다. 또한 실제 당첨 가점은 단지·평형·지역·해당 주택의 경쟁 상황에 따라 달라지며, 공고문의 자격 요건과 우선순위가 함께 적용됩니다.</p>
+    </details>
+  </section>
+
+  <footer>입력값은 서버로 전송되지 않습니다 · 청약 가점 계산기</footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // 무주택기간: 1년 미만 2점, 1년마다 2점, 15년 이상 32점
+  function scoreHomeless(months){
+    const years = Math.floor(months / 12);
+    return clamp(2 + 2 * years, 2, 32);
+  }
+  // 부양가족수(본인 제외): 0명 5점부터 1명마다 5점, 6명 이상 35점
+  function scoreFamily(n){
+    return clamp(5 + 5 * n, 5, 35);
+  }
+  // 통장 가입기간: 1년 미만 2점, 1년마다 1점, 15년 이상 17점
+  function scoreAccount(months){
+    const years = Math.floor(months / 12);
+    return clamp(2 + years, 1, 17);
+  }
+
+  function gradeText(t){
+    if (t >= 70) return "상위권입니다. 인기 지역 일반공급도 노려볼 만한 점수대예요.";
+    if (t >= 60) return "수도권 주요 단지에서 경쟁력이 있는 점수대입니다.";
+    if (t >= 50) return "지역과 단지에 따라 당첨 가능성이 갈리는 점수대입니다.";
+    if (t >= 40) return "청약 가능 지역을 넓히거나 특별공급 자격을 함께 보는 편이 좋습니다.";
+    return "가점보다 자격·추첨형 특별공급과 공공임대를 함께 보는 편이 현실적입니다.";
+  }
+
+  function readMonths(y, m){
+    const yy = clamp(parseInt(y.value || "0", 10) || 0, 0, 40);
+    const mm = clamp(parseInt(m.value || "0", 10) || 0, 0, 11);
+    return yy * 12 + mm;
+  }
+
+  function render(){
+    const months1 = readMonths($("homeless"), $("homelessM"));
+    const fam = clamp(parseInt($("family").value || "0", 10) || 0, 0, 10);
+    const months3 = readMonths($("account"), $("accountM"));
+
+    const s1 = scoreHomeless(months1), s2 = scoreFamily(fam), s3 = scoreAccount(months3);
+    const total = s1 + s2 + s3;
+
+    $("s1").textContent = s1; $("s2").textContent = s2; $("s3").textContent = s3;
+    $("total").textContent = total;
+    $("b1").style.width = (s1 / 32 * 100) + "%";
+    $("b2").style.width = (s2 / 35 * 100) + "%";
+    $("b3").style.width = (s3 / 17 * 100) + "%";
+    $("grade").textContent = gradeText(total);
+
+    // 1년 뒤 자동 시뮬레이션
+    const later = scoreHomeless(months1 + 12) + s2 + scoreAccount(months3 + 12);
+    const diff = later - total;
+    $("sim").innerHTML = diff > 0
+      ? "같은 조건으로 <b>1년만 더 기다리면 " + later + "점</b>(" + (diff > 0 ? "+" : "") + diff + ")이 됩니다. 다만 그 1년 동안 다른 조건은 그대로여야 합니다."
+      : "이미 세 항목 모두 상한에 닿아 있어, 기다려도 점수는 <b>" + total + "점</b> 그대로입니다.";
+  }
+
+  // 점수표 (무주택 / 통장)
+  (function buildGrid(){
+    const rows = [];
+    for (let y = 0; y <= 15; y++){
+      const h = scoreHomeless(y * 12);
+      const a = scoreAccount(y * 12);
+      rows.push("<tr><td>" + (y === 0 ? "1년 미만" : (y === 15 ? "15년 이상" : y + "년")) +
+        "</td><td>" + h + "</td><td>" + (y === 0 ? "1년 미만" : (y === 15 ? "15년 이상" : y + "년")) +
+        "</td><td>" + a + "</td></tr>");
+    }
+    $("grid").innerHTML = rows.join("");
+  })();
+
+  function apply(name){
+    const set = (id, v) => { $(id).value = v; };
+    if (name === "social"){ set("homeless", 1); set("homelessM", 6); set("family", 0); set("account", 2); set("accountM", 3); }
+    if (name === "newly"){ set("homeless", 3); set("homelessM", 2); set("family", 2); set("account", 5); set("accountM", 6); }
+    if (name === "long"){ set("homeless", 10); set("homelessM", 0); set("family", 3); set("account", 12); set("accountM", 0); }
+    render();
+  }
+
+  document.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => apply(btn.dataset.set));
+  });
+  ["homeless","homelessM","family","account","accountM"].forEach(id => {
+    $(id).addEventListener("input", render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
