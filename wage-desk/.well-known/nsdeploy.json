@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wage_desk",
+      "front_man": "wage_desk_guide",
+      "aliases": [
+        "wage_desk",
+        "wage_desk_guide"
+      ],
+      "url": "wage_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wage Desk · Korea's part-time pay rules, as code</title>
+<meta name="description" content="Work out 2026 Korean minimum-wage shortfalls, weekly holiday pay (주휴수당), annual leave and severance pay from the statute, in your browser. An open agentic website any agent can call.">
+<meta property="og:title" content="Wage Desk · Korea's 2026 part-time pay rules, as code">
+<meta property="og:description" content="Minimum wage, weekly holiday pay, annual leave and severance pay for part-time work in Korea, computed from the statutes by plain code — and callable by any agent.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5f5b'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap band-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-name">Wage Desk</span>
+      <span class="brand-sub">임금 데스크</span>
+    </a>
+    <nav class="band-nav" aria-label="Sections">
+      <a href="#checker">Check my pay</a>
+      <a href="#rules">Rules &amp; sources</a>
+      <a href="#agents">For agents</a>
+      <a href="#assistant">Ask</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Republic of Korea · 2026 rules · checked 2026-12-14</p>
+      <h1>What Korean wage law owes a part-timer, <em>worked out in code</em> — not by a model.</h1>
+      <p class="lede">
+        Enter the hours you agreed to and the hourly rate you are paid. The desk computes the
+        2026 minimum-wage gap, weekly holiday pay (주휴수당), accrued annual leave and severance
+        pay from the statutes it cites, then drafts the message that asks for the difference.
+        Nothing you type leaves your browser, and no AI key is needed to get the numbers.
+      </p>
+      <ul class="pills">
+        <li>No sign-in</li>
+        <li>Works without an AI key</li>
+        <li>Your hours stay in this tab</li>
+        <li>Callable by other agents</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="checker" class="section">
+    <div class="wrap grid">
+      <div class="panel">
+        <h2>Check my pay</h2>
+        <p class="hint">Use the hours and days written in your contract, not the hours you happened to work.</p>
+        <form id="check-form" novalidate>
+          <div class="field">
+            <label for="workplace-size">Workplace size <span class="ko">(상시 근로자)</span></label>
+            <select id="workplace-size" name="workplaceSize">
+              <option value="five-or-more">5 or more employees</option>
+              <option value="under-five">Fewer than 5 employees</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hourly-wage">Hourly wage <span class="ko">(시급, 원)</span></label>
+            <input id="hourly-wage" name="hourlyWage" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="10000">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="weekly-hours">Agreed hours a week</label>
+              <input id="weekly-hours" name="weeklyHours" type="number" inputmode="numeric" min="0" max="52" step="1" value="20">
+            </div>
+            <div class="field">
+              <label for="weekly-days">Days a week</label>
+              <input id="weekly-days" name="weeklyDays" type="number" inputmode="numeric" min="1" max="7" step="1" value="4">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="months-service">Months worked</label>
+              <input id="months-service" name="monthsService" type="number" inputmode="numeric" min="0" max="480" step="1" value="8">
+            </div>
+            <div class="field">
+              <label for="unused-leave">Unused leave days this year</label>
+              <input id="unused-leave" name="unusedLeaveDays" type="number" inputmode="numeric" min="0" max="30" step="1" value="0">
+            </div>
+          </div>
+          <div class="field check">
+            <input id="is-probation" name="isProbation" type="checkbox">
+            <label for="is-probation">In the first 3 months of probation, on a contract of a year or more <span class="ko">(수습)</span></label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Calculate</button>
+            <button type="button" id="draft-letter" class="ghost">Draft the message to my employer</button>
+          </div>
+          <p id="form-message" class="form-message" role="status"></p>
+        </form>
+        <p class="fineprint">
+          Wage Desk · Seoul, Republic of Korea<br>
+          The desk answers from the statutes listed under <a href="#rules">Rules &amp; sources</a>. It is not legal advice.
+        </p>
+      </div>
+
+      <div class="panel results" aria-live="polite">
+        <div class="results-head">
+          <h2>Result</h2>
+          <p id="result-asof" class="asof">As of today</p>
+        </div>
+        <div class="summary">
+          <p class="summary-label">Pay for a month at these hours</p>
+          <p id="summary-total" class="summary-amount">—</p>
+          <p id="summary-detail" class="summary-detail">—</p>
+        </div>
+        <p id="result-note" class="result-note"></p>
+        <div class="cards">
+          <article class="card">
+            <h3>Minimum wage</h3>
+            <p id="card-minimum" class="card-amount">—</p>
+            <p id="card-minimum-reason" class="card-reason"></p>
+          </article>
+          <article class="card">
+            <h3>Weekly holiday pay <span class="ko">주휴수당</span></h3>
+            <p id="card-holiday" class="card-amount">—</p>
+            <p id="card-holiday-reason" class="card-reason"></p>
+          </article>
+          <article class="card">
+            <h3>Annual leave <span class="ko">연차</span></h3>
+            <p id="card-leave" class="card-amount">—</p>
+            <p id="card-leave-reason" class="card-reason"></p>
+          </article>
+          <article class="card">
+            <h3>Severance pay <span class="ko">퇴직금</span></h3>
+            <p id="card-severance" class="card-amount">—</p>
+            <p id="card-severance-reason" class="card-reason"></p>
+          </article>
+        </div>
+        <p id="result-scope" class="scope-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="letter" class="section letter" hidden>
+    <div class="wrap">
+      <h2>The message to your employer</h2>
+      <p class="hint">
+        Written by the desk's own code from the numbers above. Read it, change what is wrong,
+        and send it yourself: the desk never sends anything for you.
+      </p>
+      <pre id="letter-text" class="letter-text"></pre>
+      <div class="actions">
+        <button type="button" id="copy-letter" class="primary">Copy the message</button>
+      </div>
+      <p id="copy-status" class="form-message" role="status"></p>
+    </div>
+  </section>
+
+  <section id="rules" class="section">
+    <div class="wrap">
+      <h2>Rules &amp; sources</h2>
+      <p class="hint">
+        Each line is the rule the desk used, the article it comes from, and where to check it.
+        Rules checked on <span id="rules-checked">2026-12-14</span>; the published rule card is
+        <a href="wage-rules-2026.json">wage-rules-2026.json</a>.
+      </p>
+      <div id="rules-list" class="rules-list"></div>
+      <div class="panel scope">
+        <h3>What the desk does not do</h3>
+        <ul id="scope-list" class="scope-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents" class="section">
+    <div class="wrap">
+      <h2>For agents</h2>
+      <p class="hint">
+        Wage Desk is an open agentic website: its agent network is public data, and other
+        sites' agents can call the desk for the same answer the page shows.
+      </p>
+      <div class="agent-grid">
+        <div class="panel">
+          <h3>Call this desk</h3>
+          <p class="label">Network URL</p>
+          <p class="mono" id="network-url">—</p>
+          <p class="label">Reads shared with every site</p>
+          <ul class="plain-list">
+            <li><code>compute_entitlements</code> — the four amounts for a profile you pass; changes nothing here.</li>
+            <li><code>get_rules</code> — the 2026 rule card and the citations behind it.</li>
+          </ul>
+          <p class="fineprint">
+            A caller's visitor agrees on a consent card before the call. The desk's own page
+            data — what this visitor typed — is never shared.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Published files</h3>
+          <ul class="plain-list">
+            <li><a href="agent-manifest.json">agent-manifest.json</a></li>
+            <li><a href="wage_desk.network.json">wage_desk.network.json</a> — the network, with every instruction in the open</li>
+            <li><a href="wage-rules-2026.json">wage-rules-2026.json</a> — the rule card</li>
+            <li><a href="links.json">links.json</a></li>
+          </ul>
+          <p class="label">Questions this desk answers</p>
+          <ul id="sample-queries" class="plain-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="assistant" class="section assistant" aria-labelledby="assistant-heading">
+    <div class="wrap">
+      <div class="assistant-head">
+        <h2 id="assistant-heading">Ask Wage Desk</h2>
+        <p>
+          The assistant explains a rule, asks for the details it is missing, works the numbers
+          with the same code as the page, and drafts the message. Bring your own AI provider key;
+          without one, the page above still computes everything.
+        </p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The desk never sends a message to anyone on your behalf.</p>
+      </div>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap foot-inner">
+    <p>Wage Desk · an open agentic website built for the Open Agentic Web Challenge · MIT licence</p>
+    <p class="fineprint">Information, not legal advice. For a dispute, the local labour office (1350) or a labour attorney decides.</p>
+  </div>
+</footer>
+</body>
+</html>
