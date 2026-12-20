@@ -78,7 +78,8 @@ Full detail: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · JetBrains tooling:
 
 ## Live demo (synthetic demo data)
 
-**Public demo:** https://janghoik1.github.io/JangHoIk1/skywatch/
+**Public demo:** https://janghoik1.github.io/JangHoIk1/skywatch/  
+**Demo video (2:52, YouTube):** https://youtu.be/zEjvgo95HBg
 
 The GRID data licence forbids redistributing the data or datasets derived from it, so the public
 site runs the **exact same app** on a small **synthetic demo dataset** (fictional teams and
