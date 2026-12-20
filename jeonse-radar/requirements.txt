@@ -1,0 +1,4 @@
+flask>=3.0
+requests>=2.31
+# Pillow is only needed to regenerate the synthetic sample pages (scripts/make_samples.py)
+pillow>=10.0

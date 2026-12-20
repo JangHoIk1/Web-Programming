@@ -1,3 +1,10 @@
+# Projects in this repository
+
+* **[ifs-lens](.)** — QNX SDP 8.0 system-image buildfile static analyzer (QNX Global Hackathon 2026).
+* **[jeonse-radar/](./jeonse-radar)** — Jeonse Radar: a pre-signing lease-contract red-flag audit for Korean renters, built on Nebius Token Factory (NVIDIA Nemotron 3.5 Super VL + DeepSeek V4.1 Flash) with Tavily live grounding (Nebius AI Builder Hackathon).
+
+---
+
 # ifs-lens
 
 **A static analyzer for QNX SDP 8.0 system image buildfiles — the file you hand to `mkifs`.**

@@ -1,0 +1,89 @@
+{
+  "_note": "PLACEHOLDER for UI development — replaced by the captured live run.",
+  "meta": {
+    "language": "en",
+    "generated_at": "2026-12-20T11:00:00+00:00",
+    "seconds": 0.1,
+    "models": {
+      "vision_and_reasoning": "nvidia/Nemotron-3.5-Super-VL",
+      "second_opinion": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    },
+    "provider": "Nebius Token Factory (api.tokenfactory.nebius.com/v1)",
+    "references_source": "offline",
+    "market_price_krw": 380000000,
+    "second_opinion_error": null,
+    "calls": []
+  },
+  "facts": {
+    "pages": [
+      {"page": 1, "document_type": "lease_contract", "readable": true, "note": null},
+      {"page": 2, "document_type": "lease_contract", "readable": true, "note": null},
+      {"page": 3, "document_type": "registry_extract", "readable": true, "note": null}
+    ],
+    "lessor": {"name": "김철수", "id_prefix": "700101", "address": "서울특별시 영등포구 선유로 100, 3층", "phone": null, "capacity": null},
+    "lessee": {"name": "이영희", "id_prefix": "010101", "address": "서울특별시 마포구 월드컵로 10, 201호", "phone": null},
+    "property": {"address": "서울특별시 영등포구 선유로 100", "building": "101동", "unit": "1203호", "area_m2": 59.82, "property_type": "apartment"},
+    "terms": {"deposit_krw": 250000000, "monthly_rent_krw": 0, "start_date": "2026-12-30", "end_date": "2028-12-29", "contract_date": "2026-12-20"},
+    "payments": [
+      {"label": "계약금", "amount_krw": 25000000, "due_date": "2026-12-20"},
+      {"label": "잔금", "amount_krw": 225000000, "due_date": "2026-12-30"}
+    ],
+    "special_clauses": [
+      {"number": "제1조", "quote": "임대인과 임차인은 본 계약의 내용을 성실히 이행한다.", "page": 2},
+      {"number": "제2조", "quote": "계약기간 만료 시 보증금의 반환은 임대인의 자금 사정에 따라 최대 3개월까지 연기될 수 있으며, 임차인은 이에 동의한다.", "page": 2},
+      {"number": "제3조", "quote": "임차인은 계약 종료 시 도배·장판 교체, 청소 및 모든 원상복구 비용을 전액 부담한다.", "page": 2},
+      {"number": "제4조", "quote": "임차인은 임대인의 근저당권 설정 및 추가 담보 제공에 대하여 이의를 제기하지 않는다.", "page": 2},
+      {"number": "제5조", "quote": "전입신고 및 확정일자는 잔금 지급 후 임대인이 대리하여 처리한다.", "page": 2}
+    ],
+    "other_clauses": [],
+    "registry": {
+      "owner_name": "김현주",
+      "owner_id_prefix": "700101",
+      "address": "서울특별시 영등포구 선유로 100, 101동 1203호",
+      "mortgages": [{"rank": "을 1", "holder": "○○은행", "max_claim_krw": 240000000, "debtor": "김현주", "date": "2025-03-14"}],
+      "seizures": [{"rank": "을 2", "creditor": "△△캐피탈 주식회사", "claim_krw": 35000000, "date": "2025-11-02"}],
+      "other_registrations": []
+    },
+    "notes": []
+  },
+  "checks": {
+    "owner_check": {"lessor_name": "김철수", "registered_owner_name": "김현주", "status": "mismatch"},
+    "deposit_safety": {
+      "deposit_krw": 250000000, "monthly_rent_krw": 0, "mortgage_max_claim_krw": 240000000,
+      "seizure_claim_krw": 35000000, "senior_claims_krw": 275000000, "has_registry": true,
+      "market_price_krw": 380000000, "level": "shortfall", "deposit_to_price_percent": 65.8,
+      "total_claims_to_price_percent": 138.2, "equity_after_senior_krw": 105000000,
+      "deposit_gap_krw": 145000000, "over_leveraged": true
+    },
+    "payment_sum": {"payments_total_krw": 250000000, "deposit_krw": 250000000, "matches_deposit": true},
+    "special_clause_count": 7
+  },
+  "references": [
+    {"id": "R1", "query": "주택임대차보호법 대항력 확정일자", "title": "주택임대차보호법 — 국가법령정보센터", "url": "https://www.law.go.kr/", "content": "Offline reference snapshot.", "source": "offline"}
+  ],
+  "analysis": {
+    "verdict": {"level": "high", "headline": "Do not sign — the lessor is not the registered owner and the deposit is exposed to ₩275,000,000 in senior claims", "summary": "Placeholder summary."},
+    "flags": [
+      {"id": "F1", "severity": "red", "title": "Lessor is not the registered owner", "evidence_quote": "임대인 성명: 김철수", "evidence_page": 1, "why": "The registry extract lists 김현주 as the owner (갑구).", "ask": "Ask for a power of attorney and the owner's ID, or contract directly with the owner.", "reference_id": "R1"},
+      {"id": "F2", "severity": "red", "title": "Deposit return can be delayed by three months", "evidence_quote": "계약기간 만료 시 보증금의 반환은 임대인의 자금 사정에 따라 최대 3개월까지 연기될 수 있으며, 임차인은 이에 동의한다.", "evidence_page": 2, "why": "This clause defers the landlord's deposit-return duty.", "ask": "Ask to delete this clause.", "reference_id": null},
+      {"id": "F3", "severity": "amber", "title": "Tenant bears every restoration cost", "evidence_quote": "임차인은 계약 종료 시 도배·장판 교체, 청소 및 모든 원상복구 비용을 전액 부담한다.", "evidence_page": 2, "why": "One-sided.", "ask": "Limit to damage beyond normal wear.", "reference_id": null}
+    ],
+    "deposit_safety": {"level": "high", "explanation": "Placeholder."},
+    "checklist": [
+      {"item": "Re-issue the registry extract", "detail": "Do it on the day you pay the balance."},
+      {"item": "File 전입신고 and 확정일자", "detail": "On the day you move in."}
+    ],
+    "limitations": ["Information only, not legal advice."]
+  },
+  "second_opinion": {
+    "reviews": [{"id": "F1", "decision": "keep", "reason": "Supported."}, {"id": "F2", "decision": "keep", "reason": "One-sided."}, {"id": "F3", "decision": "keep", "reason": "Common but worth negotiating."}],
+    "additional_flags": [],
+    "summary": "All first-pass flags are supported by the extracted text."
+  },
+  "flags": [
+    {"id": "F1", "severity": "red", "title": "Lessor is not the registered owner", "evidence_quote": "임대인 성명: 김철수", "evidence_page": 1, "why": "The registry extract lists 김현주 as the owner (갑구).", "ask": "Ask for a power of attorney and the owner's ID, or contract directly with the owner.", "reference_id": "R1", "second_opinion": "Supported.", "second_decision": "keep"},
+    {"id": "F2", "severity": "red", "title": "Deposit return can be delayed by three months", "evidence_quote": "계약기간 만료 시 보증금의 반환은 임대인의 자금 사정에 따라 최대 3개월까지 연기될 수 있으며, 임차인은 이에 동의한다.", "evidence_page": 2, "why": "This clause defers the landlord's deposit-return duty.", "ask": "Ask to delete this clause.", "reference_id": null, "second_opinion": "One-sided.", "second_decision": "keep"},
+    {"id": "F3", "severity": "amber", "title": "Tenant bears every restoration cost", "evidence_quote": "임차인은 계약 종료 시 도배·장판 교체, 청소 및 모든 원상복구 비용을 전액 부담한다.", "evidence_page": 2, "why": "One-sided.", "ask": "Limit to damage beyond normal wear.", "reference_id": null, "second_opinion": "Common but worth negotiating.", "second_decision": "keep"}
+  ],
+  "rejected_flags": []
+}

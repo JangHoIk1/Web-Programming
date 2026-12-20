@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeonse Radar — lease contract red-flag audit</title>
+<meta name="description" content="Read a Korean housing lease like a scammer would — before you wire the deposit. Powered by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory and Tavily live search.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="radar-mark" aria-hidden="true"></div>
+    <div>
+      <h1>Jeonse Radar</h1>
+      <p class="tag" data-i18n="tagline">Read the lease like a scammer would — before you wire the deposit.</p>
+    </div>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" class="on">EN</button>
+    <button type="button" data-lang="ko">한국어</button>
+  </div>
+</header>
+
+<main>
+  <section class="card intro">
+    <p data-i18n="introLead"><b>Jeonse Radar</b> audits a Korean housing lease (전세·월세 계약서) before you sign. Upload photos of the contract and the registry extract (등기부등본): an open vision-language model reads every page, the numbers are checked deterministically, and the rules are grounded with a live web search.</p>
+    <p data-i18n="introSub">Every inference call goes directly to Nebius Token Factory — no router in between.</p>
+    <div class="models">
+      <span class="chip accent">👁 <b>NVIDIA Nemotron 3.5 Super VL</b> <span data-i18n="chipRead">— reads pages + reasons</span></span>
+      <span class="chip accent">🔎 <b>Tavily</b> <span data-i18n="chipTavily">— live rule lookup</span></span>
+      <span class="chip accent">🧪 <b>DeepSeek V4.1 Flash</b> <span data-i18n="chipSecond">— second opinion</span></span>
+      <span class="chip">⚙ <b>Nebius Token Factory</b></span>
+    </div>
+  </section>
+
+  <section class="card upload" id="uploadCard">
+    <div class="two-col">
+      <label class="drop" id="dropContract">
+        <input type="file" id="fileContract" multiple accept="image/png,image/jpeg,image/webp" hidden>
+        <span class="drop-title" data-i18n="dropContractTitle">1 · Lease contract pages</span>
+        <span class="drop-sub" data-i18n="dropContractSub">Photos or screenshots of every page (1–6) — click or drop files here</span>
+        <div class="thumbs" id="thumbsContract"></div>
+      </label>
+      <label class="drop" id="dropRegistry">
+        <input type="file" id="fileRegistry" multiple accept="image/png,image/jpeg,image/webp" hidden>
+        <span class="drop-title" data-i18n="dropRegistryTitle">2 · Registry extract (등기부등본)</span>
+        <span class="drop-sub" data-i18n="dropRegistrySub">등기사항전부증명서 — optional, but this is where the traps hide</span>
+        <div class="thumbs" id="thumbsRegistry"></div>
+      </label>
+    </div>
+    <div class="controls">
+      <label class="price">
+        <span data-i18n="marketLabel">Market price (시세, optional)</span>
+        <input type="number" id="marketPrice" inputmode="numeric" min="0" step="1000000" placeholder="380000000">
+      </label>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="sampleBtn" data-i18n="loadSample">Load the synthetic sample deal</button>
+        <button type="button" class="btn primary" id="runBtn" data-i18n="runAudit">Run the audit</button>
+      </div>
+    </div>
+    <p class="hint" data-i18n="hint">Pages are sent to the Nebius Token Factory API for this audit only and are not stored by this app. Upload samples only — this is an information tool, not legal advice.</p>
+  </section>
+
+  <section class="card progress hidden" id="progressCard" aria-live="polite">
+    <div class="steps-wrap">
+      <ol class="steps" id="steps">
+        <li data-step="read"><span class="dot"></span><span><span class="label" data-i18n="stepRead">Reading every page</span><span class="detail"></span></span></li>
+        <li data-step="checks"><span class="dot"></span><span><span class="label" data-i18n="stepChecks">Cross-checking ownership &amp; deposit math</span><span class="detail"></span></span></li>
+        <li data-step="ground"><span class="dot"></span><span><span class="label" data-i18n="stepGround">Grounding the rules with live web search</span><span class="detail"></span></span></li>
+        <li data-step="analyze"><span class="dot"></span><span><span class="label" data-i18n="stepAnalyze">Writing the risk report</span><span class="detail"></span></span></li>
+        <li data-step="challenge"><span class="dot"></span><span><span class="label" data-i18n="stepChallenge">Second opinion from another model</span><span class="detail"></span></span></li>
+        <li data-step="report"><span class="dot"></span><span><span class="label" data-i18n="stepReport">Assembling the report</span><span class="detail"></span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <div id="errorBox" class="error hidden"></div>
+
+  <section class="hidden" id="resultCard">
+    <div class="card" id="reportCard">
+      <div class="verdict" id="verdict">
+        <div class="kicker" id="verdictKicker"></div>
+        <h2 id="verdictHeadline"></h2>
+        <p id="verdictSummary"></p>
+      </div>
+
+      <div class="section-title" data-i18n="secSnapshot">Deal snapshot</div>
+      <div class="snapshot" id="snapshot"></div>
+
+      <div class="section-title" data-i18n="secFlags">Red flags</div>
+      <div id="flags"></div>
+      <details class="rejected hidden" id="rejectedBox">
+        <summary id="rejectedSummary"></summary>
+        <div id="rejectedList"></div>
+      </details>
+
+      <div class="section-title" data-i18n="secDeposit">Deposit safety</div>
+      <div class="deposit-card" id="depositCard"></div>
+
+      <div class="section-title" data-i18n="secChecklist">Before you sign</div>
+      <ul class="checklist" id="checklist"></ul>
+
+      <div class="section-title" data-i18n="secRefs">References</div>
+      <ol class="refs" id="refs"></ol>
+
+      <div class="section-title" data-i18n="secSecond">Second review</div>
+      <p id="secondSummary"></p>
+      <p class="footnote" id="secondMeta"></p>
+
+      <div class="section-title" data-i18n="secLimits">Limitations</div>
+      <ul class="checklist" id="limitations"></ul>
+
+      <div class="actions">
+        <button type="button" class="btn" id="printBtn" data-i18n="printBtn">Print / Save as PDF</button>
+        <button type="button" class="btn" id="mdBtn" data-i18n="mdBtn">Download report (.md)</button>
+        <button type="button" class="btn" id="jsonBtn" data-i18n="jsonBtn">Download raw JSON</button>
+      </div>
+      <p class="footnote" id="metaLine"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">Jeonse Radar · a hackathon project for the Nebius AI Builder Hackathon. Inference on Nebius Token Factory (api.tokenfactory.nebius.com/v1). Not legal advice.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
