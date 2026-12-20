@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/source.py",
+      "line": 37,
+      "offset": 4,
+      "length": 52,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Inconsistent return statements",
+        "id": "PyInconsistentReturnsInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/source.py"
+      },
+      "highlighted_element": "with open(path, newline\u003d\"\", encoding\u003d\"utf-8\") as fh:",
+      "language": "Python",
+      "description": "Missing return statement on some paths"
+    }
+  ]
+}

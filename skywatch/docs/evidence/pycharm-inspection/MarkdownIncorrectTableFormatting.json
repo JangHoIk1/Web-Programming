@@ -1,0 +1,124 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/docs/AI_SHOWCASE.md",
+      "line": 28,
+      "offset": 0,
+      "length": 1778,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/AI_SHOWCASE.md"
+      },
+      "highlighted_element": "| Moment | What the AI did | What a human alone would have done | | --- | --- | --- | | **Data archa...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 8,
+      "offset": 0,
+      "length": 977,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "| Piece | Source | What Skywatch reads | | --- | --- | --- | | Series index | `val/series.csv` | 337...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 61,
+      "offset": 0,
+      "length": 1172,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "| Metric | Definition | | --- | --- | | **Rounds covered** (headline) | distinct rounds in which the...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/TOOLING.md",
+      "line": 7,
+      "offset": 0,
+      "length": 1546,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/TOOLING.md"
+      },
+      "highlighted_element": "| What PyCharm did | How it was used on this project | | --- | --- | | **Project model \u0026 indexing** ...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 19,
+      "offset": 0,
+      "length": 950,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "| View | What a coach gets | | --- | --- | | **Utility board** | Pick an opponent, map, side, patch,...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 32,
+      "offset": 0,
+      "length": 586,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Incorrect table formatting",
+        "id": "MarkdownIncorrectTableFormatting",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "| Scout | Finding | Evidence | | --- | --- | --- | | G2 Esports · Ascent · defense · Vyse | **Razorv...",
+      "language": "Markdown",
+      "description": "Table is not correctly formatted"
+    }
+  ]
+}

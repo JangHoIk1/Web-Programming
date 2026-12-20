@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1345,
+      "offset": 19,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Deprecated symbol used",
+        "id": "JSDeprecatedSymbols",
+        "severity": "WEAK WARNING",
+        "attribute_key": "DEPRECATED_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "execCommand",
+      "language": "JavaScript",
+      "description": "Deprecated symbol used, consult docs for better alternative #loc"
+    }
+  ]
+}

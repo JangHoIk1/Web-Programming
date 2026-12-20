@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skywatch — VALORANT scouting desk</title>
+<meta name="description" content="Skywatch turns official GRID esports telemetry into coach-ready VALORANT utility placement and Operator tendency scouting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M20 2 L36 20 L20 38 L4 20 Z" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.08)"/>
+      <circle cx="20" cy="20" r="6.5" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="20" cy="20" r="2.2" fill="#fbbf24"/>
+      <path d="M20 6v6M20 28v6M8 20h6M26 20h6" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text">
+      <h1>SKYWATCH</h1>
+      <span>VALORANT scouting desk</span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Views">
+    <button class="tab active" data-tab="utility" role="tab">Utility board</button>
+    <button class="tab" data-tab="operator" role="tab">Operator profiler</button>
+    <button class="tab" data-tab="self" role="tab">Self-scout</button>
+  </nav>
+
+  <div class="top-right">
+    <button class="ghost-btn" id="copyBtn" title="Copy the current scout as a Markdown report">Copy report</button>
+    <div class="data-badge" id="dataBadge" title="Dataset in use"></div>
+  </div>
+</header>
+
+<div class="controls" id="controls">
+  <label class="ctl">
+    <span>Team</span>
+    <select id="teamSel"></select>
+  </label>
+
+  <div class="ctl grow">
+    <span>Map</span>
+    <div class="chips" id="mapChips"></div>
+  </div>
+
+  <div class="ctl">
+    <span>Side</span>
+    <div class="seg" id="sideSeg">
+      <button data-side="1" class="active">Defense</button>
+      <button data-side="0">Attack</button>
+    </div>
+  </div>
+
+  <label class="ctl">
+    <span>Patch</span>
+    <select id="patchSel"></select>
+  </label>
+
+  <div class="ctl" id="phaseCtl">
+    <span>Phase</span>
+    <div class="chips" id="phaseChips"></div>
+  </div>
+
+  <label class="ctl" id="playerCtl">
+    <span>Player</span>
+    <select id="playerSel"></select>
+  </label>
+</div>
+
+<main>
+  <!-- ================= UTILITY / SELF-SCOUT BOARD ================= -->
+  <section class="board-layout" id="boardLayout" role="tabpanel">
+    <aside class="panel rail">
+      <div class="panel-head">
+        <h2>Utility</h2>
+        <span class="hint" id="railHint"></span>
+      </div>
+      <div id="abilityRail" class="rail-list"></div>
+    </aside>
+
+    <div class="board-col">
+      <div class="board-card">
+        <div class="board-top">
+          <div class="board-title"><b id="boardMap">—</b><span id="boardSub"></span></div>
+          <div class="board-toggles">
+            <button id="aimToggle" class="toggle on" title="Draw each cast's aim direction (from the GRID ability supplement)">Aim</button>
+            <button id="dotsToggle" class="toggle on" title="Show individual cast positions">Casts</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="board"></canvas>
+          <div class="tooltip" id="tooltip"></div>
+          <div class="board-legend"><span>casts</span><div class="legend-bar"></div><span>dense</span></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel side">
+      <div id="selfList" class="hidden"></div>
+      <div id="insightCard"></div>
+    </aside>
+  </section>
+
+  <!-- ================= OPERATOR PROFILER ================= -->
+  <section id="opLayout" class="hidden" role="tabpanel">
+    <div class="kpis" id="opKpis"></div>
+    <div class="op-grid">
+      <div class="board-card">
+        <div class="board-top">
+          <div class="board-title"><b id="opBoardMap">—</b><span id="opBoardSub"></span></div>
+          <div class="board-toggles">
+            <button id="opDotsToggle" class="toggle on">Kill spots</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="opCanvasWrap">
+          <canvas id="opBoard"></canvas>
+          <div class="tooltip" id="opTooltip"></div>
+          <div class="board-legend"><span>Op kills</span><div class="legend-bar"></div><span>dense</span></div>
+        </div>
+        <div class="section-label" style="margin-top:12px">Operator kill timing (seconds after barrier drop)</div>
+        <div class="hist" id="opHist"></div>
+      </div>
+
+      <aside class="panel side">
+        <div id="opInsight"></div>
+        <div class="section-label">Who carries the Operator</div>
+        <div id="opPlayers"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+<span id="promptSink" hidden></span>
+
+<script src="demo-data.js"></script>
+<script src="live-data.js" onerror="void 0"></script>
+<script src="app.js"></script>
+</body>
+</html>

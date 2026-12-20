@@ -1,0 +1,32 @@
+{
+  "problems": [
+    [
+      {
+        "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+        "line": 436,
+        "start": 23562,
+        "end": 24012
+      },
+      {
+        "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+        "line": 342,
+        "start": 14214,
+        "end": 14683
+      }
+    ],
+    [
+      {
+        "file": "file://$PROJECT_DIR$/web/app.js",
+        "line": 785,
+        "start": 36101,
+        "end": 36348
+      },
+      {
+        "file": "file://$PROJECT_DIR$/web/app.js",
+        "line": 858,
+        "start": 38707,
+        "end": 38954
+      }
+    ]
+  ]
+}

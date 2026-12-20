@@ -1,0 +1,204 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 27,
+      "offset": 8,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "PHASE_NAMES",
+      "language": "JavaScript",
+      "description": "Unused constant PHASE_NAMES"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 94,
+      "offset": 8,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "pct1",
+      "language": "JavaScript",
+      "description": "Unused constant pct1"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 95,
+      "offset": 8,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "abName",
+      "language": "JavaScript",
+      "description": "Unused constant abName"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 322,
+      "offset": 42,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "phases",
+      "language": "JavaScript",
+      "description": "Unused constant phases"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 338,
+      "offset": 10,
+      "length": 12,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "shareOfCasts",
+      "language": "JavaScript",
+      "description": "Unused constant shareOfCasts"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 606,
+      "offset": 6,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "pointerPos",
+      "language": "JavaScript",
+      "description": "Unused local variable pointerPos"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 646,
+      "offset": 34,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "W",
+      "language": "JavaScript",
+      "description": "Unused parameter W"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 646,
+      "offset": 37,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "H",
+      "language": "JavaScript",
+      "description": "Unused parameter H"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 943,
+      "offset": 16,
+      "length": 2,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "ab",
+      "language": "JavaScript",
+      "description": "Unused constant ab"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1089,
+      "offset": 12,
+      "length": 3,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused local symbol",
+        "id": "JSUnusedLocalSymbols",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "map",
+      "language": "JavaScript",
+      "description": "Unused constant map"
+    }
+  ]
+}

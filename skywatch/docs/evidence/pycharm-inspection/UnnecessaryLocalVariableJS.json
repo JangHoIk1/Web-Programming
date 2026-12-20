@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 354,
+      "offset": 10,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Redundant local variable",
+        "id": "UnnecessaryLocalVariableJS",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "otherRounds",
+      "language": "JavaScript",
+      "description": "\u003chtml\u003eLocal variable \u003ccode\u003e\u003cspan style\u003d\"color:#458383;\"\u003eotherRounds\u003c/span\u003e\u003c/code\u003e is redundant\u003c/html\u003e"
+    }
+  ]
+}

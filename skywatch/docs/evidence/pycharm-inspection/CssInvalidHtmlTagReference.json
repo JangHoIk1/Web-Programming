@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 986,
+      "offset": 36,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type selector",
+        "id": "CssInvalidHtmlTagReference",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "width",
+      "language": "CSS",
+      "description": "Selector matches unknown element width"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1073,
+      "offset": 89,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type selector",
+        "id": "CssInvalidHtmlTagReference",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "height",
+      "language": "CSS",
+      "description": "Selector matches unknown element height"
+    }
+  ]
+}

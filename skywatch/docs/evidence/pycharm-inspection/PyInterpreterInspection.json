@@ -1,0 +1,244 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache.py",
+      "line": 1,
+      "offset": 0,
+      "length": 1793,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache.py"
+      },
+      "highlighted_element": "\"\"\"Parallel, resumable extraction of series facts into a local cache. The cache lives under ``data/...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 1,
+      "offset": 0,
+      "length": 15338,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "\"\"\"Build the Skywatch web dataset from the local GRID cache (stays local). python -m skywatch.b...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/catalog.py",
+      "line": 1,
+      "offset": 0,
+      "length": 4445,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/catalog.py"
+      },
+      "highlighted_element": "\"\"\"Curated scouting catalog: which VALORANT abilities Skywatch analyses.\"\"\" from __future__ import a...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 1,
+      "offset": 0,
+      "length": 24624,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "#!/usr/bin/env python3 \"\"\"Build the synthetic demo dataset for the public Skywatch site. python...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/source.py",
+      "line": 1,
+      "offset": 0,
+      "length": 3268,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/source.py"
+      },
+      "highlighted_element": "\"\"\"Access to a local clone of the Sky\u0027s The Limit 2026 GRID starter repository. The GRID event feed...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache_cli.py",
+      "line": 1,
+      "offset": 0,
+      "length": 1145,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache_cli.py"
+      },
+      "highlighted_element": "\"\"\"CLI: extract every available GRID VALORANT series into data/cache. STL_DATA_DIR\u003d../stl-hacka...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/make_plates.py",
+      "line": 1,
+      "offset": 0,
+      "length": 2041,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/make_plates.py"
+      },
+      "highlighted_element": "\"\"\"Render data-derived map plates into data/plates_pack.json + web/plates/.\"\"\" from __future__ impor...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 1,
+      "offset": 0,
+      "length": 19319,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "\"\"\"Turn one GRID series (event feed + ability supplement) into round-level facts. Facts are deliber...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/plate.py",
+      "line": 1,
+      "offset": 0,
+      "length": 4268,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/plate.py"
+      },
+      "highlighted_element": "\"\"\"Data-derived map plates. Every map image Skywatch draws is built from where players actually sto...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/presence.py",
+      "line": 1,
+      "offset": 0,
+      "length": 2805,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/presence.py"
+      },
+      "highlighted_element": "\"\"\"Collect where players stood from every full state in the feeds (map plates). Only an occupancy g...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_live_all.py",
+      "line": 1,
+      "offset": 0,
+      "length": 1454,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_live_all.py"
+      },
+      "highlighted_element": "#!/usr/bin/env python3 \"\"\"One-shot local pipeline: GRID cache → live dataset → plates. STL_DATA...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/tests/test_skywatch.py",
+      "line": 1,
+      "offset": 0,
+      "length": 5912,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "An invalid interpreter",
+        "id": "PyInterpreterInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/tests/test_skywatch.py"
+      },
+      "highlighted_element": "import pathlib import sys import numpy as np import pytest ROOT \u003d pathlib.Path(__file__).resolve()...",
+      "language": "Python",
+      "description": "No Python interpreter configured for the project"
+    }
+  ]
+}

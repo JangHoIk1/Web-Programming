@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 234,
+      "offset": 69,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unresolved custom property",
+        "id": "CssUnresolvedCustomProperty",
+        "severity": "ERROR",
+        "attribute_key": "ERRORS_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "--agent",
+      "language": "CSS",
+      "description": "Cannot resolve \u003ccode\u003e--agent\u003c/code\u003e custom property #loc"
+    }
+  ]
+}

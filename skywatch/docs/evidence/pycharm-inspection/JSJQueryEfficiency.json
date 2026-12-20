@@ -1,0 +1,284 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 959,
+      "offset": 15,
+      "length": 13,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027selfList\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1016,
+      "offset": 4,
+      "length": 14,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027opInsight\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1047,
+      "offset": 4,
+      "length": 14,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027opPlayers\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1072,
+      "offset": 4,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027opHist\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1119,
+      "offset": 13,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027board\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1120,
+      "offset": 13,
+      "length": 12,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027opBoard\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1126,
+      "offset": 4,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027boardLayout\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1128,
+      "offset": 4,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027boardLayout\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1275,
+      "offset": 2,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027abilityRail\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1280,
+      "offset": 2,
+      "length": 13,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027selfList\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1286,
+      "offset": 2,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027insightCard\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1294,
+      "offset": 18,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027insightCard\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1300,
+      "offset": 19,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027insightCard\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1321,
+      "offset": 2,
+      "length": 12,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "JQuery selector can be optimized",
+        "id": "JSJQueryEfficiency",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "$(\u0027copyBtn\u0027)",
+      "language": "ECMAScript 6",
+      "description": "Duplicated jQuery selector"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1088,
+      "offset": 43,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Type mismatch",
+        "id": "JSValidateTypes",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "0",
+      "language": "ECMAScript 6",
+      "description": "\u003chtml\u003eAssigned expression type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003enumber\u003c/span\u003e\u003c/code\u003e is not assignable to type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003estring\u003c/span\u003e\u003c/code\u003e\u003c/html\u003e"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1103,
+      "offset": 30,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Type mismatch",
+        "id": "JSValidateTypes",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "1",
+      "language": "ECMAScript 6",
+      "description": "\u003chtml\u003eAssigned expression type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003enumber\u003c/span\u003e\u003c/code\u003e is not assignable to type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003estring\u003c/span\u003e\u003c/code\u003e\u003c/html\u003e"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1105,
+      "offset": 74,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Type mismatch",
+        "id": "JSValidateTypes",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "0",
+      "language": "ECMAScript 6",
+      "description": "\u003chtml\u003eAssigned expression type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003enumber\u003c/span\u003e\u003c/code\u003e is not assignable to type \u003ccode\u003e\u003cspan style\u003d\"color:#000080;\"\u003estring\u003c/span\u003e\u003c/code\u003e\u003c/html\u003e"
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache.py",
+      "line": 28,
+      "offset": 45,
+      "length": 16,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache.py"
+      },
+      "highlighted_element": "list[str] | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/source.py",
+      "line": 44,
+      "offset": 29,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/source.py"
+      },
+      "highlighted_element": "str | os.PathLike | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/source.py",
+      "line": 71,
+      "offset": 44,
+      "length": 19,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/source.py"
+      },
+      "highlighted_element": "pathlib.Path | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/source.py",
+      "line": 85,
+      "offset": 40,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/source.py"
+      },
+      "highlighted_element": "dict | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 29,
+      "offset": 32,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "str | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 43,
+      "offset": 16,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "dict | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 57,
+      "offset": 54,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "str | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 148,
+      "offset": 40,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "str | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 185,
+      "offset": 42,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid type hints definitions and usages",
+        "id": "PyTypeHintsInspection",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "str | None",
+      "language": "Python",
+      "description": "Type hint is invalid or refers to the expression which is not a correct type"
+    }
+  ]
+}

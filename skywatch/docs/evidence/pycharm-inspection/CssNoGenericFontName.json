@@ -1,0 +1,344 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 30,
+      "offset": 2,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--sans)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 106,
+      "offset": 2,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 166,
+      "offset": 11,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 210,
+      "offset": 46,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 238,
+      "offset": 14,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 268,
+      "offset": 19,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 272,
+      "offset": 2,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 279,
+      "offset": 2,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 293,
+      "offset": 2,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 323,
+      "offset": 15,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 333,
+      "offset": 19,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 335,
+      "offset": 19,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 348,
+      "offset": 18,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 360,
+      "offset": 14,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 372,
+      "offset": 13,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 373,
+      "offset": 53,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 378,
+      "offset": 23,
+      "length": 24,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Missing generic font family name",
+        "id": "CssNoGenericFontName",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "font-family: var(--mono)",
+      "language": "CSS",
+      "description": "Font property font-family does not have generic default #loc"
+    }
+  ]
+}

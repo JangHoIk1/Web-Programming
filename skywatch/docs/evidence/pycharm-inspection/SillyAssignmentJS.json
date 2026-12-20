@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1301,
+      "offset": 31,
+      "length": 23,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Variable is assigned to itself",
+        "id": "SillyAssignmentJS",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "state.zone \u003d state.zone",
+      "language": "ECMAScript 6",
+      "description": "Variable is assigned to itself #loc"
+    }
+  ]
+}

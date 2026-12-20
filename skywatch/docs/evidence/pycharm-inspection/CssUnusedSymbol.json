@@ -1,0 +1,214 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 117,
+      "offset": 11,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".demo",
+      "language": "CSS",
+      "description": "Selector demo is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 231,
+      "offset": 5,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".zero",
+      "language": "CSS",
+      "description": "Selector zero is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 268,
+      "offset": 9,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".t-mono",
+      "language": "CSS",
+      "description": "Selector t-mono is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 282,
+      "offset": 8,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".high",
+      "language": "CSS",
+      "description": "Selector high is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 283,
+      "offset": 8,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".self",
+      "language": "CSS",
+      "description": "Selector self is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 370,
+      "offset": 6,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".h-col",
+      "language": "CSS",
+      "description": "Selector h-col is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 371,
+      "offset": 6,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".h-bar",
+      "language": "CSS",
+      "description": "Selector h-bar is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 380,
+      "offset": 14,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".p-name",
+      "language": "CSS",
+      "description": "Selector p-name is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 381,
+      "offset": 14,
+      "length": 8,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".p-agent",
+      "language": "CSS",
+      "description": "Selector p-agent is never used"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 396,
+      "offset": 6,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unused selector",
+        "id": "CssUnusedSymbol",
+        "severity": "WARNING",
+        "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "hints": [],
+      "highlighted_element": ".show",
+      "language": "CSS",
+      "description": "Selector show is never used"
+    }
+  ]
+}

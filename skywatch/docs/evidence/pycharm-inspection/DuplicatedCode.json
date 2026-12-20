@@ -1,0 +1,84 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 436,
+      "offset": 11,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Duplicated code fragment",
+        "id": "DuplicatedCode",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "{",
+      "language": "Python",
+      "description": "Duplicate code: lines 436-442"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 342,
+      "offset": 14,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Duplicated code fragment",
+        "id": "DuplicatedCode",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "{",
+      "language": "Python",
+      "description": "Duplicate code: lines 342-350"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 785,
+      "offset": 4,
+      "length": 48,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Duplicated code fragment",
+        "id": "DuplicatedCode",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "if (!canvas || canvas.offsetWidth \u003d\u003d\u003d 0) return;",
+      "language": "ECMAScript 6",
+      "description": "Duplicate code: lines 785-790"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 858,
+      "offset": 4,
+      "length": 48,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Duplicated code fragment",
+        "id": "DuplicatedCode",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "if (!canvas || canvas.offsetWidth \u003d\u003d\u003d 0) return;",
+      "language": "ECMAScript 6",
+      "description": "Duplicate code: lines 858-863"
+    }
+  ]
+}

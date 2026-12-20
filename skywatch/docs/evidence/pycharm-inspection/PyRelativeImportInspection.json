@@ -1,0 +1,284 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache.py",
+      "line": 13,
+      "offset": 0,
+      "length": 32,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache.py"
+      },
+      "highlighted_element": "from .ingest import parse_series",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache.py",
+      "line": 14,
+      "offset": 0,
+      "length": 30,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache.py"
+      },
+      "highlighted_element": "from .source import DataSource",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 21,
+      "offset": 0,
+      "length": 29,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "from .cache import load_cache",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 22,
+      "offset": 0,
+      "length": 89,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "from .catalog import ABILITIES, CATEGORIES, agent_name, clean_team_name, display_map_name",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 23,
+      "offset": 0,
+      "length": 49,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "from .plate import CALL, build_plate, world_to_uv",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 24,
+      "offset": 0,
+      "length": 30,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "from .source import DataSource",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/cache_cli.py",
+      "line": 10,
+      "offset": 0,
+      "length": 30,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/cache_cli.py"
+      },
+      "highlighted_element": "from .cache import build_cache",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/make_plates.py",
+      "line": 10,
+      "offset": 0,
+      "length": 29,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/make_plates.py"
+      },
+      "highlighted_element": "from .cache import load_cache",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/make_plates.py",
+      "line": 11,
+      "offset": 0,
+      "length": 60,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/make_plates.py"
+      },
+      "highlighted_element": "from .plate import points_to_hist, render_plate, world_to_uv",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/make_plates.py",
+      "line": 12,
+      "offset": 0,
+      "length": 38,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/make_plates.py"
+      },
+      "highlighted_element": "from .presence import collect_presence",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 16,
+      "offset": 0,
+      "length": 46,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "from .source import DataSource, read_jsonl_zst",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/presence.py",
+      "line": 15,
+      "offset": 0,
+      "length": 30,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/presence.py"
+      },
+      "highlighted_element": "from .plate import world_to_uv",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/presence.py",
+      "line": 16,
+      "offset": 0,
+      "length": 46,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/presence.py"
+      },
+      "highlighted_element": "from .source import DataSource, read_jsonl_zst",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/presence.py",
+      "line": 17,
+      "offset": 0,
+      "length": 28,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Suspicious relative imports",
+        "id": "PyRelativeImportInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/presence.py"
+      },
+      "highlighted_element": "from .ingest import parse_ts",
+      "language": "Python",
+      "description": "Relative import outside of a package"
+    }
+  ]
+}

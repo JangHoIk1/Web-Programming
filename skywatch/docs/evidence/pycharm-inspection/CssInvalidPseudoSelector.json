@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 986,
+      "offset": 42,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid pseudo-selector",
+        "id": "CssInvalidPseudoSelector",
+        "severity": "ERROR",
+        "attribute_key": "ERRORS_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "CSS",
+      "description": "Unknown pseudo selector \u0027EXTERNAL_FRAGMENT\u0027 #loc"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 1073,
+      "offset": 96,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Invalid pseudo-selector",
+        "id": "CssInvalidPseudoSelector",
+        "severity": "ERROR",
+        "attribute_key": "ERRORS_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "CSS",
+      "description": "Unknown pseudo selector \u0027EXTERNAL_FRAGMENT\u0027 #loc"
+    }
+  ]
+}

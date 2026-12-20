@@ -1,0 +1,124 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 543,
+      "offset": 37,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 556,
+      "offset": 45,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 557,
+      "offset": 55,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 567,
+      "offset": 46,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 568,
+      "offset": 48,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 583,
+      "offset": 127,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unknown attribute",
+        "id": "HtmlUnknownAttribute",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "EXTERNAL_FRAGMENT",
+      "language": "XML",
+      "description": "Attribute EXTERNAL_FRAGMENT is not allowed here"
+    }
+  ]
+}

@@ -1,0 +1,564 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 68,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 94,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 130,
+      "offset": 25,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 156,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 166,
+      "offset": 48,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 172,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 214,
+      "offset": 26,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 236,
+      "offset": 28,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 237,
+      "offset": 29,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 238,
+      "offset": 51,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 249,
+      "offset": 26,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 264,
+      "offset": 32,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "11.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 267,
+      "offset": 40,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 279,
+      "offset": 39,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 285,
+      "offset": 85,
+      "length": 3,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "9.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 289,
+      "offset": 20,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "13.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 299,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 308,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 320,
+      "offset": 13,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "11.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 328,
+      "offset": 72,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "11.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 333,
+      "offset": 56,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 335,
+      "offset": 56,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 337,
+      "offset": 41,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 346,
+      "offset": 29,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "12.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 359,
+      "offset": 27,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 364,
+      "offset": 25,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "11.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 373,
+      "offset": 24,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/styles.css",
+      "line": 381,
+      "offset": 57,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Non-integer length in pixels",
+        "id": "CssNonIntegerLengthInPixels",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/styles.css"
+      },
+      "highlighted_element": "10.5",
+      "language": "CSS",
+      "description": "Float px values may render differently on different browsers"
+    }
+  ]
+}

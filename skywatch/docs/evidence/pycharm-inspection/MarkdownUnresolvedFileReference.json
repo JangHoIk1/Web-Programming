@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/docs/TOOLING.md",
+      "line": 10,
+      "offset": 366,
+      "length": 0,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unresolved file references",
+        "id": "MarkdownUnresolvedFileReference",
+        "severity": "WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/TOOLING.md"
+      },
+      "highlighted_element": "",
+      "language": "Markdown",
+      "description": "Cannot resolve file \u0027\u0027"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/TOOLING.md",
+      "line": 52,
+      "offset": 66,
+      "length": 0,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Unresolved file references",
+        "id": "MarkdownUnresolvedFileReference",
+        "severity": "WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/TOOLING.md"
+      },
+      "highlighted_element": "",
+      "language": "Markdown",
+      "description": "Cannot resolve file \u0027\u0027"
+    }
+  ]
+}

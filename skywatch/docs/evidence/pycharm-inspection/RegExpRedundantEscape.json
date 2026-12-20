@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 376,
+      "offset": 41,
+      "length": 2,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Redundant character escape",
+        "id": "RegExpRedundantEscape",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "\\}",
+      "language": "RegExp",
+      "description": "Redundant character escape \u003ccode\u003e\\}\u003c/code\u003e in RegExp"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/web/app.js",
+      "line": 377,
+      "offset": 41,
+      "length": 2,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Redundant character escape",
+        "id": "RegExpRedundantEscape",
+        "severity": "WARNING",
+        "attribute_key": "WARNING_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/web/app.js"
+      },
+      "highlighted_element": "\\}",
+      "language": "RegExp",
+      "description": "Redundant character escape \u003ccode\u003e\\}\u003c/code\u003e in RegExp"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/tests/test_skywatch.py",
+      "line": 11,
+      "offset": 28,
+      "length": 11,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Accessing a protected member of a class or a module",
+        "id": "PyProtectedMemberInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/tests/test_skywatch.py"
+      },
+      "highlighted_element": "_RoundIndex",
+      "language": "Python",
+      "description": "Access to a protected member _RoundIndex of a module"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/tests/test_skywatch.py",
+      "line": 11,
+      "offset": 41,
+      "length": 6,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Accessing a protected member of a class or a module",
+        "id": "PyProtectedMemberInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/tests/test_skywatch.py"
+      },
+      "highlighted_element": "_phase",
+      "language": "Python",
+      "description": "Access to a protected member _phase of a module"
+    }
+  ]
+}

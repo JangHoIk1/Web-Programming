@@ -1,0 +1,224 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/docs/AI_SHOWCASE.md",
+      "line": 40,
+      "offset": 21,
+      "length": 8,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/AI_SHOWCASE.md"
+      },
+      "highlighted_element": "labelled",
+      "language": "Markdown",
+      "description": "American English does not double \u0027-l-\u0027 in suffixes"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 50,
+      "offset": 16,
+      "length": 8,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "labelled",
+      "language": "Markdown",
+      "description": "American English does not double \u0027-l-\u0027 in suffixes"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 86,
+      "offset": 40,
+      "length": 8,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "a rotate",
+      "language": "Markdown",
+      "description": "The verb \u0027rotate\u0027 does not usually follow articles like \u0027a\u0027. Check that \u0027rotate\u0027 is spelled correctly; using \u0027rotate\u0027 as a noun may be non-standard."
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 97,
+      "offset": 27,
+      "length": 12,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "recognisable",
+      "language": "Markdown",
+      "description": "American English uses \u0027-iz-\u0027 in suffixes"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/docs/METHODOLOGY.md",
+      "line": 109,
+      "offset": 17,
+      "length": 13,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/docs/METHODOLOGY.md"
+      },
+      "highlighted_element": "canonicalised",
+      "language": "Markdown",
+      "description": "American English uses \u0027-iz-\u0027 in suffixes"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 297,
+      "offset": 47,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "flavour",
+      "language": "Python",
+      "description": "British roots ending with \u0027-our\u0027 usually have \u0027-or\u0027 in American English"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 69,
+      "offset": 5,
+      "length": 8,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "labelled",
+      "language": "Markdown",
+      "description": "American English does not double \u0027-l-\u0027 in suffixes"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 83,
+      "offset": 14,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "licence",
+      "language": "Markdown",
+      "description": "American English uses \u0027license\u0027"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 144,
+      "offset": 8,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "licence",
+      "language": "Markdown",
+      "description": "American English uses \u0027license\u0027"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 150,
+      "offset": 50,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "licence",
+      "language": "Markdown",
+      "description": "American English uses \u0027license\u0027"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/README.md",
+      "line": 162,
+      "offset": 0,
+      "length": 10,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Style",
+        "id": "GrazieStyle",
+        "severity": "STYLE_SUGGESTION",
+        "attribute_key": "TEXT_STYLE_SUGGESTION"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/README.md"
+      },
+      "highlighted_element": "summarised",
+      "language": "Markdown",
+      "description": "American English uses \u0027-iz-\u0027 in suffixes"
+    }
+  ]
+}

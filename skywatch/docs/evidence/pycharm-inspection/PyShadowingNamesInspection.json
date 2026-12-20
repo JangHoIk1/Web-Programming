@@ -1,0 +1,364 @@
+{
+  "problems": [
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 83,
+      "offset": 13,
+      "length": 3,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "pid",
+      "language": "Python",
+      "description": "Shadows name \u0027pid\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 83,
+      "offset": 23,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "name",
+      "language": "Python",
+      "description": "Shadows name \u0027name\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/build_live.py",
+      "line": 306,
+      "offset": 30,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/build_live.py"
+      },
+      "highlighted_element": "t",
+      "language": "Python",
+      "description": "Shadows name \u0027t\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 266,
+      "offset": 15,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "c",
+      "language": "Python",
+      "description": "Shadows name \u0027c\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 293,
+      "offset": 20,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "team",
+      "language": "Python",
+      "description": "Shadows name \u0027team\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 293,
+      "offset": 26,
+      "length": 3,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "mid",
+      "language": "Python",
+      "description": "Shadows name \u0027mid\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 298,
+      "offset": 8,
+      "length": 2,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "cs",
+      "language": "Python",
+      "description": "Shadows name \u0027cs\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 299,
+      "offset": 8,
+      "length": 5,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "sites",
+      "language": "Python",
+      "description": "Shadows name \u0027sites\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 299,
+      "offset": 28,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "c",
+      "language": "Python",
+      "description": "Shadows name \u0027c\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 300,
+      "offset": 27,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "c",
+      "language": "Python",
+      "description": "Shadows name \u0027c\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 301,
+      "offset": 8,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "plan",
+      "language": "Python",
+      "description": "Shadows name \u0027plan\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 302,
+      "offset": 15,
+      "length": 2,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "ag",
+      "language": "Python",
+      "description": "Shadows name \u0027ag\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/scripts/build_demo.py",
+      "line": 422,
+      "offset": 30,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/scripts/build_demo.py"
+      },
+      "highlighted_element": "t",
+      "language": "Python",
+      "description": "Shadows name \u0027t\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 185,
+      "offset": 29,
+      "length": 1,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "t",
+      "language": "Python",
+      "description": "Shadows name \u0027t\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 189,
+      "offset": 8,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "cand",
+      "language": "Python",
+      "description": "Shadows name \u0027cand\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 192,
+      "offset": 16,
+      "length": 4,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "cand",
+      "language": "Python",
+      "description": "Shadows name \u0027cand\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 195,
+      "offset": 8,
+      "length": 3,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "gid",
+      "language": "Python",
+      "description": "Shadows name \u0027gid\u0027 from outer scope"
+    },
+    {
+      "file": "file://$PROJECT_DIR$/skywatch/ingest.py",
+      "line": 364,
+      "offset": 32,
+      "length": 7,
+      "module": "skywatch",
+      "problem_class": {
+        "name": "Shadowing names from outer scopes",
+        "id": "PyShadowingNamesInspection",
+        "severity": "WEAK WARNING",
+        "attribute_key": "INFO_ATTRIBUTES"
+      },
+      "entry_point": {
+        "TYPE": "file",
+        "FQNAME": "file://$PROJECT_DIR$/skywatch/ingest.py"
+      },
+      "highlighted_element": "team_id",
+      "language": "Python",
+      "description": "Shadows name \u0027team_id\u0027 from outer scope"
+    }
+  ]
+}
