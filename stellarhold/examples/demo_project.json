@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "project": "StellarHold Testnet Demo — Landing Page Redesign",
+  "client": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+  "worker": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+  "asset": "native",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Wireframes and design tokens",
+      "amount": "25.0000000",
+      "deadline": "2026-12-20T11:49:32Z"
+    },
+    {
+      "id": "M2",
+      "title": "Responsive build (short deadline to demo refund)",
+      "amount": "10.0000000",
+      "deadline": "2026-12-20T11:35:17Z"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-20T11:34:22Z",
+  "network": "testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "steps": {
+    "friendbot": {
+      "client_tx": "913c0c73a5848a19605aeeeed19ccc29ff746fd3b68b4e0eae1e6f087d9a71c7",
+      "worker_tx": "f77c3df6bb3c0a08da414199b82dc254a601a0d4d0d4afbff6b7a1072656a7b5",
+      "explorer": [
+        "https://stellar.expert/explorer/testnet/tx/913c0c73a5848a19605aeeeed19ccc29ff746fd3b68b4e0eae1e6f087d9a71c7",
+        "https://stellar.expert/explorer/testnet/tx/f77c3df6bb3c0a08da414199b82dc254a601a0d4d0d4afbff6b7a1072656a7b5"
+      ]
+    },
+    "fund": {
+      "M1": {
+        "balance_id": "00000000b5933d43726ff841d6069e29015af25956f9e21814870776b1602322c3d687c3",
+        "tx_hash": "7397d0f5a5beff2b41537677ef6cab542290ace9a3e9bb686b7b22ac6d1a5476",
+        "ledger": 6348564,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/7397d0f5a5beff2b41537677ef6cab542290ace9a3e9bb686b7b22ac6d1a5476",
+        "amount": "25",
+        "deadline": "2026-12-20T11:49:32Z",
+        "memo_hash_hex": "ca553df112524cbdf1b3a267e099a96d553c28c8398257689178c7b3dafc1640"
+      },
+      "M2": {
+        "balance_id": "00000000397d1186770c0df4ceb41dabbbd4137174a3f83d61e584f975411f685e6693c5",
+        "tx_hash": "349c2c39d360b8810b42a7d92f10d1fb0f23a446df442ea59e0182f5044bad5c",
+        "ledger": 6348565,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/349c2c39d360b8810b42a7d92f10d1fb0f23a446df442ea59e0182f5044bad5c",
+        "amount": "10",
+        "deadline": "2026-12-20T11:35:17Z",
+        "memo_hash_hex": "ca553df112524cbdf1b3a267e099a96d553c28c8398257689178c7b3dafc1640"
+      }
+    },
+    "live_balance_M1_after_funding": {
+      "balance_id": "00000000b5933d43726ff841d6069e29015af25956f9e21814870776b1602322c3d687c3",
+      "state": "claimable",
+      "claimable": true,
+      "asset": "native",
+      "amount": "25.0000000",
+      "sponsor": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+      "last_modified_ledger": 6348564,
+      "claimants": [
+        {
+          "destination": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+          "predicate": {
+            "abs_before": "2026-12-20T11:49:32Z",
+            "abs_before_epoch": "1797767372"
+          }
+        },
+        {
+          "destination": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+          "predicate": {
+            "not": {
+              "abs_before": "2026-12-20T11:49:32Z",
+              "abs_before_epoch": "1797767372"
+            }
+          }
+        }
+      ]
+    },
+    "live_balance_M2_after_funding": {
+      "balance_id": "00000000397d1186770c0df4ceb41dabbbd4137174a3f83d61e584f975411f685e6693c5",
+      "state": "claimable",
+      "claimable": true,
+      "asset": "native",
+      "amount": "10.0000000",
+      "sponsor": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+      "last_modified_ledger": 6348565,
+      "claimants": [
+        {
+          "destination": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+          "predicate": {
+            "abs_before": "2026-12-20T11:35:17Z",
+            "abs_before_epoch": "1797766517"
+          }
+        },
+        {
+          "destination": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+          "predicate": {
+            "not": {
+              "abs_before": "2026-12-20T11:35:17Z",
+              "abs_before_epoch": "1797766517"
+            }
+          }
+        }
+      ]
+    },
+    "refund_m1_before_deadline_must_fail": {
+      "rejected": true,
+      "sent_at_unix": 1797766487,
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_cannot_claim"
+        ]
+      },
+      "detail": "Horizon rejected the transaction: transaction=tx_failed, operation=op_cannot_claim"
+    },
+    "claim_m1_by_worker": {
+      "tx_hash": "7fabec5d0145b95f9ad1209a7c23b43fa4e1645c526957a5fa34607bbcf7a3ac",
+      "ledger": 6348567,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7fabec5d0145b95f9ad1209a7c23b43fa4e1645c526957a5fa34607bbcf7a3ac"
+    },
+    "m2_deadline_passed_ledger": {
+      "ledger": 6348573,
+      "closed_at": "2026-12-20T11:35:21Z",
+      "deadline": "2026-12-20T11:35:17Z"
+    },
+    "claim_m2_after_deadline_must_fail": {
+      "rejected": true,
+      "sent_at_unix": 1797766527,
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_cannot_claim"
+        ]
+      },
+      "detail": "Horizon rejected the transaction: transaction=tx_failed, operation=op_cannot_claim"
+    },
+    "refund_m2_by_client": {
+      "tx_hash": "71c8d570e5e705567955a16cf4eb3328e2ade55830d1dc93cc46558a35feac95",
+      "ledger": 6348575,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/71c8d570e5e705567955a16cf4eb3328e2ade55830d1dc93cc46558a35feac95"
+    }
+  },
+  "accounts": {
+    "client": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+    "worker": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+    "explorer": {
+      "client": "https://stellar.expert/explorer/testnet/account/GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+      "worker": "https://stellar.expert/explorer/testnet/account/GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP"
+    }
+  },
+  "manifest": {
+    "version": 1,
+    "project": "StellarHold Testnet Demo — Landing Page Redesign",
+    "client": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+    "worker": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+    "asset": "native",
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "Wireframes and design tokens",
+        "amount": "25.0000000",
+        "deadline": "2026-12-20T11:49:32Z"
+      },
+      {
+        "id": "M2",
+        "title": "Responsive build (short deadline to demo refund)",
+        "amount": "10.0000000",
+        "deadline": "2026-12-20T11:35:17Z"
+      }
+    ]
+  },
+  "manifest_hash_hex": "ca553df112524cbdf1b3a267e099a96d553c28c8398257689178c7b3dafc1640",
+  "post_state": {
+    "M1": {
+      "balance_id": "00000000b5933d43726ff841d6069e29015af25956f9e21814870776b1602322c3d687c3",
+      "state": "claimed_by_worker",
+      "claimable": false,
+      "spent_tx": "7fabec5d0145b95f9ad1209a7c23b43fa4e1645c526957a5fa34607bbcf7a3ac",
+      "spent_by": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP",
+      "spent_at": "2026-12-20T11:34:51Z"
+    },
+    "M2": {
+      "balance_id": "00000000397d1186770c0df4ceb41dabbbd4137174a3f83d61e584f975411f685e6693c5",
+      "state": "refunded_to_client",
+      "claimable": false,
+      "spent_tx": "71c8d570e5e705567955a16cf4eb3328e2ade55830d1dc93cc46558a35feac95",
+      "spent_by": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK",
+      "spent_at": "2026-12-20T11:35:31Z"
+    }
+  },
+  "transactions": {
+    "fund_M1": {
+      "hash": "7397d0f5a5beff2b41537677ef6cab542290ace9a3e9bb686b7b22ac6d1a5476",
+      "successful": true,
+      "ledger": 6348564,
+      "memo_type": "hash",
+      "memo": "ylU98RJSTL3xs6Jn4JmpbVU8KMg5gldokXjHs9r8FkA=",
+      "memo_hex": "ca553df112524cbdf1b3a267e099a96d553c28c8398257689178c7b3dafc1640",
+      "created_at": "2026-12-20T11:34:36Z",
+      "source_account": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK"
+    },
+    "fund_M2": {
+      "hash": "349c2c39d360b8810b42a7d92f10d1fb0f23a446df442ea59e0182f5044bad5c",
+      "successful": true,
+      "ledger": 6348565,
+      "memo_type": "hash",
+      "memo": "ylU98RJSTL3xs6Jn4JmpbVU8KMg5gldokXjHs9r8FkA=",
+      "memo_hex": "ca553df112524cbdf1b3a267e099a96d553c28c8398257689178c7b3dafc1640",
+      "created_at": "2026-12-20T11:34:41Z",
+      "source_account": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK"
+    },
+    "claim_M1": {
+      "hash": "7fabec5d0145b95f9ad1209a7c23b43fa4e1645c526957a5fa34607bbcf7a3ac",
+      "successful": true,
+      "ledger": 6348567,
+      "memo_type": "none",
+      "memo": null,
+      "memo_hex": null,
+      "created_at": "2026-12-20T11:34:51Z",
+      "source_account": "GB4N4AN54WIAYKMEDMN7XCNNRGF2DEZUUBUWQYK6CHG6PZU6LWEUNQDP"
+    },
+    "refund_M2": {
+      "hash": "71c8d570e5e705567955a16cf4eb3328e2ade55830d1dc93cc46558a35feac95",
+      "successful": true,
+      "ledger": 6348575,
+      "memo_type": "none",
+      "memo": null,
+      "memo_hex": null,
+      "created_at": "2026-12-20T11:35:31Z",
+      "source_account": "GD5Z3A65Z6AVY46CFKPNETEZZOYLRPR7X3GPVNALAUVVPBZS7HAFMRWK"
+    }
+  },
+  "explorer_links": {
+    "fund_M1": "https://stellar.expert/explorer/testnet/tx/7397d0f5a5beff2b41537677ef6cab542290ace9a3e9bb686b7b22ac6d1a5476",
+    "fund_M2": "https://stellar.expert/explorer/testnet/tx/349c2c39d360b8810b42a7d92f10d1fb0f23a446df442ea59e0182f5044bad5c",
+    "claim_M1": "https://stellar.expert/explorer/testnet/tx/7fabec5d0145b95f9ad1209a7c23b43fa4e1645c526957a5fa34607bbcf7a3ac",
+    "refund_M2": "https://stellar.expert/explorer/testnet/tx/71c8d570e5e705567955a16cf4eb3328e2ade55830d1dc93cc46558a35feac95"
+  }
+}
