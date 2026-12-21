@@ -2,7 +2,7 @@
 
 * **[ifs-lens](.)** — QNX SDP 8.0 system-image buildfile static analyzer (QNX Global Hackathon 2026).
 * **[jeonse-radar/](./jeonse-radar)** — Jeonse Radar: a pre-signing lease-contract red-flag audit for Korean renters, built on Nebius Token Factory (NVIDIA Nemotron 3.5 Super VL + DeepSeek V4.1 Flash) with Tavily live grounding (Nebius AI Builder Hackathon).
-* **[stellarhold/](./stellarhold)** — StellarHold: deadline-auto-refund milestone escrow on Stellar native Claimable Balances (CAP-23 time predicates, manifest hash anchored in funding-tx memo), with a full live testnet run (Stellar Hacks: Full Orbit).
+* **[stellarhold/](./stellarhold)** — StellarHold: deadline-auto-refund milestone escrow on Stellar native Claimable Balances (CAP-23 time predicates, manifest hash anchored in funding-tx memo), with two live testnet runs, 41 offline tests and a [static web demo](https://janghoik1.github.io/JangHoIk1/stellarhold/) (Stellar Hacks: Full Orbit).
 
 ---
 

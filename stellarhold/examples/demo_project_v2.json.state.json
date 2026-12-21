@@ -1,0 +1,26 @@
+{
+  "milestones": {
+    "M1": {
+      "balance_id": "00000000851cbf983a5196640876568979c875b342037e71213a4c44053044244f1a5d73",
+      "tx_hash": "4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+      "ledger": 6366314,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+      "amount": "25",
+      "deadline": "2026-12-21T12:28:43Z",
+      "memo_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a"
+    },
+    "M2": {
+      "balance_id": "000000008a01fbae79e66ae98863d9f57b0a32a4d9c272858bc648d0732178017e2e6ab7",
+      "tx_hash": "f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+      "ledger": 6366315,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+      "amount": "10",
+      "deadline": "2026-12-21T12:14:28Z",
+      "memo_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a"
+    }
+  },
+  "manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+  "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+  "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+  "network": "testnet"
+}

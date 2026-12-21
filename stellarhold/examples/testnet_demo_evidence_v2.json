@@ -1,0 +1,446 @@
+{
+  "version": 2,
+  "generated_at": "2026-12-21T12:13:27Z",
+  "network": "testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "steps": {
+    "friendbot": {
+      "client_tx": "1bff6d2fd6bf5025d3496ce2197a33695b77728636f42a05ed3bc1d70eb6141e",
+      "worker_tx": "90e3bd4b46c08c9d4ddaead8d6501633d82883627cfdbb1cfd8b6e4358c88ce8",
+      "stranger_tx": "4c23d842d109507927f6932bfa1b4f8a6ccd91c0e4d5729e209a6c5d739f8822",
+      "explorer": [
+        "https://stellar.expert/explorer/testnet/tx/1bff6d2fd6bf5025d3496ce2197a33695b77728636f42a05ed3bc1d70eb6141e",
+        "https://stellar.expert/explorer/testnet/tx/90e3bd4b46c08c9d4ddaead8d6501633d82883627cfdbb1cfd8b6e4358c88ce8",
+        "https://stellar.expert/explorer/testnet/tx/4c23d842d109507927f6932bfa1b4f8a6ccd91c0e4d5729e209a6c5d739f8822"
+      ]
+    },
+    "fund": {
+      "M1": {
+        "balance_id": "00000000851cbf983a5196640876568979c875b342037e71213a4c44053044244f1a5d73",
+        "tx_hash": "4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+        "ledger": 6366314,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+        "amount": "25",
+        "deadline": "2026-12-21T12:28:43Z",
+        "memo_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a"
+      },
+      "M2": {
+        "balance_id": "000000008a01fbae79e66ae98863d9f57b0a32a4d9c272858bc648d0732178017e2e6ab7",
+        "tx_hash": "f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+        "ledger": 6366315,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+        "amount": "10",
+        "deadline": "2026-12-21T12:14:28Z",
+        "memo_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a"
+      }
+    },
+    "anchor_verification": {
+      "M1": {
+        "tx_hash": "4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+        "successful": true,
+        "ledger": 6366314,
+        "created_at": "2026-12-21T12:13:46Z",
+        "memo_type": "hash",
+        "on_chain_memo_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+        "expected_manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+        "verified": true,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45"
+      },
+      "M2": {
+        "tx_hash": "f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+        "successful": true,
+        "ledger": 6366315,
+        "created_at": "2026-12-21T12:13:51Z",
+        "memo_type": "hash",
+        "on_chain_memo_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+        "expected_manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+        "verified": true,
+        "explorer": "https://stellar.expert/explorer/testnet/tx/f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48"
+      }
+    },
+    "live_balance_M1_after_funding": {
+      "balance_id": "00000000851cbf983a5196640876568979c875b342037e71213a4c44053044244f1a5d73",
+      "state": "claimable",
+      "claimable": true,
+      "asset": "native",
+      "amount": "25.0000000",
+      "sponsor": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+      "last_modified_ledger": 6366314,
+      "claimants": [
+        {
+          "destination": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+          "predicate": {
+            "abs_before": "2026-12-21T12:28:43Z",
+            "abs_before_epoch": "1797856123"
+          }
+        },
+        {
+          "destination": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+          "predicate": {
+            "not": {
+              "abs_before": "2026-12-21T12:28:43Z",
+              "abs_before_epoch": "1797856123"
+            }
+          }
+        }
+      ],
+      "claimants_pretty": [
+        {
+          "role": "worker",
+          "destination": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+          "predicate": "before_absolute_time(2026-12-21T12:28:43Z)"
+        },
+        {
+          "role": "client",
+          "destination": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+          "predicate": "not(before_absolute_time(2026-12-21T12:28:43Z))"
+        }
+      ]
+    },
+    "live_balance_M2_after_funding": {
+      "balance_id": "000000008a01fbae79e66ae98863d9f57b0a32a4d9c272858bc648d0732178017e2e6ab7",
+      "state": "claimable",
+      "claimable": true,
+      "asset": "native",
+      "amount": "10.0000000",
+      "sponsor": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+      "last_modified_ledger": 6366315,
+      "claimants": [
+        {
+          "destination": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+          "predicate": {
+            "abs_before": "2026-12-21T12:14:28Z",
+            "abs_before_epoch": "1797855268"
+          }
+        },
+        {
+          "destination": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+          "predicate": {
+            "not": {
+              "abs_before": "2026-12-21T12:14:28Z",
+              "abs_before_epoch": "1797855268"
+            }
+          }
+        }
+      ],
+      "claimants_pretty": [
+        {
+          "role": "worker",
+          "destination": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+          "predicate": "before_absolute_time(2026-12-21T12:14:28Z)"
+        },
+        {
+          "role": "client",
+          "destination": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+          "predicate": "not(before_absolute_time(2026-12-21T12:14:28Z))"
+        }
+      ]
+    },
+    "stranger_claim_m1_must_fail": {
+      "rejected": true,
+      "sent_at_unix": 1797855237,
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_cannot_claim"
+        ]
+      },
+      "detail": "Horizon rejected the transaction: transaction=tx_failed, operation=op_cannot_claim"
+    },
+    "refund_m1_before_deadline_must_fail": {
+      "rejected": true,
+      "sent_at_unix": 1797855242,
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_cannot_claim"
+        ]
+      },
+      "detail": "Horizon rejected the transaction: transaction=tx_failed, operation=op_cannot_claim"
+    },
+    "claim_m1_by_worker": {
+      "tx_hash": "4f74174f810b725fe4ba0a0be28e8c2c51d06646a33dc111692932169218fbb2",
+      "ledger": 6366318,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4f74174f810b725fe4ba0a0be28e8c2c51d06646a33dc111692932169218fbb2"
+    },
+    "m2_deadline_passed_ledger": {
+      "ledger": 6366323,
+      "closed_at": "2026-12-21T12:14:31Z",
+      "deadline": "2026-12-21T12:14:28Z"
+    },
+    "claim_m2_after_deadline_must_fail": {
+      "rejected": true,
+      "sent_at_unix": 1797855277,
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_cannot_claim"
+        ]
+      },
+      "detail": "Horizon rejected the transaction: transaction=tx_failed, operation=op_cannot_claim"
+    },
+    "refund_m2_by_client": {
+      "tx_hash": "c9a79ca5e23232717847896ac8192f26f72edce700243e96117c49fa49de9de9",
+      "ledger": 6366325,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c9a79ca5e23232717847896ac8192f26f72edce700243e96117c49fa49de9de9"
+    }
+  },
+  "accounts": {
+    "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+    "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+    "stranger": "GDMPOLSLJA5FLGAPC7DKKIGKV4R3A56Q45RK5UMFQMKMFRUBCOPMCE75",
+    "explorer": {
+      "client": "https://stellar.expert/explorer/testnet/account/GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+      "worker": "https://stellar.expert/explorer/testnet/account/GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ"
+    }
+  },
+  "manifest": {
+    "version": 1,
+    "project": "StellarHold Testnet Demo v2 — Landing Page Redesign",
+    "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+    "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+    "asset": "native",
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "Wireframes and design tokens",
+        "amount": "25.0000000",
+        "deadline": "2026-12-21T12:28:43Z"
+      },
+      {
+        "id": "M2",
+        "title": "Responsive build (short deadline to demo refund)",
+        "amount": "10.0000000",
+        "deadline": "2026-12-21T12:14:28Z"
+      }
+    ]
+  },
+  "manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+  "plan_before_funding": {
+    "project": "StellarHold Testnet Demo v2 — Landing Page Redesign",
+    "manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+    "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+    "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+    "checked_at": "2026-12-21T12:13:43Z",
+    "checked_at_epoch": 1797855223,
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "Wireframes and design tokens",
+        "amount_xlm": "25.0000000",
+        "deadline": "2026-12-21T12:28:43Z",
+        "deadline_epoch": 1797856123,
+        "window": "worker_window",
+        "who_can_claim": "worker",
+        "seconds_until_deadline": 900,
+        "time_until_deadline": "15m 0s left",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:28:43Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:28:43Z))",
+        "next_action": "worker may claim now — automatic client refund opens in 15m 0s left"
+      },
+      {
+        "id": "M2",
+        "title": "Responsive build (short deadline to demo refund)",
+        "amount_xlm": "10.0000000",
+        "deadline": "2026-12-21T12:14:28Z",
+        "deadline_epoch": 1797855268,
+        "window": "worker_window",
+        "who_can_claim": "worker",
+        "seconds_until_deadline": 45,
+        "time_until_deadline": "45s left",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:14:28Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:14:28Z))",
+        "next_action": "worker may claim now — automatic client refund opens in 45s left"
+      }
+    ],
+    "totals": {
+      "total_xlm": "35.0000000",
+      "worker_window_xlm": "35.0000000",
+      "refund_window_xlm": "0.0000000"
+    }
+  },
+  "plan_after_m1_claim_before_m2_deadline": {
+    "project": "StellarHold Testnet Demo v2 — Landing Page Redesign",
+    "manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+    "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+    "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+    "checked_at": "2026-12-21T12:14:32Z",
+    "checked_at_epoch": 1797855272,
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "Wireframes and design tokens",
+        "amount_xlm": "25.0000000",
+        "deadline": "2026-12-21T12:28:43Z",
+        "deadline_epoch": 1797856123,
+        "window": "worker_window",
+        "who_can_claim": "worker",
+        "seconds_until_deadline": 851,
+        "time_until_deadline": "14m 11s left",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:28:43Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:28:43Z))",
+        "next_action": "worker may claim now — automatic client refund opens in 14m 11s left"
+      },
+      {
+        "id": "M2",
+        "title": "Responsive build (short deadline to demo refund)",
+        "amount_xlm": "10.0000000",
+        "deadline": "2026-12-21T12:14:28Z",
+        "deadline_epoch": 1797855268,
+        "window": "refund_window",
+        "who_can_claim": "client",
+        "seconds_until_deadline": -4,
+        "time_until_deadline": "4s ago",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:14:28Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:14:28Z))",
+        "next_action": "deadline passed 4s ago — client may refund at any time"
+      }
+    ],
+    "totals": {
+      "total_xlm": "35.0000000",
+      "worker_window_xlm": "25.0000000",
+      "refund_window_xlm": "10.0000000"
+    }
+  },
+  "post_state": {
+    "M1": {
+      "balance_id": "00000000851cbf983a5196640876568979c875b342037e71213a4c44053044244f1a5d73",
+      "state": "claimed_by_worker",
+      "claimable": false,
+      "spent_tx": "4f74174f810b725fe4ba0a0be28e8c2c51d06646a33dc111692932169218fbb2",
+      "spent_by": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+      "spent_at": "2026-12-21T12:14:06Z"
+    },
+    "M2": {
+      "balance_id": "000000008a01fbae79e66ae98863d9f57b0a32a4d9c272858bc648d0732178017e2e6ab7",
+      "state": "refunded_to_client",
+      "claimable": false,
+      "spent_tx": "c9a79ca5e23232717847896ac8192f26f72edce700243e96117c49fa49de9de9",
+      "spent_by": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+      "spent_at": "2026-12-21T12:14:41Z"
+    }
+  },
+  "status_rows": [
+    {
+      "id": "M1",
+      "title": "Wireframes and design tokens",
+      "amount_xlm": "25.0000000",
+      "deadline": "2026-12-21T12:28:43Z",
+      "balance_id": "00000000851cbf983a5196640876568979c875b342037e71213a4c44053044244f1a5d73",
+      "on_chain": "claimed_by_worker",
+      "claimable": false,
+      "fund_tx": "4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45"
+    },
+    {
+      "id": "M2",
+      "title": "Responsive build (short deadline to demo refund)",
+      "amount_xlm": "10.0000000",
+      "deadline": "2026-12-21T12:14:28Z",
+      "balance_id": "000000008a01fbae79e66ae98863d9f57b0a32a4d9c272858bc648d0732178017e2e6ab7",
+      "on_chain": "refunded_to_client",
+      "claimable": false,
+      "fund_tx": "f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48"
+    }
+  ],
+  "totals": {
+    "not_funded_xlm": "0.0000000",
+    "claimable_xlm": "0.0000000",
+    "claimed_by_worker_xlm": "25.0000000",
+    "refunded_to_client_xlm": "10.0000000",
+    "claimed_xlm": "0.0000000",
+    "spent_or_missing_xlm": "0.0000000",
+    "total_xlm": "35.0000000",
+    "funded_xlm": "35.0000000"
+  },
+  "plan_after_run": {
+    "project": "StellarHold Testnet Demo v2 — Landing Page Redesign",
+    "manifest_hash_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+    "client": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH",
+    "worker": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ",
+    "checked_at": "2026-12-21T12:14:43Z",
+    "checked_at_epoch": 1797855283,
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "Wireframes and design tokens",
+        "amount_xlm": "25.0000000",
+        "deadline": "2026-12-21T12:28:43Z",
+        "deadline_epoch": 1797856123,
+        "window": "worker_window",
+        "who_can_claim": "worker",
+        "seconds_until_deadline": 840,
+        "time_until_deadline": "14m 0s left",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:28:43Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:28:43Z))",
+        "next_action": "worker may claim now — automatic client refund opens in 14m 0s left"
+      },
+      {
+        "id": "M2",
+        "title": "Responsive build (short deadline to demo refund)",
+        "amount_xlm": "10.0000000",
+        "deadline": "2026-12-21T12:14:28Z",
+        "deadline_epoch": 1797855268,
+        "window": "refund_window",
+        "who_can_claim": "client",
+        "seconds_until_deadline": -15,
+        "time_until_deadline": "15s ago",
+        "worker_predicate": "before_absolute_time(2026-12-21T12:14:28Z)",
+        "client_predicate": "not(before_absolute_time(2026-12-21T12:14:28Z))",
+        "next_action": "deadline passed 15s ago — client may refund at any time"
+      }
+    ],
+    "totals": {
+      "total_xlm": "35.0000000",
+      "worker_window_xlm": "25.0000000",
+      "refund_window_xlm": "10.0000000"
+    }
+  },
+  "transactions": {
+    "fund_M1": {
+      "hash": "4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+      "successful": true,
+      "ledger": 6366314,
+      "memo_type": "hash",
+      "memo": "10o+PxbANVvZzcHBHO+CsCg7ntRKI0+r0gluzTv0azo=",
+      "memo_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+      "created_at": "2026-12-21T12:13:46Z",
+      "source_account": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH"
+    },
+    "fund_M2": {
+      "hash": "f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+      "successful": true,
+      "ledger": 6366315,
+      "memo_type": "hash",
+      "memo": "10o+PxbANVvZzcHBHO+CsCg7ntRKI0+r0gluzTv0azo=",
+      "memo_hex": "d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a",
+      "created_at": "2026-12-21T12:13:51Z",
+      "source_account": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH"
+    },
+    "claim_M1": {
+      "hash": "4f74174f810b725fe4ba0a0be28e8c2c51d06646a33dc111692932169218fbb2",
+      "successful": true,
+      "ledger": 6366318,
+      "memo_type": "none",
+      "memo": null,
+      "memo_hex": null,
+      "created_at": "2026-12-21T12:14:06Z",
+      "source_account": "GA7ABOOLHX6S2I3KVNCKU5XOTZOVQ4H6WHKIGCYE3B6QODMTWZMO7EYQ"
+    },
+    "refund_M2": {
+      "hash": "c9a79ca5e23232717847896ac8192f26f72edce700243e96117c49fa49de9de9",
+      "successful": true,
+      "ledger": 6366325,
+      "memo_type": "none",
+      "memo": null,
+      "memo_hex": null,
+      "created_at": "2026-12-21T12:14:41Z",
+      "source_account": "GBLECLSDVMOFXYOJ47RVQLECW7LAZAXQTH2FMQDDL3S224MYB4EJT2JH"
+    }
+  },
+  "explorer_links": {
+    "fund_M1": "https://stellar.expert/explorer/testnet/tx/4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45",
+    "fund_M2": "https://stellar.expert/explorer/testnet/tx/f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48",
+    "claim_M1": "https://stellar.expert/explorer/testnet/tx/4f74174f810b725fe4ba0a0be28e8c2c51d06646a33dc111692932169218fbb2",
+    "refund_M2": "https://stellar.expert/explorer/testnet/tx/c9a79ca5e23232717847896ac8192f26f72edce700243e96117c49fa49de9de9"
+  }
+}

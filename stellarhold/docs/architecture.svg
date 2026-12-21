@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b14"/>
+      <stop offset="1" stop-color="#0d1730"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7dd3fc"/>
+    </marker>
+    <marker id="arrowDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .t { fill: #e7eefb; }
+      .m { fill: #8fa3bf; }
+      .d { fill: #64748b; }
+      .cy { fill: #38bdf8; }
+      .am { fill: #fbbf24; }
+      .gr { fill: #34d399; }
+      .vi { fill: #a78bfa; }
+      .box { fill: #101a2f; stroke: #2a3854; stroke-width: 2; rx: 18; }
+      .box2 { fill: #0b1426; stroke: #33415c; stroke-width: 2; rx: 14; }
+      .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+      .h { font-size: 27px; font-weight: 800; }
+      .lbl { font-size: 20px; }
+      .sm { font-size: 17px; }
+      .tag { font-size: 16px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+
+  <!-- header -->
+  <text x="70" y="78" class="t" font-size="46" font-weight="800">StellarHold — architecture</text>
+  <text x="70" y="116" class="m" font-size="23">Deadline-auto-refund milestone escrow on Stellar native Claimable Balances (CAP-23) · no smart contract, no custodian, no expiry cron</text>
+  <rect x="1430" y="44" width="420" height="52" rx="26" fill="#0f1d33" stroke="#2a3854"/>
+  <text x="1640" y="77" text-anchor="middle" class="cy" font-size="20" font-weight="700">Stellar Hacks: Full Orbit · 2026</text>
+
+  <!-- manifest box -->
+  <rect class="box" x="70" y="170" width="430" height="282"/>
+  <text x="96" y="212" class="t h">manifest.json</text>
+  <text x="96" y="244" class="m sm">the contract between client &amp; worker</text>
+  <text x="96" y="286" class="mono sm t">{ "project": "Landing page redesign",</text>
+  <text x="96" y="312" class="mono sm t">  "client": "GBLECLSD…EJT2JH",</text>
+  <text x="96" y="338" class="mono sm t">  "worker": "GA7ABOOL…ZMO7EYQ",</text>
+  <text x="96" y="364" class="mono sm t">  "milestones": [</text>
+  <text x="96" y="390" class="mono sm cy">    M1  25 XLM  → t1</text>
+  <text x="96" y="416" class="mono sm am">    M2  10 XLM  → t2  ] }</text>
+
+  <!-- canonical hash -->
+  <rect class="box2" x="560" y="236" width="300" height="150"/>
+  <text x="586" y="274" class="t h" font-size="23">SHA-256(manifest)</text>
+  <text x="586" y="304" class="m sm">canonical JSON: sorted keys,</text>
+  <text x="586" y="328" class="m sm">7-decimal amounts, UTC Z</text>
+  <text x="586" y="362" class="mono sm cy">d74a3e3f…3bf46b3a</text>
+
+  <!-- arrows: manifest -> hash -->
+  <line x1="500" y1="311" x2="554" y2="311" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <!-- arrow hash -> balance box -->
+  <line x1="860" y1="311" x2="934" y2="311" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="897" y="296" text-anchor="middle" class="cy tag">memo</text>
+  <text x="897" y="340" text-anchor="middle" class="d sm">hash type</text>
+
+  <!-- claimable balance box -->
+  <rect class="box" x="940" y="170" width="910" height="300"/>
+  <text x="968" y="212" class="t h">CreateClaimableBalance · milestone M · amount XLM</text>
+  <text x="968" y="242" class="m sm">one balance per milestone, two claimants, one shared timestamp t — memo = manifest hash</text>
+
+  <rect class="box2" x="968" y="262" width="854" height="88" stroke="#2a4f6b"/>
+  <text x="990" y="296" class="cy tag">WORKER (contractor) · G…</text>
+  <text x="990" y="330" class="mono t" font-size="22">before_absolute_time(t)</text>
+  <text x="1460" y="316" class="m sm">claims while ledger</text>
+  <text x="1460" y="340" class="m sm">close time &lt; t</text>
+
+  <rect class="box2" x="968" y="364" width="854" height="88" stroke="#6b5a2a"/>
+  <text x="990" y="398" class="am tag">CLIENT (funder) · G…</text>
+  <text x="990" y="432" class="mono t" font-size="22">not(before_absolute_time(t))</text>
+  <text x="1460" y="418" class="m sm">claims from t onward</text>
+  <text x="1460" y="442" class="m sm">= automatic refund</text>
+
+  <!-- consensus strip -->
+  <rect x="940" y="484" width="910" height="76" rx="14" fill="#0c1a2c" stroke="#1f4a44"/>
+  <text x="964" y="516" class="gr sm" font-weight="700">Stellar consensus enforces both sides: wrong claimant or wrong time → tx_failed / op_cannot_claim</text>
+  <text x="964" y="544" class="gr sm">a balance can be claimed once — no admin key, no expiry call, no liveness assumption</text>
+
+  <!-- horizon / surfaces -->
+  <line x1="1195" y1="552" x2="1195" y2="610" stroke="#64748b" stroke-width="3" marker-end="url(#arrowDim)"/>
+  <rect class="box" x="70" y="620" width="540" height="240"/>
+  <text x="96" y="662" class="t h">Stellar Horizon (public, no keys)</text>
+  <text x="96" y="700" class="mono sm m">GET /transactions/{hash}          → memo, ledger</text>
+  <text x="96" y="728" class="mono sm m">GET /claimable_balances/{id}      → open balance</text>
+  <text x="96" y="756" class="mono sm m">GET /claimable_balances/{id}/transactions</text>
+  <text x="96" y="784" class="mono sm m">      → fund + claim history (who settled)</text>
+  <text x="96" y="828" class="cy sm">verify · status · plan all read only these public endpoints</text>
+
+  <rect class="box" x="650" y="620" width="560" height="240"/>
+  <text x="676" y="662" class="t h">stellarhold CLI (Python 3.10+)</text>
+  <text x="676" y="700" class="mono sm cy">init / hash / plan</text>
+  <text x="676" y="728" class="mono sm cy">fund / claim</text>
+  <text x="676" y="756" class="mono sm cy">verify / status</text>
+  <text x="676" y="792" class="m sm">secrets only from $STELLARHOLD_SECRET — never on disk</text>
+  <text x="676" y="822" class="m sm">41 offline tests · retry on transient Horizon errors</text>
+
+  <rect class="box" x="1250" y="620" width="600" height="240"/>
+  <text x="1276" y="662" class="t h">Web app (static, GitHub Pages)</text>
+  <text x="1276" y="700" class="sm t">· Live testnet demo — evidence + live Horizon refresh</text>
+  <text x="1276" y="728" class="sm t">· Manifest builder — canonical JSON + SHA-256 in browser</text>
+  <text x="1276" y="756" class="sm t">· Claim window simulator — worker vs client at any time</text>
+  <text x="1276" y="784" class="sm t">· Verify on-chain — memo anchor + balance inspector</text>
+  <text x="1276" y="826" class="m sm">no build step · no external dependencies · works offline</text>
+
+  <!-- evidence strip -->
+  <rect x="70" y="900" width="1780" height="130" rx="16" fill="#0b1426" stroke="#2a3854"/>
+  <text x="96" y="940" class="t" font-size="22" font-weight="800">Live Stellar testnet evidence</text>
+  <text x="96" y="976" class="mono sm m">Run #1 · 2026-12-20  fund 7397d0f5…5476 / 349c2c39…ad5c  ·  early refund rejected  ·  claim 7fabec5d…a3ac  ·  late claim rejected  ·  refund 71c8d570…ac95</text>
+  <text x="96" y="1006" class="mono sm m">Run #2 · 2026-12-21  fund 4129d1a4…c5ce45 / f162e4ae…7d50c48  ·  stranger rejected  ·  early refund rejected  ·  claim 4f74174f…18fbb2  ·  late claim rejected  ·  refund c9a79ca5…de9de9</text>
+  <text x="996" y="911" class="gr tag" text-anchor="middle">ALL VERIFIED</text>
+</svg>

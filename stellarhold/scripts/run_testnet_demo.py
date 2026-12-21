@@ -5,21 +5,28 @@ Runs the full StellarHold lifecycle with fresh throw-away keys and writes a
 public evidence file (public keys, balance ids, transaction hashes and result
 codes only — never secret seeds):
 
-  1. friendbot funds a fresh client and worker account
+  1. friendbot funds a fresh client, worker and stranger account
   2. two milestones are locked into claimable balances (manifest hash in memo)
-  3. worker claims M1 before its deadline                      -> success
-  4. client tries to refund M1 before its deadline             -> rejected
-  5. deadline of M2 passes
-  6. worker tries to claim M2 after its deadline               -> rejected
-  7. client refunds M2 after its deadline                      -> success
+  3. the funding memos are verified against the manifest hash (`verify`)
+  4. a stranger tries to claim M1                              -> rejected
+  5. client tries to refund M1 before its deadline             -> rejected
+  6. worker claims M1 before its deadline                      -> success
+  7. deadline of M2 passes
+  8. worker tries to claim M2 after its deadline               -> rejected
+  9. client refunds M2 after its deadline                      -> success
+ 10. post-state (`status` classification) + totals are written
 
-Usage:  python scripts/run_testnet_demo.py
+Usage:
+    python scripts/run_testnet_demo.py
+    python scripts/run_testnet_demo.py --manifest examples/demo_project_v2.json \
+        --out examples/testnet_demo_evidence_v2.json
 """
 
 from __future__ import annotations
 
+import argparse
+import base64
 import json
-import os
 import sys
 import time
 import urllib.request
@@ -32,7 +39,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from stellar_sdk import Keypair  # noqa: E402
 from stellar_sdk.exceptions import NotFoundError  # noqa: E402
 
-from stellarhold import escrow  # noqa: E402
+from stellarhold import escrow, planner  # noqa: E402
 from stellarhold.manifest import (  # noqa: E402
     Milestone,
     Project,
@@ -44,7 +51,7 @@ from stellarhold.manifest import (  # noqa: E402
 def friendbot(public_key: str) -> dict:
     url = f"{escrow.FRIENDBOT_URL}/?addr={public_key}"
     req = urllib.request.Request(
-        url, headers={"User-Agent": "stellarhold-demo/0.1 (+https://github.com/JangHoIk1)"}
+        url, headers={"User-Agent": "stellarhold-demo/0.2 (+https://github.com/JangHoIk1)"}
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -71,8 +78,6 @@ def fetch_tx(server, tx_hash: str) -> dict:
         record = server.transactions().transaction(tx_hash).call()
         memo_hex = None
         if record.get("memo_type") == "hash" and record.get("memo"):
-            import base64
-
             memo_hex = base64.b64decode(record["memo"]).hex()
         return {
             "hash": record.get("hash"),
@@ -88,10 +93,16 @@ def fetch_tx(server, tx_hash: str) -> dict:
         return {"hash": tx_hash, "found": False}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", default=str(ROOT / "examples" / "demo_project_v2.json"))
+    parser.add_argument("--out", default=str(ROOT / "examples" / "testnet_demo_evidence_v2.json"))
+    args = parser.parse_args(argv)
+
     network = "testnet"
     server = escrow.make_server(network)
     evidence: dict = {
+        "version": 2,
         "generated_at": format_deadline(datetime.now(timezone.utc)),
         "network": network,
         "horizon": escrow.HORIZON_URLS[network],
@@ -100,26 +111,32 @@ def main() -> int:
 
     client = Keypair.random()
     worker = Keypair.random()
+    stranger = Keypair.random()
     evidence["accounts"] = {
         "client": client.public_key,
         "worker": worker.public_key,
+        "stranger": stranger.public_key,
         "explorer": {
             "client": escrow.explorer_account(network, client.public_key),
             "worker": escrow.explorer_account(network, worker.public_key),
         },
     }
-    print("client", client.public_key)
-    print("worker", worker.public_key)
+    print("client  ", client.public_key)
+    print("worker  ", worker.public_key)
+    print("stranger", stranger.public_key)
 
     # 1. friendbot
     fb_client = friendbot(client.public_key)
     fb_worker = friendbot(worker.public_key)
+    fb_stranger = friendbot(stranger.public_key)
     evidence["steps"]["friendbot"] = {
         "client_tx": fb_client.get("hash"),
         "worker_tx": fb_worker.get("hash"),
+        "stranger_tx": fb_stranger.get("hash"),
         "explorer": [
             escrow.explorer_tx(network, fb_client.get("hash", "")),
             escrow.explorer_tx(network, fb_worker.get("hash", "")),
+            escrow.explorer_tx(network, fb_stranger.get("hash", "")),
         ],
     }
     print("friendbot ok")
@@ -129,7 +146,7 @@ def main() -> int:
     m1_deadline = now + timedelta(seconds=900)
     m2_deadline = now + timedelta(seconds=45)
     project = Project(
-        project="StellarHold Testnet Demo — Landing Page Redesign",
+        project="StellarHold Testnet Demo v2 — Landing Page Redesign",
         client=client.public_key,
         worker=worker.public_key,
         milestones=[
@@ -147,10 +164,14 @@ def main() -> int:
             ),
         ],
     )
-    manifest_path = str(ROOT / "examples" / "demo_project.json")
+    manifest_path = str(Path(args.manifest))
+    Path(manifest_path).parent.mkdir(parents=True, exist_ok=True)
     save_manifest(project, manifest_path)
     evidence["manifest"] = project.to_dict()
     evidence["manifest_hash_hex"] = project.manifest_hash_hex()
+    evidence["plan_before_funding"] = planner.plan_project(
+        project, int(datetime.now(timezone.utc).timestamp())
+    )
     print("manifest hash", project.manifest_hash_hex())
 
     # 3. fund both milestones (fresh state file)
@@ -171,47 +192,92 @@ def main() -> int:
         assert tx_info.get("memo_type") == "hash", tx_info
         assert tx_info.get("memo_hex") == project.manifest_hash_hex(), tx_info
 
+    # 3b. verify the memo anchor with the library's own `verify` primitive
+    evidence["steps"]["anchor_verification"] = {
+        mid: escrow.verify_manifest_anchor(server, project, receipt["tx_hash"], network=network)
+        for mid, receipt in funded.items()
+    }
+    for mid, res in evidence["steps"]["anchor_verification"].items():
+        assert res["verified"] is True, (mid, res)
+    print("anchor verified for both funding txs")
+
     m1_balance = funded["M1"]["balance_id"]
     m2_balance = funded["M2"]["balance_id"]
 
     # live Horizon snapshot while both balances are still open
-    evidence["steps"]["live_balance_M1_after_funding"] = escrow.describe_balance(server, m1_balance)
-    evidence["steps"]["live_balance_M2_after_funding"] = escrow.describe_balance(server, m2_balance)
+    evidence["steps"]["live_balance_M1_after_funding"] = escrow.describe_balance(
+        server, m1_balance, project.client, project.worker
+    )
+    evidence["steps"]["live_balance_M2_after_funding"] = escrow.describe_balance(
+        server, m2_balance, project.client, project.worker
+    )
 
-    # 4. client tries to refund M1 BEFORE the deadline -> must be rejected by the predicate
+    # 4. a stranger (neither claimant) tries to claim M1 -> must be rejected
+    stranger_claim = escrow.submit_claim_expecting_failure(server, stranger, m1_balance, network=network)
+    evidence["steps"]["stranger_claim_m1_must_fail"] = stranger_claim
+    print("stranger claim attempt:", stranger_claim.get("rejected"), stranger_claim.get("result_codes"))
+
+    # 5. client tries to refund M1 BEFORE the deadline -> must be rejected by the predicate
     early_refund = escrow.submit_claim_expecting_failure(server, client, m1_balance, network=network)
     evidence["steps"]["refund_m1_before_deadline_must_fail"] = early_refund
     print("early refund attempt:", early_refund.get("rejected"), early_refund.get("result_codes"))
 
-    # 5. worker claims M1 before its deadline -> succeeds
+    # 6. worker claims M1 before its deadline -> succeeds
     claim_m1 = escrow.claim_balance(server, worker, m1_balance, network=network)
     evidence["steps"]["claim_m1_by_worker"] = claim_m1
     print("claim M1 ok", claim_m1["tx_hash"])
 
-    # 6. wait until M2's deadline has passed (checked against ledger close time)
+    # 7. wait until M2's deadline has passed (checked against ledger close time)
     latest = wait_for_ledger_close_after(server, int(m2_deadline.timestamp()))
     evidence["steps"]["m2_deadline_passed_ledger"] = {
         "ledger": latest.get("sequence"),
         "closed_at": latest.get("closed_at"),
         "deadline": format_deadline(m2_deadline),
     }
+    evidence["plan_after_m1_claim_before_m2_deadline"] = planner.plan_project(
+        project, int(datetime.now(timezone.utc).timestamp())
+    )
     print("M2 deadline passed at ledger", latest.get("sequence"), latest.get("closed_at"))
 
-    # 7. worker tries to claim M2 after its deadline -> must be rejected
+    # 8. worker tries to claim M2 after its deadline -> must be rejected
     late_claim = escrow.submit_claim_expecting_failure(server, worker, m2_balance, network=network)
     evidence["steps"]["claim_m2_after_deadline_must_fail"] = late_claim
     print("late worker claim attempt:", late_claim.get("rejected"), late_claim.get("result_codes"))
 
-    # 8. client refunds M2 after its deadline
+    # 9. client refunds M2 after its deadline
     refund_m2 = escrow.claim_balance(server, client, m2_balance, network=network)
     evidence["steps"]["refund_m2_by_client"] = refund_m2
     print("refund M2 ok", refund_m2["tx_hash"])
 
-    # 9. post-state: both balances should be gone from the live claimable balance set
+    # 10. post-state: both balances should be gone from the live claimable balance set
     evidence["post_state"] = {
-        "M1": escrow.describe_balance(server, m1_balance, client.public_key, worker.public_key),
-        "M2": escrow.describe_balance(server, m2_balance, client.public_key, worker.public_key),
+        "M1": escrow.describe_balance(server, m1_balance, project.client, project.worker),
+        "M2": escrow.describe_balance(server, m2_balance, project.client, project.worker),
     }
+    status_rows = []
+    for ms, bal_id, receipt in (
+        (project.milestone("M1"), m1_balance, funded["M1"]),
+        (project.milestone("M2"), m2_balance, funded["M2"]),
+    ):
+        live = evidence["post_state"][ms.id]
+        status_rows.append(
+            {
+                "id": ms.id,
+                "title": ms.title,
+                "amount_xlm": f"{ms.amount_decimal():.7f}",
+                "deadline": ms.deadline,
+                "balance_id": bal_id,
+                "on_chain": live.get("state"),
+                "claimable": live.get("claimable", False),
+                "fund_tx": receipt.get("tx_hash"),
+            }
+        )
+    evidence["status_rows"] = status_rows
+    evidence["totals"] = planner.summarise_status(status_rows)
+    evidence["plan_after_run"] = planner.plan_project(
+        project, int(datetime.now(timezone.utc).timestamp())
+    )
+
     # historical transactions fetched back from Horizon (public verification data)
     evidence["transactions"] = {
         "fund_M1": fetch_tx(server, funded["M1"]["tx_hash"]),
@@ -226,15 +292,18 @@ def main() -> int:
         "refund_M2": refund_m2["explorer"],
     }
 
-    out = ROOT / "examples" / "testnet_demo_evidence.json"
+    out = Path(args.out)
     out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("evidence written to", out)
 
     # basic assertions so a broken run fails loudly
+    assert stranger_claim.get("rejected") is True, stranger_claim
     assert early_refund.get("rejected") is True, early_refund
     assert late_claim.get("rejected") is True, late_claim
     assert evidence["post_state"]["M1"]["claimable"] is False
     assert evidence["post_state"]["M2"]["claimable"] is False
+    assert evidence["post_state"]["M1"]["state"] == "claimed_by_worker"
+    assert evidence["post_state"]["M2"]["state"] == "refunded_to_client"
     print("ALL CHECKS PASSED")
     return 0
 

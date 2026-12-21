@@ -15,6 +15,8 @@ is a 32-byte SHA-256 hash of the manifest, stored in the funding transaction mem
 
 from __future__ import annotations
 
+import base64
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,6 +34,7 @@ from stellar_sdk.exceptions import BadRequestError, BadResponseError, NotFoundEr
 from stellar_sdk.xdr import TransactionResult
 
 from .manifest import Project, format_amount
+from .planner import describe_claimants
 
 HORIZON_URLS = {
     "testnet": "https://horizon-testnet.stellar.org",
@@ -197,15 +200,51 @@ class SubmitResult:
         }
 
 
-def _submit(server: Server, envelope: TransactionEnvelope) -> SubmitResult:
-    response = server.submit_transaction(envelope)
-    return SubmitResult(
-        tx_hash=response["hash"],
-        ledger=int(response.get("ledger", 0)),
-        successful=bool(response.get("successful", False)),
-        result_xdr=response.get("result_xdr", ""),
-        response=response,
-    )
+def _is_retryable(exc: Exception) -> bool:
+    """True for transient transport failures; a rejected operation is final."""
+    if isinstance(exc, (BadRequestError, NotFoundError)):
+        return False
+    if type(exc).__name__ in {
+        "ConnectionError",
+        "Timeout",
+        "ReadTimeout",
+        "ConnectTimeout",
+        "TimeoutError",
+        "RemoteDisconnected",
+    }:
+        return True
+    return isinstance(exc, OSError)
+
+
+def _submit(
+    server: Server,
+    envelope: TransactionEnvelope,
+    *,
+    attempts: int = 3,
+    backoff: float = 1.5,
+    sleep=time.sleep,
+) -> SubmitResult:
+    """Submit a signed envelope, retrying only transient network failures.
+
+    Horizon occasionally answers 5xx / drops a connection during ledger
+    close; a deterministic rejection (``op_cannot_claim`` etc.) raises
+    ``BadRequestError`` straight away and is never retried.
+    """
+    for attempt in range(1, max(1, attempts) + 1):
+        try:
+            response = server.submit_transaction(envelope)
+            return SubmitResult(
+                tx_hash=response["hash"],
+                ledger=int(response.get("ledger", 0)),
+                successful=bool(response.get("successful", False)),
+                result_xdr=response.get("result_xdr", ""),
+                response=response,
+            )
+        except Exception as exc:  # noqa: BLE001 - re-raised below when final
+            if attempt >= attempts or not _is_retryable(exc):
+                raise
+            sleep(backoff * attempt)
+    raise RuntimeError("unreachable")  # pragma: no cover
 
 
 def find_balance_id_from_tx(server: Server, tx_hash: str) -> str | None:
@@ -360,6 +399,7 @@ def describe_balance(
     """
     record = fetch_balance(server, balance_id)
     if record is not None:
+        claimants = record.get("claimants", [])
         return {
             "balance_id": balance_id,
             "state": "claimable",
@@ -368,7 +408,8 @@ def describe_balance(
             "amount": record.get("amount"),
             "sponsor": record.get("sponsor"),
             "last_modified_ledger": record.get("last_modified_ledger"),
-            "claimants": record.get("claimants", []),
+            "claimants": claimants,
+            "claimants_pretty": describe_claimants(claimants, client, worker),
         }
     out: dict[str, Any] = {
         "balance_id": balance_id,
@@ -389,6 +430,63 @@ def describe_balance(
         else:
             out["state"] = "claimed"
     return out
+
+
+# ---------------------------------------------------------------------------
+# Manifest anchor verification (funding tx memo == manifest hash)
+# ---------------------------------------------------------------------------
+def anchor_check(record: dict[str, Any], expected_hash_hex: str) -> dict[str, Any]:
+    """Compare a funding transaction's ``hash`` memo with the manifest hash.
+
+    Pure function so it can be unit-tested with a recorded Horizon payload.
+    """
+    memo_type = record.get("memo_type")
+    memo = record.get("memo")
+    expected = (expected_hash_hex or "").lower()
+    on_chain_hex = None
+    if memo_type == "hash" and memo:
+        try:
+            raw = base64.b64decode(memo)
+            if len(raw) == 32:
+                on_chain_hex = raw.hex()
+        except Exception:  # noqa: BLE001 - malformed memo is simply "not verified"
+            on_chain_hex = None
+    verified = bool(record.get("successful")) and on_chain_hex is not None and on_chain_hex == expected
+    return {
+        "tx_hash": record.get("hash"),
+        "successful": bool(record.get("successful")),
+        "ledger": record.get("ledger"),
+        "created_at": record.get("created_at"),
+        "memo_type": memo_type,
+        "on_chain_memo_hex": on_chain_hex,
+        "expected_manifest_hash_hex": expected,
+        "verified": verified,
+    }
+
+
+def fetch_transaction(server: Server, tx_hash: str) -> dict[str, Any] | None:
+    """Read a transaction record from Horizon, or ``None`` when unknown."""
+    try:
+        return server.transactions().transaction(tx_hash).call()
+    except NotFoundError:
+        return None
+
+
+def verify_manifest_anchor(
+    server: Server, project: Project, tx_hash: str, network: str = "testnet"
+) -> dict[str, Any]:
+    """Fetch ``tx_hash`` and prove its memo commits to ``project``'s terms."""
+    record = fetch_transaction(server, tx_hash)
+    if record is None:
+        return {
+            "tx_hash": tx_hash,
+            "verified": False,
+            "error": "transaction_not_found",
+            "expected_manifest_hash_hex": project.manifest_hash_hex(),
+        }
+    result = anchor_check(record, project.manifest_hash_hex())
+    result["explorer"] = explorer_tx(network, tx_hash)
+    return result
 
 
 # ---------------------------------------------------------------------------

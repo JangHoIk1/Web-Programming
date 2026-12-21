@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StellarHold — deadline-auto-refund milestone escrow on Stellar</title>
+<meta name="description" content="StellarHold turns a project manifest into Stellar native claimable balances with complementary time predicates: the worker claims before the deadline, the client is refunded from the deadline on. Live Stellar testnet evidence included.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="top">
+  <a class="brand" href="#overview" data-tab-link="overview">
+    <span class="logo">⬡</span> StellarHold <small>deadline-auto-refund milestone escrow on Stellar</small>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-tab="overview">Live testnet demo</button>
+    <button class="tab" data-tab="builder">Manifest builder</button>
+    <button class="tab" data-tab="window">Claim window</button>
+    <button class="tab" data-tab="verify">Verify on-chain</button>
+  </nav>
+  <span class="pill">Stellar testnet · CAP-23</span>
+  <a class="gh" href="https://github.com/JangHoIk1/Web-Programming/tree/main/stellarhold" target="_blank" rel="noopener">GitHub ↗</a>
+</div>
+
+<main>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section class="tabpane" id="pane-overview">
+  <div class="hero">
+    <h1>Paid if delivered by the deadline.<br><span class="grad">Refunded automatically after it.</span></h1>
+    <p>StellarHold locks every project milestone in its own <strong>Stellar native Claimable Balance</strong> (CAP-23) with two complementary time predicates and one timestamp: the worker may claim while <code>before_absolute_time(t)</code> holds, the client may reclaim from <code>t</code> onwards with <code>not(before_absolute_time(t))</code>. Stellar consensus enforces both sides — no smart contract, no custodian, no expiry cron.</p>
+    <div class="badges">
+      <span class="badge cyan">Claimable Balances · CAP-23</span>
+      <span class="badge violet">No smart contract</span>
+      <span class="badge green">No custodian key</span>
+      <span class="badge amber">Manifest hash anchored in the funding-tx memo</span>
+      <span class="badge">Live Horizon verification</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row between">
+      <div class="row">
+        <h2 style="margin:0">Live Stellar testnet evidence</h2>
+        <select id="run-select" aria-label="Testnet run"></select>
+      </div>
+      <div class="row">
+        <span class="small muted" id="run-meta"></span>
+        <button class="btn small" id="refresh-live">⟳ Refresh live from Horizon</button>
+      </div>
+    </div>
+    <p class="sub">Both runs were executed end-to-end on Stellar testnet with throw-away keys. Every step below is a real transaction hash or a real network rejection (<code>tx_failed / op_cannot_claim</code>), fetched back from Horizon.</p>
+
+    <div class="grid-4" id="summary-cards"></div>
+
+    <h3 style="margin-top:18px">Milestones</h3>
+    <div id="milestone-list"></div>
+
+    <h3 style="margin-top:18px">Run timeline</h3>
+    <ol class="steps" id="step-timeline"></ol>
+    <p class="small dim" id="live-result"></p>
+  </div>
+
+  <div class="panel">
+    <h2>Why this needs no contract</h2>
+    <div class="grid-3">
+      <div>
+        <h3>1 · One deadline, two exact complements</h3>
+        <p class="small muted">Both claimants share the same timestamp <code>t</code>. <code>before_absolute_time(t)</code> is true while ledger close time &lt; t; <code>not(...)</code> is true from t onwards. The predicates partition time: no gap, no overlap.</p>
+      </div>
+      <div>
+        <h3>2 · Consensus rejects the wrong side</h3>
+        <p class="small muted">A claimable balance can only be claimed once, by a claimant whose predicate holds at that ledger. A client refund before <code>t</code>, a late worker claim, or a stranger all get <code>op_cannot_claim</code> — proven live in the timeline above.</p>
+      </div>
+      <div>
+        <h3>3 · Terms are committed, not published</h3>
+        <p class="small muted">A SHA-256 of the normalised manifest (sorted keys, 7-decimal amounts, UTC deadlines) goes into the <code>hash</code> memo of every funding transaction. Anyone holding the manifest can recompute it and verify the anchor — without names or deliverables on-chain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BUILDER ============================ -->
+<section class="tabpane hidden" id="pane-builder">
+  <div class="hero">
+    <h1 style="font-size:28px">Manifest builder</h1>
+    <p>Write the project terms, get the exact <strong>canonical manifest</strong> and <strong>SHA-256 hash</strong> that StellarHold stamps into the funding transaction memo. Everything is computed in your browser — nothing is uploaded.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Project</h2>
+      <div class="grid-2" style="margin-top:8px">
+        <label class="f" style="grid-column: span 2">Project name
+          <input id="b-project" type="text" placeholder="Landing page redesign">
+        </label>
+        <label class="f" style="grid-column: span 2">Client (funder) public key — G…
+          <input id="b-client" class="mono" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="f" style="grid-column: span 2">Worker (contractor) public key — G…
+          <input id="b-worker" class="mono" type="text" spellcheck="false" autocomplete="off">
+        </label>
+      </div>
+      <h3 style="margin-top:16px">Milestones</h3>
+      <div id="b-rows"></div>
+      <button class="btn small" id="b-add">+ Add milestone</button>
+      <p class="small dim" style="margin-top:10px">Deadlines are entered in <strong>UTC</strong> and normalised to <code>YYYY-MM-DDTHH:MM:SSZ</code>; amounts to 7 decimals (1 stroop). Asset: native XLM (v1).</p>
+    </div>
+
+    <div class="panel">
+      <h2>Canonical manifest &amp; hash</h2>
+      <div id="b-issues"></div>
+      <p class="small muted" style="margin:10px 0 4px">SHA-256 → funding-tx <code>hash</code> memo (32 bytes / 64 hex)</p>
+      <div class="mono-block hashline" id="b-hash">—</div>
+      <p class="small muted" style="margin:12px 0 4px">Canonical JSON (sorted keys, no whitespace)</p>
+      <pre class="mono-block hashline" id="b-canonical" style="white-space:pre-wrap;word-break:break-all"></pre>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="b-copy-hash">Copy hash</button>
+        <button class="btn small" id="b-copy-json">Copy canonical JSON</button>
+        <button class="btn small" id="b-download">Download manifest.json</button>
+      </div>
+      <p class="small muted" style="margin:14px 0 4px">CLI commands</p>
+      <pre class="mono-block" id="b-cli" style="white-space:pre-wrap;word-break:break-all"></pre>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" id="b-copy-cli">Copy CLI commands</button>
+        <button class="btn small" id="b-to-window">Use in Claim window →</button>
+        <button class="btn small" id="b-to-verify">Use in Verify →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CLAIM WINDOW ============================ -->
+<section class="tabpane hidden" id="pane-window">
+  <div class="hero">
+    <h1 style="font-size:28px">Claim window simulator</h1>
+    <p>The two predicates are exact complements of one deadline <code>t</code>. Move the ledger clock and see who can claim each milestone at that instant — <span class="pred worker">worker before t</span> · <span class="pred client">client from t on</span>.</p>
+  </div>
+
+  <div class="panel">
+    <div class="row between">
+      <div class="row">
+        <label class="f">Manifest
+          <select id="sim-source"></select>
+        </label>
+        <label class="f">Ledger close time (UTC)
+          <input id="sim-time" class="mono" type="text" readonly>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn small" id="sim-minus">−1h</button>
+        <button class="btn small" id="sim-now">Now</button>
+        <button class="btn small" id="sim-plus">+1h</button>
+        <button class="btn primary small" id="sim-play">▶ Play</button>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <input type="range" id="sim-range" min="0" max="1000" value="500" step="1" aria-label="Ledger clock">
+    </div>
+    <div id="sim-output" style="margin-top:14px"></div>
+    <pre class="mono-block" id="sim-summary" style="margin-top:12px"></pre>
+  </div>
+</section>
+
+<!-- ============================ VERIFY ============================ -->
+<section class="tabpane hidden" id="pane-verify">
+  <div class="hero">
+    <h1 style="font-size:28px">Verify on-chain (no keys, no trust)</h1>
+    <p>Fetch a funding transaction straight from Stellar testnet Horizon, decode its memo and compare it with the manifest hash you computed — and inspect any claimable balance id to see who claimed or refunded it.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>1 · Manifest hash anchor</h2>
+      <div class="row" style="margin-top:8px">
+        <label class="f grow">Manifest
+          <select id="v-manifest"></select>
+        </label>
+      </div>
+      <div class="mono-block hashline" id="v-hash" style="margin-top:10px">—</div>
+      <div class="row" style="margin-top:12px">
+        <label class="f grow">Funding transaction hash
+          <input id="v-tx" class="mono" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <button class="btn primary" id="v-verify" style="align-self:flex-end">Fetch &amp; verify memo</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="v-tamper">Show mismatch with altered terms (amount +1 XLM)</button>
+      </div>
+      <div id="v-anchor-result"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2 · Claimable balance inspector</h2>
+      <div class="row" style="margin-top:8px">
+        <label class="f grow">Claimable balance id
+          <input id="v-balance" class="mono" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <button class="btn primary" id="v-inspect" style="align-self:flex-end">Inspect on Horizon</button>
+      </div>
+      <div id="v-balance-result"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 · Verify from the command line</h2>
+    <pre class="mono-block">$ stellarhold verify examples/demo_project_v2.json
+manifest hash d74a3e3f16c0355bd9cdc1c11cef82b0283b9ed44a234fabd2096ecd3bf46b3a
+  [OK  ] M1   tx 4129d1a405f844b66064fcf61f89bb48d65f18ffb2c56b4bbd77bbc282c5ce45  ledger 6366314  memo d74a3e3f…6b3a
+  [OK  ] M2   tx f162e4aec5c9b797fa3b4bdb3a2082779f23863f9c383aec84b1a64ef7d50c48  ledger 6366315  memo d74a3e3f…6b3a
+ALL VERIFIED</pre>
+    <p class="small muted" style="margin-top:8px">The same check is available offline: <code>stellarhold hash manifest.json</code> then compare with the <code>memo</code> field of the funding transaction on <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener">stellar.expert</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <span>StellarHold · deadline-auto-refund milestone escrow · Stellar Hacks: Full Orbit 2026 · MIT License</span>
+  <span><a href="https://github.com/JangHoIk1/Web-Programming/tree/main/stellarhold" target="_blank" rel="noopener">Source &amp; README</a></span>
+</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

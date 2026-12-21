@@ -13,7 +13,7 @@ from typing import Any
 
 from stellar_sdk import Keypair, StrKey
 
-from . import escrow
+from . import escrow, planner
 from .manifest import (
     ManifestError,
     Milestone,
@@ -102,6 +102,73 @@ def cmd_claim(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    """Offline: who can claim each milestone right now, and when the refund opens."""
+    project = load_manifest(args.manifest)
+    now_epoch = None
+    if args.now:
+        now_epoch = int(parse_deadline(args.now).timestamp())
+    plan = planner.plan_project(project, now_epoch)
+    if args.json:
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{plan['project']}  manifest {plan['manifest_hash_hex']}")
+    print(f"as of {plan['checked_at']}")
+    for row in plan["milestones"]:
+        print(
+            f"  {row['id']:<4} {row['amount_xlm']:>12} XLM  due {row['deadline']}  "
+            f"[{row['time_until_deadline']}]  claimable by: {row['who_can_claim']}"
+        )
+        if args.verbose:
+            print(f"       worker: {row['worker_predicate']}")
+            print(f"       client: {row['client_predicate']}")
+        print(f"       next:   {row['next_action']}")
+    t = plan["totals"]
+    print(
+        f"  total {t['total_xlm']} XLM — worker window {t['worker_window_xlm']} XLM, "
+        f"refund window {t['refund_window_xlm']} XLM"
+    )
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    """Verify that funding transactions carry the manifest hash as their memo."""
+    project = load_manifest(args.manifest)
+    state = escrow.load_state(args.manifest)
+    server = escrow.make_server(args.network, args.horizon)
+    targets: list[tuple[str, str]] = []
+    if args.tx:
+        targets = [("--tx", args.tx)]
+    else:
+        for ms in project.milestones:
+            receipt = state.get("milestones", {}).get(ms.id, {})
+            if receipt.get("tx_hash"):
+                targets.append((ms.id, receipt["tx_hash"]))
+    if not targets:
+        raise SystemExit(
+            "no funding transactions to verify: pass --tx <hash> or run `fund` first "
+            "(receipts live in <manifest>.state.json)"
+        )
+    rows: list[dict[str, Any]] = []
+    for mid, tx_hash in targets:
+        res = escrow.verify_manifest_anchor(server, project, tx_hash, network=args.network)
+        res["milestone"] = mid
+        rows.append(res)
+    all_ok = all(r.get("verified") for r in rows)
+    if args.json:
+        print(json.dumps({"manifest_hash_hex": project.manifest_hash_hex(), "all_verified": all_ok, "rows": rows}, ensure_ascii=False, indent=2))
+    else:
+        print(f"manifest hash {project.manifest_hash_hex()}")
+        for r in rows:
+            mark = "OK  " if r.get("verified") else "FAIL"
+            print(
+                f"  [{mark}] {r['milestone']:<4} tx {r.get('tx_hash')}  ledger {r.get('ledger')}  "
+                f"memo {r.get('on_chain_memo_hex') or r.get('error', 'no hash memo')}"
+            )
+        print("ALL VERIFIED" if all_ok else "VERIFICATION FAILED")
+    return 0 if all_ok else 1
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     project = load_manifest(args.manifest)
     state = escrow.load_state(args.manifest)
@@ -121,11 +188,16 @@ def cmd_status(args: argparse.Namespace) -> int:
             live = escrow.describe_balance(server, balance_id, project.client, project.worker)
             entry["on_chain"] = live.get("state")
             entry["claimable"] = live.get("claimable", False)
+            if args.verbose and live.get("claimants_pretty"):
+                entry["claimants"] = live["claimants_pretty"]
+            if live.get("spent_by"):
+                entry["spent_by"] = live["spent_by"]
         else:
             entry["on_chain"] = "not_funded"
         entry["fund_tx"] = receipt.get("tx_hash")
         rows.append(entry)
     now = datetime.now(timezone.utc)
+    totals = planner.summarise_status(rows)
     summary = {
         "project": project.project,
         "network": args.network,
@@ -134,6 +206,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         "client": project.client,
         "worker": project.worker,
         "milestones": rows,
+        "totals": totals,
     }
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -148,6 +221,13 @@ def cmd_status(args: argparse.Namespace) -> int:
             )
             if row.get("balance_id"):
                 print(f"       balance: {row['balance_id']}")
+            for claimant in row.get("claimants", []):
+                print(f"       {claimant['role']:<7} {claimant['predicate']}")
+        print(
+            f"  totals: {totals['total_xlm']} XLM — open {totals['claimable_xlm']} · "
+            f"claimed_by_worker {totals['claimed_by_worker_xlm']} · "
+            f"refunded_to_client {totals['refunded_to_client_xlm']} · not_funded {totals['not_funded_xlm']}"
+        )
     return 0
 
 
@@ -194,7 +274,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_status = sub.add_parser("status", help="show on-chain state of every milestone")
     p_status.add_argument("manifest")
     p_status.add_argument("--json", action="store_true")
+    p_status.add_argument("--verbose", action="store_true", help="also print each claimant predicate")
     p_status.set_defaults(func=cmd_status)
+
+    p_plan = sub.add_parser("plan", help="offline: who can claim each milestone right now")
+    p_plan.add_argument("manifest")
+    p_plan.add_argument("--json", action="store_true")
+    p_plan.add_argument("--verbose", action="store_true")
+    p_plan.add_argument("--now", default=None, help="evaluate at this ISO-8601 time (default: now)")
+    p_plan.set_defaults(func=cmd_plan)
+
+    p_verify = sub.add_parser("verify", help="verify funding-tx memos against the manifest hash")
+    p_verify.add_argument("manifest")
+    p_verify.add_argument("--tx", default=None, help="verify one funding transaction instead of every receipt")
+    p_verify.add_argument("--json", action="store_true")
+    p_verify.set_defaults(func=cmd_verify)
 
     return parser
 
