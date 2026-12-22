@@ -18,6 +18,29 @@ Built for the **Nebius AI Builder Hackathon** (2026-12-18 → 2027-03-11).
 
 ---
 
+## Demo — a real run (2:41)
+
+▶ **Demo video (YouTube):** https://youtu.be/01WdX0nPGs0
+
+A real end-to-end run on the bundled **SYNTHETIC** sample deal (3 page images → 12 live Tavily
+references → report): **20.5 s** of inference, **21,733 tokens** (17,369 in / 4,364 out).
+
+- verdict **HIGH** — *Do not sign: the lessor is not the registered owner, and the deposit is exposed to senior claims that exceed the property value.*
+- **8 flags** — 5 red, 1 amber (added by the second reviewer), 2 info (downgraded by the second reviewer)
+- deposit ₩250,000,000 · mortgage ₩240,000,000 + seizure ₩35,000,000 = senior claims ₩275,000,000
+  (138.2% of the ₩380,000,000 price) → equity ₩105,000,000 → **deposit gap ₩145,000,000**
+
+| Verdict | Flags |
+|---|---|
+| ![verdict](docs/screenshots/02-verdict.png) | ![flags](docs/screenshots/03-flags.png) |
+
+More: [landing](docs/screenshots/01-landing.png) · [deposit maths](docs/screenshots/04-deposit.png) · [checklist](docs/screenshots/05-checklist.png)
+
+The same report is checked in as `fixtures/sample_report.json` and replayed with
+`JEONSE_MOCK=1 python app.py` (no API calls).
+
+---
+
 ## The problem
 
 In Korea a *jeonse* tenant hands the landlord 50–70% of the home's value as a lump-sum deposit. The deposit is
@@ -131,7 +154,7 @@ tests/
 docs/
   ARCHITECTURE.md          longer notes on the pipeline, prompts, failure handling
 fixtures/
-  sample_report.json       a captured report for JEONSE_MOCK=1 (no API calls)
+  sample_report.json       the report from the 2026-12-22 live run (20.5 s, 21,733 tokens), replayed by JEONSE_MOCK=1
 ```
 
 ## Tests

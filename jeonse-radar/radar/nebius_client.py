@@ -79,6 +79,7 @@ class NebiusClient:
         response_format: Optional[Dict[str, Any]] = None,
         max_tokens: int = 4000,
         temperature: float = 0.1,
+        extra_body: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         if not self.api_key:
             raise NebiusError(
@@ -92,6 +93,8 @@ class NebiusClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
+        if extra_body:
+            payload.update(extra_body)
 
         url = f"{self.base_url}/chat/completions"
         headers = {

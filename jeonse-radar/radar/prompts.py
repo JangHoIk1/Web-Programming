@@ -141,8 +141,11 @@ EXTRACTION_SYSTEM = (
     "- special_clauses are the clauses under 특약사항 (or other specially negotiated clauses). "
     "Copy each numbered item as its own object with the exact text.\n"
     "- registry: only fill when a registry extract (등기사항전부증명서 / 등기부등본) is provided. "
-    "Put the current owner from 갑구 (소유권) in owner_name, each 근저당권 from 을구 in mortgages "
-    "with its 채권최고액 as max_claim_krw, and each 가압류/압류/경매개시결정 in seizures with its claim amount.\n"
+    "Put the current owner from 갑구 (소유권) in owner_name. In 을구 (소유권 이외의 권리), read the "
+    "registration type written at the top of each entry: 근저당권설정 entries go in mortgages "
+    "(holder = 근저당권자, max_claim_krw = 채권최고액). 가압류 / 압류 / 경매개시결정 entries go in "
+    "seizures (creditor = 채권자, claim_krw = 청구금액). A 가압류 is NOT a mortgage: never put it in "
+    "mortgages.\n"
     "- If a page is unreadable, set readable=false and explain in note.\n"
     "- pages must list every page you were given, numbered as labelled."
 )
@@ -248,7 +251,10 @@ ANALYSIS_SYSTEM = (
     "- checklist: 4-6 concrete pre-signing steps for this tenant (e.g. re-issue the registry extract on "
     "the signing day, move in and file 전입신고 the same day, confirm HUG guarantee eligibility).\n"
     "- limitations: 2-3 short lines (not legal advice; photos may miss handwriting; etc.).\n"
-    "- Write all prose in the requested language. Keep Korean quotes in Korean."
+    "- LANGUAGE: write ALL prose fields (verdict.headline, verdict.summary, every flag title / why / ask, "
+    "checklist item / detail, limitations) in the requested language. When the requested language is "
+    "English, write English — do NOT answer in Korean just because the documents are Korean. "
+    "Only evidence_quote stays verbatim in Korean."
 )
 
 
@@ -271,7 +277,14 @@ def build_analysis_messages(
     }
     return [
         {"role": "system", "content": ANALYSIS_SYSTEM},
-        {"role": "user", "content": _json.dumps(payload, ensure_ascii=False)},
+        {
+            "role": "user",
+            "content": (
+                f"Requested report language: {lang_line}. "
+                "Write every prose field in that language; keep only evidence_quote in Korean.\n\n"
+                + _json.dumps(payload, ensure_ascii=False)
+            ),
+        },
     ]
 
 
@@ -316,10 +329,18 @@ SECOND_OPINION_SCHEMA = {
 
 SECOND_OPINION_SYSTEM = (
     "You are the independent second reviewer on a Korean lease-contract audit. Another model read "
-    "the contract and proposed red flags. Be skeptical: reject or downgrade flags that are not "
-    "supported by the extracted facts or that overstate ordinary boilerplate. Also look for any "
-    "material risk the first pass missed, quoting only text present in the extracted facts. "
-    "Never invent clauses. Return ONLY the JSON described by the schema; write prose in English."
+    "the contract and proposed red flags. Be skeptical, and pick exactly one decision for every flag:\n"
+    "- keep: the flag is supported by the extracted facts and its severity is right.\n"
+    "- downgrade: the concern is real but its severity is too high (the merge lowers red -> amber, "
+    "amber -> info). Use downgrade — NOT reject — when the flag should stay in the report and only "
+    "the severity or the wording is overstated.\n"
+    "- reject: the flag is unsupported by the extracted facts, invents facts or quotes, or is trivial "
+    "boilerplate that should be dropped from the report entirely.\n"
+    "Do not use reject when the flag should stay at a lower severity; that is a downgrade. "
+    "Also look for any material risk the first pass missed (additional_flags), quoting only text "
+    "present in the extracted facts, and do not duplicate in additional_flags a flag you kept or "
+    "downgraded. Never invent clauses. Return ONLY the JSON described by the schema; write prose "
+    "in English."
 )
 
 

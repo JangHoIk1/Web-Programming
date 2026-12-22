@@ -64,6 +64,9 @@ class AuditPipeline:
             },
             max_tokens=6000,
             temperature=0.0,
+            # Nemotron 3.5 Super VL is a hybrid reasoner: thinking is billed inside max_tokens
+            # and can leave no budget for the JSON answer, so switch it off for structured output.
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         )
         facts = parse_json_block(extraction_reply["content"])
         facts = _normalise_facts(facts)
@@ -100,8 +103,9 @@ class AuditPipeline:
                 "type": "json_schema",
                 "json_schema": {"name": "risk_report", "schema": prompts.REPORT_SCHEMA},
             },
-            max_tokens=6000,
+            max_tokens=8000,
             temperature=0.1,
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         )
         analysis = parse_json_block(analysis_reply["content"])
         flags = analysis.get("flags") or []
@@ -125,8 +129,11 @@ class AuditPipeline:
                         "schema": prompts.SECOND_OPINION_SCHEMA,
                     },
                 },
-                max_tokens=3000,
+                max_tokens=4000,
                 temperature=0.0,
+                # DeepSeek V4.1 Flash is a hybrid reasoner: without this it spends the whole
+                # max_tokens budget on hidden thinking and returns empty content.
+                extra_body={"chat_template_kwargs": {"enable_thinking": False}},
             )
             second = parse_json_block(second_reply["content"])
             merged = checks_mod.apply_second_opinion(flags, second)
