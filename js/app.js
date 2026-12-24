@@ -12,7 +12,7 @@
    * ===================================================================== */
   var CONFIG = {
     siteUrl: 'https://janghoik1.github.io/Web-Programming/',
-    contactEmail: 'contact@moneytools.example', // TODO: 배포 시 실제 문의 이메일로 교체
+    contactEmail: 'bluesky2915@gmail.com', // 문의 이메일 (2026-12-25 교체)
     // 유료 엑셀 상품 판매 링크 (비워 두면 "준비 중" 토스트가 뜹니다)
     productLinks: {
       kmong: '',    // 예: 'https://kmong.com/gig/123456'
