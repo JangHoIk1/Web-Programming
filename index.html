@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>셀러 마진 · 연말정산 · 연봉 실수령액 · 퇴직금·주휴수당 · 대출이자 · 적금 세후 계산기 | 머니툴스</title>
+  <meta name="description" content="쿠팡·스마트스토어 셀러 마진과 부가세, 연말정산 카드 25% 문턱·세액공제, 2026·2027 연봉 실수령액, 퇴직금·주휴수당, 대출 원리금 상환 비교, 적금·복리·배당 세후 수익(일반과세 15.4% vs ISA 9.9%)까지 무료로 3초 만에 계산하세요. 회원가입 없이 브라우저에서 바로 계산합니다.">
+  <meta name="keywords" content="셀러 마진 계산기, 쿠팡 수수료 계산기, 스마트스토어 마진, 간이과세 부가세 계산기, 연말정산 환급 계산기, 카드 25% 소득공제, 연금저축 IRP 세액공제, 기부금 세액공제, 2027 연봉 실수령액, 월급 실수령액 계산기, 퇴직금 계산기, 주휴수당 계산기, 대출 이자 계산기, 원리금균등 계산기, 원금균등 계산기, 만기일시 상환, 적금 세후 계산기, 예금 복리 계산기, 배당소득세 계산기, ISA 분리과세 9.9%, 이자소득세 15.4%">
+  <meta name="author" content="머니툴스">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://janghoik1.github.io/Web-Programming/">
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="머니툴스">
+  <meta property="og:title" content="셀러 마진 · 연말정산 · 실수령액 · 퇴직금 · 대출이자 · 적금 세후 계산기">
+  <meta property="og:description" content="셀러 마진과 부가세, 연말정산 세액공제, 2026·2027 실수령액, 퇴직금·주휴수당, 대출 원리금 상환, 적금·배당 세후 수익을 무료로 3초 만에 계산. 회원가입 없이 브라우저에서만 계산합니다.">
+  <meta property="og:url" content="https://janghoik1.github.io/Web-Programming/">
+  <meta property="og:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="무료 돈 계산기 6종 — 셀러 마진 · 연말정산 · 실수령액 · 퇴직금 · 대출 · 적금 세후 | 머니툴스">
+  <meta name="twitter:description" content="무료·회원가입 없음·브라우저에서만 계산하는 돈 계산기 6종.">
+  <meta name="twitter:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/Pretendard-subset-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Google Search Console 소유 확인: 배포 후 아래 content에 확인 코드를 붙여넣으세요 (README_DEPLOY.md 2단계) -->
+  <!-- <meta name="google-site-verification" content=""> -->
+
+  <!-- ============================================================
+       Google AdSense : 승인 후 아래 주석을 풀고 ca-pub-XXXXXXXXXXXXXXXX 를 본인 ID로 바꾸세요.
+       (README_DEPLOY.md 3단계 참고 — ads.txt 의 pub-XXXXXXXXXXXXXXXX 도 함께 교체)
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+       ============================================================ -->
+
+  <!-- 구조화 데이터: WebApplication + FAQPage + WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://janghoik1.github.io/Web-Programming/#website",
+        "url": "https://janghoik1.github.io/Web-Programming/",
+        "name": "머니툴스",
+        "inLanguage": "ko-KR"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://janghoik1.github.io/Web-Programming/#app",
+        "name": "머니툴스 — 셀러 마진·연말정산·실수령액·퇴직금·대출이자·적금 세후 계산기",
+        "url": "https://janghoik1.github.io/Web-Programming/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All (웹 브라우저)",
+        "browserRequirements": "JavaScript 지원 브라우저",
+        "inLanguage": "ko-KR",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "description": "쿠팡·스마트스토어 셀러 마진율과 간이·일반 부가세, 연말정산 카드 25% 문턱·연금저축·IRP·기부금 세액공제, 2026·2027 연봉 실수령액, 퇴직금·주휴수당, 대출 원리금 상환 3종 비교, 적금·복리·배당 세후 수익을 브라우저에서 무료로 계산하는 한국어 계산기 모음.",
+        "featureList": [
+          "셀러 마진율·순이익·권장 판매가·부가세 계산",
+          "연말정산 카드 소득공제 25% 문턱·연금저축·IRP·기부금 세액공제 계산",
+          "2026·2027 연봉·월급 실수령액 비교 계산",
+          "근속일수·최근 3개월 급여 기반 퇴직금 및 시급·주 근무시간 기반 주휴수당 계산",
+          "대출 원리금균등·원금균등·만기일시 상환 비교와 연차별 상환 요약",
+          "적금·예금 복리·배당의 일반과세 15.4% vs ISA 분리과세 9.9% 세후 수익 비교"
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "머니툴스"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://janghoik1.github.io/Web-Programming/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "쿠팡·스마트스토어 수수료율은 몇 %로 계산되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "쿠팡은 카테고리별 약 4~10.8%(기본값 10.8%), 스마트스토어는 매출연동 5.63%와 주문관리 1%를 더한 6.63%를 예시값으로 넣었습니다. 실제 수수료율은 판매자 정산서에 나오는 내 카테고리 요율로 바꿔 입력하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "간이과세자와 일반과세자의 부가세는 어떻게 다른가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "일반과세자는 매출의 1/11(약 9.09%)을 납부세액 참고치로 잡고, 간이과세자는 매출 × 부가가치율(소매 15%) × 10% = 1.5%를 기본값으로 계산합니다. 업종별 부가가치율은 15~40%로 달라 1.5~4%가 되며, 실제 신고액은 매입세액 공제 등에 따라 달라집니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "마진율과 순이익은 어떤 공식으로 계산되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "순이익 = 정산예정액(판매가 − 마켓수수료) − 매입원가 − 포장·배송비 − 광고비 − 예상부가세, 마진율 = 순이익 ÷ 판매가입니다. 판매가와 비용은 모두 부가세 포함 금액을 기준으로 입력하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "손익분기 판매가와 권장 판매가는 어떻게 구하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "손익분기 판매가 = (매입원가+포장비+배송비+광고비) ÷ (1 − 수수료율 − 부가세율)이고, 권장 판매가는 같은 분모에서 목표 마진율까지 뺀 뒤 100원 단위로 반올림합니다. 예를 들어 원가 7,200원·포장 500원·배송 2,500원, 쿠팡 10.8%, 간이 1.5%, 목표 마진 25%라면 16,300원이 나옵니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "연말정산 카드 25% 문턱(최저사용금액)이란 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "신용카드·체크카드·현금영수증 사용액 합계가 총급여의 25%를 넘어야 그 초과분부터 소득공제가 시작되는 기준선입니다. 총급여 6,000만 원이면 1,500만 원, 6,800만 원이면 1,700만 원입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "카드 사용액이 25%를 넘지 못하면 혜택이 하나도 없나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "카드 사용액 소득공제는 0원이지만, 연금저축·IRP·기부금 세액공제는 카드 사용과 무관하게 따로 받을 수 있습니다. 이 계산기에서도 두 공제를 분리해 보여줍니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "신용카드와 체크카드 중 어떤 걸 써야 유리한가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "25% 문턱까지는 공제율이 낮은 신용카드로, 문턱을 넘긴 부분은 체크카드·현금영수증(30%)이나 전통시장·대중교통(40%)으로 쓰는 편이 유리합니다. 문턱은 신용카드 → 체크·현금 → 전통시장·대중교통 순서로 차감되기 때문입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "연금저축·IRP 세액공제는 얼마나 돌려받나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "연금저축은 연 600만 원, IRP를 합치면 연 900만 원까지 세액공제 대상입니다. 총급여 5,500만 원 이하면 15%(지방세 포함 16.5%), 초과하면 12%(13.2%)이며, 900만 원을 모두 채우면 최대 148만 5천 원(초과 구간 118만 8천 원)입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "기부금 세액공제율은 몇 %인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "일반기부금은 1,000만 원 이하분 15%, 1,000만 원 초과분 30%이며 지방소득세를 포함하면 16.5%·33%입니다. 일반기부금은 소득금액의 30% 한도가 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2027년 실수령액은 2026년보다 얼마나 달라지나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "2027년에는 국민연금 근로자 부담률이 4.75%에서 5.0%로, 장기요양이 0.4724%에서 0.4997%로 오르고 고용보험은 0.9%에서 1.0%로 오르는 인상안이 반영됩니다(고용보험 인상은 시행령 개정 전). 월급 300만 원 기준으로 월 1만 1천 원 안팎(연 13만~14만 원) 줄어드는 것으로 계산됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "계산 결과가 실제 급여명세서와 다른 이유는 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "이 계산기는 근로소득공제·기본공제·표준세액공제만 반영한 간이 추정입니다. 회사의 상여 지급 시점, 비과세 항목, 의료비·교육비·월세 등 추가 공제, 연말정산 정산분에 따라 월별 금액은 달라질 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "입력한 정보는 서버로 전송되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "아니요. 모든 계산은 사용자의 브라우저 안에서만 이루어지며 입력값은 저장하거나 전송하지 않습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "퇴직금은 어떻게 계산되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "퇴직금 = 1일 평균임금 × 30일 × (총 근속일수 ÷ 365)입니다. 1일 평균임금은 퇴직 전 3개월 동안 지급된 임금 총액을 그 기간의 달력 일수로 나눠 구합니다. 근로자퇴직급여보장법상 1년 이상 계속 근로하고 주 15시간 이상 일한 근로자가 대상입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "1년 미만으로 일했거나 평균임금이 통상임금보다 낮으면 어떻게 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "계속근로 1년(365일) 미만이면 법정 퇴직금은 0원입니다. 또 평균임금이 통상임금보다 적으면 통상임금을 기준으로 산정해야 하므로 이 계산기는 평균임금만 반영해 실제 퇴직금과 차이가 날 수 있습니다. 상여금·연차수당 포함 여부와 퇴직 전 3개월의 정확한 일수는 회사 규정과 노무 상담으로 확인하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "주휴수당은 어떤 조건에서 받을 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "1주 소정근로시간이 15시간 이상이고 그 주의 소정근로일을 개근하면 주휴수당이 발생합니다(근로기준법 제55조, 5인 이상 사업장 기준). 1주 소정근로시간이 15시간 미만이면 계산 결과가 0원입니다. 단시간 근로자는 취업규칙·근로계약에 따라 다를 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "주휴수당은 어떻게 계산하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "주휴수당(1주) = (1주 소정근로시간 ÷ 40) × 8시간 × 시급입니다. 40시간 이상이면 8시간 × 시급입니다. 월 환산은 평균 4.345주(365 ÷ 84), 연 환산은 52주 기준이며, 2026년 최저시급은 10,320원입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "원리금균등·원금균등·만기일시 상환은 어떻게 다른가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "원리금균등은 매월 같은 금액(원금+이자)을 내고, 원금균등은 매월 같은 원금을 갚아 납입액이 점차 줄어듭니다. 만기일시는 매월 이자만 내다가 만기에 원금을 한 번에 갚습니다. 총 이자는 보통 원금균등, 원리금균등, 만기일시 순으로 적습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "대출 이자는 어떻게 계산되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "매월 이자 = 남은 원금 × 연 이자율 ÷ 12로 계산합니다. 원리금균등 월 납입액은 원금 × 월이율 × (1+월이율)^개월 ÷ ((1+월이율)^개월 − 1)이며 마지막 달에 잔액을 정리합니다. 원금균등 총 이자 = 원금 × 월이율 × (개월 수 + 1) ÷ 2입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "중도상환수수료·거치기간·우대금리도 반영되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "반영하지 않습니다. 이 계산기는 월 단위·고정금리·원리금 분할 상환을 가정한 참고용 추정치입니다. 실제 금융기관은 일수 기준(연 365일), 거치기간, 변동금리, 우대금리, 중도상환수수료에 따라 금액이 달라지므로 대출 약정서와 상환계획표를 확인하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "이자소득세 15.4%는 어떻게 나온 세율인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "일반과세 이자·배당소득에 붙는 소득세 14%와 지방소득세 1.4%를 합친 원천징수 세율입니다. 금융소득이 연 2,000만 원을 넘어 종합과세 대상이 되면 실제 세율은 더 높아질 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ISA 분리과세 9.9%는 얼마부터 적용되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ISA는 손익통산 후 순이익 중 일반형 200만 원(서민형·농어민 400만 원)까지 비과세이고, 초과분에 9.9%(지방소득세 포함) 분리과세가 적용됩니다. 의무가입기간 3년, 연 2,000만 원·총 1억 원 납입한도가 있으며 중도해지 시 세제혜택이 추징될 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "적금 이자와 복리·배당 재투자는 어떤 기준으로 계산하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "적금은 매월 초 납입·만기 일시 지급·단리 기준으로 월 납입액 × (연이율 ÷ 12) × 개월×(개월+1)÷2로 계산합니다. 예금·복리는 연복리·월복리·단리를 선택할 수 있고, 배당은 재투자하면 연복리, 현금으로 받으면 단리로 계산합니다. 세금은 만기·수령 시점에 한 번에 정산하는 것으로 가정했습니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="머니툴스 홈으로">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">머니툴스<small>MoneyTools</small></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="#seller">셀러 마진</a>
+      <a href="#yearend">연말정산</a>
+      <a href="#salary">실수령액</a>
+      <a href="#severance">퇴직금·주휴</a>
+      <a href="#loan">대출이자</a>
+      <a href="#savings">적금·세후</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#guide">이용 가이드</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top" aria-hidden="true"></span>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <p class="eyebrow">2026년 12월 기준 · 무료 · 회원가입 없음</p>
+      <h1 id="hero-title">돈이 새는 곳,<br><span class="hero-highlight">3초면</span> 보입니다.</h1>
+      <p class="hero-sub">셀러 마진과 부가세, 연말정산 환급, 2027년 월급 실수령액, 퇴직금·주휴수당, 대출 이자, 적금·배당 세후 수익까지 — 입력값은 브라우저 밖으로 나가지 않고 바로 계산됩니다.</p>
+      <div class="hero-cards">
+        <a class="hero-card" href="#seller">
+          <span class="hero-card-no">01</span>
+          <strong>셀러 마진·부가세</strong>
+          <span>쿠팡·스마트스토어 순이익과 권장 판매가</span>
+        </a>
+        <a class="hero-card" href="#yearend">
+          <span class="hero-card-no">02</span>
+          <strong>연말정산 환급</strong>
+          <span>카드 25% 문턱·연금저축·IRP·기부금</span>
+        </a>
+        <a class="hero-card" href="#salary">
+          <span class="hero-card-no">03</span>
+          <strong>2027 실수령액</strong>
+          <span>2026년과 나란히 비교</span>
+        </a>
+        <a class="hero-card" href="#severance">
+          <span class="hero-card-no">04</span>
+          <strong>퇴직금·주휴수당</strong>
+          <span>근속일수·3개월 평균임금 / 시급·주 근무시간</span>
+        </a>
+        <a class="hero-card" href="#loan">
+          <span class="hero-card-no">05</span>
+          <strong>대출 이자·상환</strong>
+          <span>원리금균등·원금균등·만기일시 비교</span>
+        </a>
+        <a class="hero-card" href="#savings">
+          <span class="hero-card-no">06</span>
+          <strong>적금·배당 세후</strong>
+          <span>일반과세 15.4% vs ISA 9.9% 비교</span>
+        </a>
+      </div>
+      <ul class="hero-badges" aria-label="사이트 특징">
+        <li>서버 전송 없음</li>
+        <li>외부 로그인 불필요</li>
+        <li>모바일 최적화</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #1 (상단) : 승인 후 주석을 풀고 data-ad-slot 을 채우세요 -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="top" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 01 셀러 마진 계산기 ================= -->
+  <section id="seller" class="section" aria-labelledby="seller-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">01</span>
+        <div>
+          <h2 id="seller-title">셀러 마진율·순이익·권장 판매가 &amp; 부가세 계산기</h2>
+          <p>쿠팡·스마트스토어·11번가·G마켓·자사몰 수수료와 <strong>간이·일반 부가세</strong>를 반영해 정산예정액, 순이익, 마진율, 손익분기·권장 판매가를 계산합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="seller-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>판매 채널 · 과세 유형</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="seller-channel">채널</label>
+                <select id="seller-channel">
+                  <option value="coupang">쿠팡 (기본 10.8%)</option>
+                  <option value="smartstore">스마트스토어 (기본 6.63%)</option>
+                  <option value="eleven">11번가 (기본 12%)</option>
+                  <option value="gmarket">G마켓/옥션 (기본 13%)</option>
+                  <option value="own">자사몰 (기본 3.3%)</option>
+                  <option value="custom">직접입력</option>
+                </select>
+                <small id="seller-channel-note" class="hint">카테고리별 약 4~10.8% (정산서 기준으로 수정)</small>
+              </div>
+              <div class="field">
+                <label for="seller-fee">마켓 수수료율 (%)</label>
+                <input type="number" id="seller-fee" value="10.8" min="0" max="60" step="0.01" inputmode="decimal">
+                <small class="hint">정산서의 실제 수수료율로 바꿔 주세요</small>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <span class="label">과세 유형</span>
+                <div class="seg" role="group" aria-label="과세 유형 선택">
+                  <label class="seg-option"><input type="radio" name="seller-tax" value="simple" checked><span>간이과세</span></label>
+                  <label class="seg-option"><input type="radio" name="seller-tax" value="general"><span>일반과세</span></label>
+                </div>
+              </div>
+              <div class="field" id="seller-simple-wrap">
+                <label for="seller-simple-rate">간이과세 부가세율 (%)</label>
+                <input type="number" id="seller-simple-rate" value="1.5" min="0" max="10" step="0.1" inputmode="decimal">
+                <small class="hint">소매업 1.5% (업종별 1.5~4%)</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>판매가 · 비용 (모두 부가세 포함 금액)</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="seller-price">판매가 (단가, 원)</label>
+                <input type="text" id="seller-price" class="num-input" inputmode="numeric" value="19,900">
+              </div>
+              <div class="field">
+                <label for="seller-qty">수량</label>
+                <input type="number" id="seller-qty" value="1" min="1" max="9999" step="1" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="seller-cost">매입원가 (단가, 원)</label>
+                <input type="text" id="seller-cost" class="num-input" inputmode="numeric" value="7,200">
+              </div>
+              <div class="field">
+                <label for="seller-packaging">포장·부자재비 (단가, 원)</label>
+                <input type="text" id="seller-packaging" class="num-input" inputmode="numeric" value="500">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="seller-shipping">내 부담 배송비 (단가, 원)</label>
+                <input type="text" id="seller-shipping" class="num-input" inputmode="numeric" value="2,500">
+              </div>
+              <div class="field">
+                <label for="seller-ad">건당 광고비 (원)</label>
+                <input type="text" id="seller-ad" class="num-input" inputmode="numeric" value="0">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="seller-target">목표 순마진율 (%)</label>
+                <input type="number" id="seller-target" value="25" min="0" max="90" step="1" inputmode="decimal">
+                <small class="hint">권장 판매가 역산에 사용</small>
+              </div>
+              <div class="field">
+                <label for="seller-orderdate">주문일 <span class="optional">(선택)</span></label>
+                <input type="date" id="seller-orderdate">
+                <small class="hint">입력하면 정산 예정일을 표시</small>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span id="seller-qty-badge" class="qty-badge">1개 기준</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">순이익</span>
+              <strong class="kpi-value" id="res-seller-profit">0원</strong>
+              <span class="kpi-sub" id="res-seller-profit-sub">정산예정액 − 원가 − 비용 − 부가세</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">순마진율</span>
+              <strong class="kpi-value" id="res-seller-margin">0%</strong>
+              <span class="kpi-sub">순이익 ÷ 판매가</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">정산예정액</span>
+              <strong class="kpi-value" id="res-seller-settlement">0원</strong>
+              <span class="kpi-sub" id="res-seller-fee-sub">마켓 수수료 0원 차감 후</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">예상 부가세</span>
+              <strong class="kpi-value" id="res-seller-vat">0원</strong>
+              <span class="kpi-sub" id="res-seller-vat-sub">간이과세 1.5%</span>
+            </div>
+          </div>
+
+          <p class="alert" id="seller-alert" hidden></p>
+
+          <div class="bar-block">
+            <div class="bar-head"><span>판매가 구성 비중</span><span id="seller-bar-total">19,900원</span></div>
+            <div class="stacked-bar" id="seller-bar" role="img" aria-label="판매가 대비 원가·비용·수수료·부가세·순이익 비중 막대">
+              <span class="seg seg-cost" data-seg="cost"></span><span class="seg seg-packaging" data-seg="packaging"></span><span class="seg seg-shipping" data-seg="shipping"></span><span class="seg seg-ad" data-seg="ad"></span><span class="seg seg-fee" data-seg="fee"></span><span class="seg seg-vat" data-seg="vat"></span><span class="seg seg-profit" data-seg="profit"></span>
+            </div>
+            <ul class="bar-legend" id="seller-legend">
+              <li><i class="dot dot-cost"></i>매입원가 <b data-leg="cost">0%</b></li>
+              <li><i class="dot dot-packaging"></i>포장 <b data-leg="packaging">0%</b></li>
+              <li><i class="dot dot-shipping"></i>배송 <b data-leg="shipping">0%</b></li>
+              <li><i class="dot dot-ad"></i>광고 <b data-leg="ad">0%</b></li>
+              <li><i class="dot dot-fee"></i>수수료 <b data-leg="fee">0%</b></li>
+              <li><i class="dot dot-vat"></i>부가세 <b data-leg="vat">0%</b></li>
+              <li><i class="dot dot-profit"></i>순이익 <b data-leg="profit">0%</b></li>
+            </ul>
+          </div>
+
+          <div class="breakdown">
+            <h3>상세 내역</h3>
+            <dl class="rows">
+              <div class="row"><dt>총 매출</dt><dd id="res-seller-revenue">0원</dd></div>
+              <div class="row row-minus"><dt>마켓 수수료 <span id="res-seller-fee-rate" class="rate-chip">10.8%</span></dt><dd id="res-seller-fee">−0원</dd></div>
+              <div class="row row-minus"><dt>매입원가</dt><dd id="res-seller-cost">−0원</dd></div>
+              <div class="row row-minus"><dt>포장·부자재비</dt><dd id="res-seller-packaging">−0원</dd></div>
+              <div class="row row-minus"><dt>내 부담 배송비</dt><dd id="res-seller-shipping">−0원</dd></div>
+              <div class="row row-minus"><dt>광고비</dt><dd id="res-seller-ad">−0원</dd></div>
+              <div class="row row-minus"><dt>예상 부가세</dt><dd id="res-seller-vat2">−0원</dd></div>
+              <div class="row row-total"><dt>총 비용 (수수료·부가세 포함)</dt><dd id="res-seller-totalcost">0원</dd></div>
+            </dl>
+          </div>
+
+          <div class="price-targets">
+            <div class="target-box">
+              <span class="target-name">손익분기 판매가</span>
+              <strong id="res-seller-breakeven">0원</strong>
+              <span class="target-sub">이 가격 이상이면 순이익 ≥ 0</span>
+            </div>
+            <div class="target-box target-accent">
+              <span class="target-name">목표 마진 <span id="res-seller-target-label">25%</span> 권장 판매가</span>
+              <strong id="res-seller-recommended">0원</strong>
+              <span class="target-sub">100원 단위 반올림</span>
+            </div>
+          </div>
+
+          <p class="settlement-note" id="res-seller-settlement-date">정산 소요일: 채널 선택 시 표시</p>
+          <p class="fineprint">※ 실제 수수료율·부가세 신고액은 카테고리, 매입세액 공제, 과세 유형에 따라 달라질 수 있습니다. 참고용 추정치입니다.</p>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>순이익</strong> = 정산예정액(판매가 − 마켓 수수료) − 매입원가 − 포장·배송비 − 광고비 − 예상 부가세. <strong>마진율</strong> = 순이익 ÷ 판매가.</li>
+          <li><strong>부가세</strong>: 일반과세는 매출 ÷ 11, 간이과세는 매출 × 간이과세율(소매 1.5%, 업종별 1.5~4%)로 계산합니다.</li>
+          <li><strong>손익분기 판매가</strong> = (원가+포장+배송+광고) ÷ (1 − 수수료율 − 부가세율) 올림, <strong>권장 판매가</strong>는 같은 분모에서 목표 마진율까지 뺀 값을 100원 단위로 반올림합니다.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#yearend">연말정산 환급</a> · <a href="#salary">연봉 실수령액</a> · <a href="#severance">퇴직금·주휴수당</a> · <a href="#loan">대출 이자·상환</a></p>
+
+      <!-- 업셀 카드 #1 -->
+      <a class="upsell-card" href="#product" data-cta="upsell-inline">
+        <span class="upsell-badge">엑셀 업셀 · ₩29,000</span>
+        <span class="upsell-body">
+          <strong>방금 계산한 1건을 300건 자동 장부·정산예정일·차트까지 한 번에!</strong>
+          <span class="upsell-sub">셀러 정산·마진 자동 대시보드 2027 — 300행 주문 입력으로 정산예정액·부가세·순이익·정산예정일 자동 계산, 매크로 없음, 구글 스프레드시트 호환</span>
+        </span>
+        <span class="upsell-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 02 연말정산 계산기 ================= -->
+  <section id="yearend" class="section section-alt" aria-labelledby="yearend-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">02</span>
+        <div>
+          <h2 id="yearend-title">연말정산 환급 체크 — 카드 25% 문턱 + 연금저축·IRP + 기부금 세액공제</h2>
+          <p>2026년 귀속(2027년 1~2월 정산) 기준. 총급여의 25% 문턱을 넘었는지, 추가 결제하면 세금이 얼마나 줄어드는지, 연금저축·IRP·기부금 세액공제는 얼마인지 바로 확인하세요.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="yearend-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>총급여 · 카드 사용액</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-gross">총급여 (연간, 원)</label>
+                <input type="text" id="ye-gross" class="num-input" inputmode="numeric" value="60,000,000">
+                <small class="hint">비과세 제외 급여. 문턱은 총급여의 25%</small>
+              </div>
+              <div class="field">
+                <label for="ye-credit">신용카드 사용액 (원)</label>
+                <input type="text" id="ye-credit" class="num-input" inputmode="numeric" value="15,000,000">
+                <small class="hint">공제율 15%</small>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-check">체크카드·현금영수증 (원)</label>
+                <input type="text" id="ye-check" class="num-input" inputmode="numeric" value="5,000,000">
+                <small class="hint">공제율 30%</small>
+              </div>
+              <div class="field">
+                <label for="ye-mt">전통시장·대중교통 (원)</label>
+                <input type="text" id="ye-mt" class="num-input" inputmode="numeric" value="2,000,000">
+                <small class="hint">공제율 40%</small>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-culture">문화체육 사용액 (원) <span class="optional">(선택)</span></label>
+                <input type="text" id="ye-culture" class="num-input" inputmode="numeric" value="0">
+                <small class="hint">도서·공연·영화·수영장 등 · 30% · 총급여 7천만 이하만</small>
+              </div>
+              <div class="field">
+                <label for="ye-children">자녀등 수</label>
+                <select id="ye-children">
+                  <option value="0">없음 (기본한도 300만/250만)</option>
+                  <option value="1">1명 (+50만 / +25만)</option>
+                  <option value="2">2명 이상 (+100만 / +50만)</option>
+                </select>
+                <small class="hint">2026년 귀속부터 자녀 수만큼 한도 상향</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>세액공제 — 연금계좌 · 기부금</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-pension">연금저축 납입액 (연간, 원)</label>
+                <input type="text" id="ye-pension" class="num-input" inputmode="numeric" value="3,000,000">
+                <small class="hint">세액공제 한도 600만 원</small>
+              </div>
+              <div class="field">
+                <label for="ye-irp">IRP·퇴직연금 납입액 (연간, 원)</label>
+                <input type="text" id="ye-irp" class="num-input" inputmode="numeric" value="2,000,000">
+                <small class="hint">연금저축과 합산 900만 원 한도</small>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-donation">기부금 (연간, 원)</label>
+                <input type="text" id="ye-donation" class="num-input" inputmode="numeric" value="0">
+                <small class="hint">1,000만 원 이하 15% · 초과분 30%</small>
+              </div>
+              <div class="field">
+                <label for="ye-dependents">부양가족 수 <span class="optional">(본인 제외)</span></label>
+                <input type="number" id="ye-dependents" value="0" min="0" max="10" step="1" inputmode="numeric">
+                <small class="hint">한계세율 추정에 사용</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>추가 결제 시뮬레이션</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="ye-add-amount">추가 결제액 (원)</label>
+                <input type="text" id="ye-add-amount" class="num-input" inputmode="numeric" value="1,000,000">
+              </div>
+              <div class="field">
+                <label for="ye-add-method">결제 수단</label>
+                <select id="ye-add-method">
+                  <option value="check">체크카드·현금영수증 (30%)</option>
+                  <option value="marketTransit">전통시장·대중교통 (40%)</option>
+                  <option value="credit">신용카드 (15%)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge">2026년 귀속</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">총 예상 절세 효과</span>
+              <strong class="kpi-value" id="res-ye-total-saving">0원</strong>
+              <span class="kpi-sub">카드 소득공제 + 세액공제 (지방세 포함 추정)</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">카드 소득공제</span>
+              <strong class="kpi-value" id="res-ye-deduction">0원</strong>
+              <span class="kpi-sub" id="res-ye-deduction-sub">기본 0원 + 추가 0원</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">세액공제 합계</span>
+              <strong class="kpi-value" id="res-ye-credit-total">0원</strong>
+              <span class="kpi-sub">지방소득세 포함 · 국세 기준 <span id="res-ye-credit-national">0원</span></span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">예상 한계세율</span>
+              <strong class="kpi-value" id="res-ye-marginal">0%</strong>
+              <span class="kpi-sub">지방세 포함 추정</span>
+            </div>
+          </div>
+
+          <div class="threshold-box">
+            <div class="threshold-head">
+              <span>25% 문턱(최저사용금액) <b id="res-ye-threshold">0원</b></span>
+              <span class="status-badge" id="res-ye-state">확인 중</span>
+            </div>
+            <div class="progress" aria-hidden="true">
+              <span class="progress-fill" id="ye-progress-fill"></span>
+              <span class="progress-mark" title="25% 문턱"></span>
+            </div>
+            <p class="threshold-note" id="res-ye-threshold-note">사용액 합계 0원</p>
+          </div>
+
+          <div class="breakdown">
+            <h3>카드 소득공제 내역</h3>
+            <dl class="rows">
+              <div class="row"><dt>사용액 합계 (신용+체크·현금+전통시장·대중교통+문화체육)</dt><dd id="res-ye-total-spend">0원</dd></div>
+              <div class="row"><dt>문턱 초과분 / 부족액</dt><dd id="res-ye-gap">0원</dd></div>
+              <div class="row"><dt>공제율 적용 후 (문턱 차감)</dt><dd id="res-ye-after-threshold">0원</dd></div>
+              <div class="row"><dt>기본한도 <span class="rate-chip" id="res-ye-base-limit">300만</span></dt><dd id="res-ye-base-part">0원</dd></div>
+              <div class="row"><dt>추가공제 <span class="rate-chip" id="res-ye-extra-limit">한도 300만</span></dt><dd id="res-ye-extra-part">0원</dd></div>
+              <div class="row row-total"><dt>예상 카드 소득공제</dt><dd id="res-ye-deduction2">0원</dd></div>
+              <div class="row"><dt>→ 세금 절감 환산 (한계세율 적용)</dt><dd id="res-ye-deduction-saving">약 0원</dd></div>
+            </dl>
+          </div>
+
+          <div class="sim-box">
+            <h3>추가 결제하면?</h3>
+            <p id="res-ye-add-desc">추가 결제액을 입력하면 예상 절세액을 계산합니다.</p>
+            <div class="sim-result">
+              <div><span>소득공제 증가</span><strong id="res-ye-add-deduction">+0원</strong></div>
+              <div><span>예상 절세액</span><strong id="res-ye-add-saving" class="pos">+0원</strong></div>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <h3>세액공제 내역 (연금계좌 · 기부금)</h3>
+            <dl class="rows">
+              <div class="row"><dt>연금저축·IRP 공제 대상 납입액 <span class="rate-chip" id="res-ye-pension-rate">15%</span></dt><dd id="res-ye-pension-base">0원</dd></div>
+              <div class="row"><dt>연금계좌 세액공제</dt><dd id="res-ye-pension-credit">0원</dd></div>
+              <div class="row"><dt>기부금 공제 대상 <span class="rate-chip">15% / 30%</span></dt><dd id="res-ye-donation-base">0원</dd></div>
+              <div class="row"><dt>기부금 세액공제</dt><dd id="res-ye-donation-credit">0원</dd></div>
+              <div class="row row-total"><dt>세액공제 합계 (지방세 포함)</dt><dd id="res-ye-credit-total2">0원</dd></div>
+            </dl>
+            <p class="fineprint" id="res-ye-pension-headroom-note">연금계좌 한도 여력: 900만 원</p>
+          </div>
+
+          <p class="fineprint">※ 세액공제는 산출세액 범위 안에서만 적용되므로 실제 환급액은 개인별 세금에 따라 달라집니다. 일반기부금은 소득금액의 30% 한도가 적용됩니다. 참고용 추정치이며 세무 신고 근거로 사용할 수 없습니다.</p>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>카드 소득공제</strong>: 사용액이 총급여의 25%를 넘으면 초과분에 공제율(신용 15% · 체크·현금 30% · 전통시장·대중교통 40% · 문화체육 30%)을 곱하고 기본한도(300만/250만 원, 자녀 수 상향)와 추가공제 한도(300만/200만 원)를 적용합니다.</li>
+          <li><strong>세액공제</strong>: 연금저축·IRP 합산 900만 원 한도에 15%(총급여 5,500만 원 초과 12%), 기부금 1,000만 원 이하 15%·초과분 30%를 산출세액에서 직접 뺍니다(지방소득세 포함 시 1.1배).</li>
+          <li>문턱(25%)은 신용카드 → 체크·현금(문화체육) → 전통시장·대중교통 순서로 차감됩니다. 2026년 귀속 기준입니다.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#salary">연봉 실수령액</a> · <a href="#savings">적금·배당 세후</a> · <a href="#seller">셀러 마진</a> · <a href="#loan">대출 이자·상환</a></p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #2 (중단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="mid" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 03 연봉 실수령액 계산기 ================= -->
+  <section id="salary" class="section" aria-labelledby="salary-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">03</span>
+        <div>
+          <h2 id="salary-title">연봉·월급 실수령액 간이 계산기 <span class="year-compare-chip">2026 vs 2027</span></h2>
+          <p>국민연금·건강보험·장기요양·고용보험과 근로소득세를 반영해 월 실수령액을 계산하고, 2027년 요율과 나란히 비교합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="salary-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>기준 연도</legend>
+            <div class="seg seg-year" role="group" aria-label="기준 연도 선택" id="salary-year-toggle">
+              <label class="seg-option"><input type="radio" name="salary-year" value="2026" checked><span>2026년</span></label>
+              <label class="seg-option"><input type="radio" name="salary-year" value="2027"><span>2027년</span></label>
+            </div>
+            <p class="hint" id="sal-year-note">2026년 요율: 국민연금 4.75% · 건강 3.595% · 장기요양 0.4724% · 고용 0.9%</p>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>연봉 정보</legend>
+            <div class="field">
+              <label for="sal-annual">연봉 (세전, 원)</label>
+              <input type="text" id="sal-annual" class="num-input" inputmode="numeric" value="60,000,000">
+              <div class="quick-btns" role="group" aria-label="연봉 빠른 선택">
+                <button type="button" class="quick-btn" data-annual="30000000">3,000만</button>
+                <button type="button" class="quick-btn" data-annual="40000000">4,000만</button>
+                <button type="button" class="quick-btn" data-annual="50000000">5,000만</button>
+                <button type="button" class="quick-btn" data-annual="60000000">6,000만</button>
+                <button type="button" class="quick-btn" data-annual="80000000">8,000만</button>
+                <button type="button" class="quick-btn" data-annual="100000000">1억</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="sal-nontaxable">연간 비과세액 (원)</label>
+                <input type="text" id="sal-nontaxable" class="num-input" inputmode="numeric" value="2,400,000">
+                <small class="hint">예: 식대 월 20만 원 × 12 = 240만 원</small>
+              </div>
+              <div class="field">
+                <label for="sal-dependents">부양가족 수 <span class="optional">(본인 제외)</span></label>
+                <input type="number" id="sal-dependents" value="0" min="0" max="10" step="1" inputmode="numeric">
+                <small class="hint">1명당 기본공제 150만 원</small>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="sal-year-badge">2026년 기준</span></p>
+
+          <div class="kpi-grid kpi-grid-2">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">월 실수령액</span>
+              <strong class="kpi-value" id="res-sal-monthly">0원</strong>
+              <span class="kpi-sub" id="res-sal-takehome-rate">연봉의 0%</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">연 실수령액</span>
+              <strong class="kpi-value" id="res-sal-annual-net">0원</strong>
+              <span class="kpi-sub" id="res-sal-annual-total">세전 연봉 0원</span>
+            </div>
+          </div>
+
+          <p class="diff-banner" id="res-sal-diff">2027년과 비교하면…</p>
+
+          <div class="bar-block">
+            <div class="bar-head"><span>연봉 구성 비중</span><span id="sal-bar-total">0%</span></div>
+            <div class="stacked-bar stacked-bar-2" role="img" aria-label="연봉 대비 실수령액과 공제액 비중 막대">
+              <span class="seg seg-profit" id="sal-seg-net"></span><span class="seg seg-deduction" id="sal-seg-ded"></span>
+            </div>
+            <ul class="bar-legend">
+              <li><i class="dot dot-profit"></i>실수령 <b id="sal-leg-net">0%</b></li>
+              <li><i class="dot dot-deduction"></i>공제 합계(4대보험+세금) <b id="sal-leg-ded">0%</b></li>
+            </ul>
+          </div>
+
+          <div class="breakdown">
+            <h3>월 공제 내역</h3>
+            <dl class="rows">
+              <div class="row row-minus"><dt>국민연금 <span class="rate-chip" id="res-sal-pension-rate">4.75%</span></dt><dd id="res-sal-pension">0원</dd></div>
+              <div class="row row-minus"><dt>건강보험 <span class="rate-chip">3.595%</span></dt><dd id="res-sal-health">0원</dd></div>
+              <div class="row row-minus"><dt>장기요양 <span class="rate-chip" id="res-sal-ltc-rate">0.4724%</span></dt><dd id="res-sal-ltc">0원</dd></div>
+              <div class="row row-minus"><dt>고용보험 <span class="rate-chip" id="res-sal-emp-rate">0.9%</span></dt><dd id="res-sal-employment">0원</dd></div>
+              <div class="row row-minus"><dt>소득세 (근로소득세)</dt><dd id="res-sal-income-tax">0원</dd></div>
+              <div class="row row-minus"><dt>지방소득세 (10%)</dt><dd id="res-sal-local-tax">0원</dd></div>
+              <div class="row row-total"><dt>월 공제 합계</dt><dd id="res-sal-monthly-ded">0원</dd></div>
+            </dl>
+          </div>
+
+          <div class="breakdown">
+            <h3>연간 세금 계산 과정</h3>
+            <dl class="rows rows-small">
+              <div class="row"><dt>과세 급여 (연봉 − 비과세)</dt><dd id="res-sal-taxable">0원</dd></div>
+              <div class="row"><dt>근로소득공제</dt><dd id="res-sal-earned-ded">−0원</dd></div>
+              <div class="row"><dt>기본공제 (본인+부양가족)</dt><dd id="res-sal-basic-ded">−0원</dd></div>
+              <div class="row"><dt>국민연금 보험료 소득공제</dt><dd id="res-sal-pension-ded">−0원</dd></div>
+              <div class="row"><dt>과세표준</dt><dd id="res-sal-tax-base">0원</dd></div>
+              <div class="row"><dt>산출세액</dt><dd id="res-sal-computed-tax">0원</dd></div>
+              <div class="row"><dt>근로소득세액공제</dt><dd id="res-sal-work-credit">−0원</dd></div>
+              <div class="row"><dt>표준세액공제</dt><dd id="res-sal-std-credit">−0원</dd></div>
+              <div class="row row-total"><dt>결정세액 (연간)</dt><dd id="res-sal-year-tax">0원</dd></div>
+            </dl>
+          </div>
+
+          <p class="fineprint">※ 간이 추정입니다. 부양가족·비과세 변동, 상여·성과급 지급 시점, 의료비·교육비·월세 등 추가 공제, 연말정산 정산분, 회사별 급여 처리에 따라 실제 급여명세서와 차이가 날 수 있습니다. 국민연금 기준소득월액 상한(659만 원, 2026.7~2027.6)을 반영했으며 건강보험료 상한과 청년 IRP 우대 등은 반영하지 않았습니다.</p>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>실수령액</strong> = 연봉 − 4대보험료(국민연금·건강보험·장기요양·고용보험) − 소득세 − 지방소득세(10%).</li>
+          <li>2026년 근로자 부담률: 국민연금 4.75% · 건강 3.595% · 장기요양 0.4724% · 고용 0.9% / 2027년: 5.0% · 3.595% · 0.4997% · 1.0%(인상안).</li>
+          <li>과세표준은 근로소득공제 → 기본공제(1명당 150만 원) → 국민연금 공제 순으로 계산하고 근로소득세액공제·표준세액공제(13만 원)를 뺍니다. 국민연금 기준소득월액 상한 659만 원(2026.7~2027.6) 반영.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#severance">퇴직금·주휴수당</a> · <a href="#yearend">연말정산 환급</a> · <a href="#loan">대출 이자·상환</a> · <a href="#savings">적금·배당 세후</a></p>
+    </div>
+  </section>
+
+  <!-- ================= 04 퇴직금 · 주휴수당 계산기 ================= -->
+  <section id="severance" class="section section-alt" aria-labelledby="severance-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">04</span>
+        <div>
+          <h2 id="severance-title">퇴직금·주휴수당 계산기 — 근속일수·최근 3개월 급여 / 시급·주 근무시간</h2>
+          <p>퇴직 전 3개월 평균임금으로 <strong>예상 퇴직금</strong>을, 시급과 1주 소정근로시간으로 <strong>주휴수당</strong>을 계산합니다. 계산 종류를 고르면 필요한 입력칸만 표시됩니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="severance-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>계산 종류</legend>
+            <div class="seg" role="group" aria-label="계산 종류 선택">
+              <label class="seg-option"><input type="radio" name="sev-mode" value="severance" checked><span>퇴직금</span></label>
+              <label class="seg-option"><input type="radio" name="sev-mode" value="weekly"><span>주휴수당</span></label>
+            </div>
+          </fieldset>
+
+          <div id="sev-panel-severance" data-sev-panel="severance">
+            <fieldset class="field-group">
+              <legend>재직 기간</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sev-start">입사일</label>
+                  <input type="date" id="sev-start" value="2023-01-01">
+                </div>
+                <div class="field">
+                  <label for="sev-end">퇴사일 <span class="optional">(마지막 근무일)</span></label>
+                  <input type="date" id="sev-end" value="2026-12-31">
+                </div>
+              </div>
+              <p class="hint">입사일부터 퇴사일까지 양끝을 포함해 근속일수를 계산합니다.</p>
+            </fieldset>
+            <fieldset class="field-group">
+              <legend>퇴직 전 3개월 임금</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sev-pay">최근 3개월 지급 임금 총액 (원)</label>
+                  <input type="text" id="sev-pay" class="num-input" inputmode="numeric" value="9,000,000">
+                  <small class="hint">세전 · 기본급·수당 등 실제 지급 총액</small>
+                </div>
+                <div class="field">
+                  <label for="sev-days3m">최근 3개월 일수</label>
+                  <input type="number" id="sev-days3m" value="92" min="1" max="184" step="1" inputmode="numeric">
+                  <small class="hint">그 기간의 달력 일수 (보통 89~92일)</small>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <div id="sev-panel-weekly" data-sev-panel="weekly" hidden>
+            <fieldset class="field-group">
+              <legend>시급 · 주 근무시간</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label for="wk-wage">시급 (원)</label>
+                  <input type="text" id="wk-wage" class="num-input" inputmode="numeric" value="10,320">
+                  <small class="hint">2026년 최저시급 10,320원 (고용노동부 고시)</small>
+                </div>
+                <div class="field">
+                  <label for="wk-hours">1주 소정근로시간 (시간)</label>
+                  <input type="number" id="wk-hours" value="20" min="0" max="80" step="0.5" inputmode="decimal">
+                  <small class="hint">주 15시간 이상이면 지급 대상</small>
+                </div>
+              </div>
+              <div class="quick-btns" role="group" aria-label="주 근무시간 빠른 선택">
+                <button type="button" class="quick-btn" data-weekly-hours="15">15시간</button>
+                <button type="button" class="quick-btn" data-weekly-hours="20">20시간</button>
+                <button type="button" class="quick-btn" data-weekly-hours="30">30시간</button>
+                <button type="button" class="quick-btn" data-weekly-hours="40">40시간</button>
+              </div>
+            </fieldset>
+          </div>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <div id="sev-res-severance" data-sev-panel="severance">
+            <p class="results-label">계산 결과 <span class="qty-badge">퇴직금</span></p>
+            <div class="kpi-grid">
+              <div class="kpi kpi-primary">
+                <span class="kpi-name">예상 퇴직금 (세전)</span>
+                <strong class="kpi-value" id="res-sev-amount">0원</strong>
+                <span class="kpi-sub" id="res-sev-amount-sub">1일 평균임금 × 30일 × 근속연수</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">1일 평균임금</span>
+                <strong class="kpi-value" id="res-sev-avg">0원</strong>
+                <span class="kpi-sub">최근 3개월 임금 총액 ÷ 3개월 일수</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">근속일수</span>
+                <strong class="kpi-value" id="res-sev-days">0일</strong>
+                <span class="kpi-sub">입사일~퇴사일 양끝 포함</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">근속연수</span>
+                <strong class="kpi-value" id="res-sev-years">0년</strong>
+                <span class="kpi-sub">근속일수 ÷ 365</span>
+              </div>
+            </div>
+            <p class="alert" id="sev-alert" hidden></p>
+            <div class="breakdown">
+              <h3>퇴직금 계산 내역</h3>
+              <dl class="rows">
+                <div class="row"><dt>최근 3개월 지급 임금 총액</dt><dd id="res-sev-pay">0원</dd></div>
+                <div class="row"><dt>최근 3개월 일수</dt><dd id="res-sev-days3m-out">0일</dd></div>
+                <div class="row"><dt>1일 평균임금</dt><dd id="res-sev-avg2">0원</dd></div>
+                <div class="row"><dt>근속연수</dt><dd id="res-sev-years2">0년</dd></div>
+                <div class="row row-total"><dt>예상 퇴직금 = 평균임금 × 30일 × 근속연수</dt><dd id="res-sev-amount2">0원</dd></div>
+              </dl>
+            </div>
+            <p class="fineprint">※ 근로자퇴직급여보장법상 계속근로 1년 이상·주 15시간 이상 근로자가 대상입니다. 평균임금이 통상임금보다 적으면 통상임금으로 산정해야 하며, 상여금·연차수당 포함 여부와 실제 지급액에 따라 달라질 수 있습니다. 참고용 추정치입니다.</p>
+          </div>
+
+          <div id="sev-res-weekly" data-sev-panel="weekly" hidden>
+            <p class="results-label">계산 결과 <span class="qty-badge">주휴수당</span></p>
+            <div class="kpi-grid">
+              <div class="kpi kpi-primary">
+                <span class="kpi-name">주휴수당 (1주)</span>
+                <strong class="kpi-value" id="res-wk-weekly">0원</strong>
+                <span class="kpi-sub">주 15시간 이상 · 소정근로일 개근 시</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">월 환산</span>
+                <strong class="kpi-value" id="res-wk-monthly">0원</strong>
+                <span class="kpi-sub">평균 4.345주 기준</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">연 환산</span>
+                <strong class="kpi-value" id="res-wk-annual">0원</strong>
+                <span class="kpi-sub">52주 기준</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-name">지급 대상</span>
+                <strong class="kpi-value" id="res-wk-eligible">대상 아님</strong>
+                <span class="kpi-sub">1주 소정근로시간 15시간 이상</span>
+              </div>
+            </div>
+            <p class="alert" id="wk-alert" hidden></p>
+            <div class="breakdown">
+              <h3>주휴수당 계산 내역</h3>
+              <dl class="rows">
+                <div class="row"><dt>시급</dt><dd id="res-wk-wage">0원</dd></div>
+                <div class="row"><dt>1주 소정근로시간</dt><dd id="res-wk-hours">0시간</dd></div>
+                <div class="row"><dt>40시간 상한 적용 시간</dt><dd id="res-wk-capped">0시간</dd></div>
+                <div class="row"><dt>지급 대상 여부</dt><dd id="res-wk-eligible2">대상 아님</dd></div>
+                <div class="row row-total"><dt>주휴수당 = 주 소정근로시간 ÷ 40 × 8시간 × 시급</dt><dd id="res-wk-formula">0원</dd></div>
+              </dl>
+            </div>
+            <p class="fineprint">※ 근로기준법 제55조·시행령 제30조 기준(5인 이상 사업장). 1주 소정근로시간이 15시간 이상이고 소정근로일을 개근해야 합니다. 40시간을 넘는 시간은 8시간으로 상한 처리되며, 월 환산은 평균 4.345주(365 ÷ 84) 기준입니다. 취업규칙·근로계약에 따라 달라질 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>퇴직금</strong> = 1일 평균임금 × 30일 × (총 근속일수 ÷ 365), 1일 평균임금 = 퇴직 전 3개월 임금 총액 ÷ 그 기간의 달력 일수. 계속근로 1년 이상·주 15시간 이상 근로자가 대상입니다.</li>
+          <li><strong>주휴수당</strong> = (1주 소정근로시간 ÷ 40) × 8시간 × 시급 (40시간 이상은 8시간 × 시급). 주 15시간 이상·소정근로일 개근이 조건이며 15시간 미만은 0원입니다.</li>
+          <li><strong>2026년 최저시급</strong>은 10,320원(월 환산 2,156,880원, 주 40시간·209시간 기준)으로 고용노동부 고시 제2025-47호에 따랐습니다.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#salary">연봉 실수령액</a> · <a href="#yearend">연말정산 환급</a> · <a href="#loan">대출 이자·상환</a> · <a href="#savings">적금·배당 세후</a></p>
+    </div>
+  </section>
+
+  <!-- ================= 05 대출 이자 · 원리금 상환 계산기 ================= -->
+  <section id="loan" class="section" aria-labelledby="loan-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">05</span>
+        <div>
+          <h2 id="loan-title">대출 이자·원리금 상환 계산기 — 원리금균등 · 원금균등 · 만기일시 비교</h2>
+          <p>대출 원금·연 이자율·상환 기간을 넣으면 세 가지 상환 방식의 월 상환액과 총 이자를 나란히 비교하고, 선택한 방식의 연차별 상환 요약표를 보여줍니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="loan-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>대출 조건</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="loan-principal">대출 원금 (원)</label>
+                <input type="text" id="loan-principal" class="num-input" inputmode="numeric" value="300,000,000">
+              </div>
+              <div class="field">
+                <label for="loan-rate">연 이자율 (%)</label>
+                <input type="number" id="loan-rate" value="4.5" min="0" max="100" step="0.01" inputmode="decimal">
+                <small class="hint">고정금리 · 월 이자 = 남은 원금 × 연이율 ÷ 12</small>
+              </div>
+            </div>
+            <div class="field">
+              <label for="loan-months">상환 기간 (개월)</label>
+              <input type="number" id="loan-months" value="360" min="1" max="600" step="1" inputmode="numeric">
+              <div class="quick-btns" role="group" aria-label="상환 기간 빠른 선택">
+                <button type="button" class="quick-btn" data-loan-months="12">1년</button>
+                <button type="button" class="quick-btn" data-loan-months="60">5년</button>
+                <button type="button" class="quick-btn" data-loan-months="120">10년</button>
+                <button type="button" class="quick-btn" data-loan-months="240">20년</button>
+                <button type="button" class="quick-btn" data-loan-months="360">30년</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>상환 방식</legend>
+            <div class="seg seg-method" role="group" aria-label="상환 방식 선택">
+              <label class="seg-option"><input type="radio" name="loan-method" value="equalPayment" checked><span>원리금균등</span></label>
+              <label class="seg-option"><input type="radio" name="loan-method" value="equalPrincipal"><span>원금균등</span></label>
+              <label class="seg-option"><input type="radio" name="loan-method" value="bullet"><span>만기일시</span></label>
+            </div>
+            <p class="hint">원리금균등: 매월 같은 금액 · 원금균등: 매월 같은 원금(납입액 감소) · 만기일시: 매월 이자만, 만기에 원금 상환</p>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="loan-method-badge">원리금균등</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name" id="res-loan-monthly-name">월 상환액</span>
+              <strong class="kpi-value" id="res-loan-monthly">0원</strong>
+              <span class="kpi-sub" id="res-loan-monthly-sub">매월 동일</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">총 이자</span>
+              <strong class="kpi-value" id="res-loan-interest">0원</strong>
+              <span class="kpi-sub" id="res-loan-interest-sub">원금의 0%</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">총 상환액</span>
+              <strong class="kpi-value" id="res-loan-total">0원</strong>
+              <span class="kpi-sub">원금 + 이자</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">마지막 달 상환액</span>
+              <strong class="kpi-value" id="res-loan-last">0원</strong>
+              <span class="kpi-sub" id="res-loan-last-sub">첫 달 0원</span>
+            </div>
+          </div>
+
+          <p class="alert" id="loan-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>상환 방식 3종 비교</h3>
+            <div class="mini-table-wrap">
+              <table class="mini-table">
+                <thead><tr><th>상환 방식</th><th>첫 달 상환액</th><th>마지막 달</th><th>총 이자</th><th>총 상환액</th></tr></thead>
+                <tbody id="loan-compare-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <h3><span id="loan-schedule-unit">연차별</span> 상환 요약표</h3>
+            <div class="mini-table-wrap schedule-wrap">
+              <table class="mini-table">
+                <thead><tr><th id="loan-schedule-period">연차</th><th>상환액</th><th>이자</th><th>원금</th><th>잔액</th></tr></thead>
+                <tbody id="loan-schedule-body"></tbody>
+              </table>
+            </div>
+            <p class="fineprint">※ 월 단위·고정금리 가정입니다. 실제 금융기관은 일수 기준(연 365일) 이자, 거치기간, 변동금리·우대금리, 중도상환수수료를 반영하므로 대출 약정서와 상환계획표를 확인하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>월 이자</strong> = 남은 원금 × 연 이자율 ÷ 12. 상환액은 원금과 이자를 합한 금액이며 원 단위로 반올림합니다.</li>
+          <li><strong>원리금균등</strong>: 월 납입액 = 원금 × 월이율 × (1+월이율)^개월 ÷ ((1+월이율)^개월 − 1) → 매월 동일, 마지막 달에 잔액 정리.</li>
+          <li><strong>원금균등</strong>: 매월 원금 ÷ 개월 수를 갚고 남은 원금에 이자를 부과 → 납입액이 매월 줄어듭니다. <strong>만기일시</strong>: 매월 이자만 납부하고 마지막 달에 원금 전액 상환.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#salary">연봉 실수령액</a> · <a href="#savings">적금·배당 세후</a> · <a href="#severance">퇴직금·주휴수당</a> · <a href="#seller">셀러 마진</a></p>
+    </div>
+  </section>
+
+  <!-- ================= 06 적금 · 복리 · 배당 세후 계산기 ================= -->
+  <section id="savings" class="section section-alt" aria-labelledby="savings-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">06</span>
+        <div>
+          <h2 id="savings-title">적금·복리·배당 세후 계산기 — 일반과세 15.4% vs ISA 분리과세 9.9%</h2>
+          <p>적금(월 납입)·예금 복리·배당의 세전 수익을 구하고, <strong>일반과세 15.4%</strong>, <strong>ISA 분리과세 9.9%</strong>, 비과세 0% 세 가지 경우의 세금과 세후 실수령액을 비교합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="savings-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>계산 종류</legend>
+            <div class="seg seg-sav" role="group" aria-label="계산 종류 선택">
+              <label class="seg-option"><input type="radio" name="sav-mode" value="installment" checked><span>적금</span></label>
+              <label class="seg-option"><input type="radio" name="sav-mode" value="lump"><span>예금·복리</span></label>
+              <label class="seg-option"><input type="radio" name="sav-mode" value="dividend"><span>배당</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>납입 · 투자 조건</legend>
+            <div class="field" id="sav-monthly-wrap">
+              <label for="sav-monthly">월 납입액 (원)</label>
+              <input type="text" id="sav-monthly" class="num-input" inputmode="numeric" value="1,000,000">
+              <small class="hint">매월 초 납입 · 만기 일시 지급 · 단리 기준</small>
+            </div>
+            <div class="field" id="sav-principal-wrap" hidden>
+              <label for="sav-principal" id="sav-principal-label">원금 (원)</label>
+              <input type="text" id="sav-principal" class="num-input" inputmode="numeric" value="10,000,000">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="sav-rate" id="sav-rate-label">연 이율 (%)</label>
+                <input type="number" id="sav-rate" value="4" min="0" max="100" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="sav-months">기간 (개월)</label>
+                <input type="number" id="sav-months" value="36" min="1" max="600" step="1" inputmode="numeric">
+                <div class="quick-btns" role="group" aria-label="기간 빠른 선택">
+                  <button type="button" class="quick-btn" data-sav-months="6">6개월</button>
+                  <button type="button" class="quick-btn" data-sav-months="12">1년</button>
+                  <button type="button" class="quick-btn" data-sav-months="24">2년</button>
+                  <button type="button" class="quick-btn" data-sav-months="36">3년</button>
+                  <button type="button" class="quick-btn" data-sav-months="60">5년</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="sav-compound-wrap" hidden>
+                <label for="sav-compound">복리 방식</label>
+                <select id="sav-compound">
+                  <option value="annual">연복리</option>
+                  <option value="monthly">월복리</option>
+                  <option value="simple">단리</option>
+                </select>
+              </div>
+              <div class="field" id="sav-reinvest-wrap" hidden>
+                <label for="sav-reinvest">배당 처리</label>
+                <select id="sav-reinvest">
+                  <option value="reinvest">배당 재투자 (연복리)</option>
+                  <option value="cash">현금 수령 (단리)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sav-isa-exempt">ISA 비과세 한도</label>
+                <select id="sav-isa-exempt">
+                  <option value="2000000">일반형 · 200만 원</option>
+                  <option value="4000000">서민형·농어민 · 400만 원</option>
+                </select>
+                <small class="hint">초과분은 9.9% 분리과세</small>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="sav-mode-badge">적금 · 36개월</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">ISA 세후 실수령액</span>
+              <strong class="kpi-value" id="res-sav-kpi-total">0원</strong>
+              <span class="kpi-sub" id="res-sav-kpi-total-sub">원금 포함</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">세전 수익</span>
+              <strong class="kpi-value" id="res-sav-kpi-gross">0원</strong>
+              <span class="kpi-sub" id="res-sav-kpi-gross-sub">세전 수익률 0%</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">ISA 세금</span>
+              <strong class="kpi-value" id="res-sav-kpi-tax">0원</strong>
+              <span class="kpi-sub">비과세 한도 초과분 × 9.9%</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">일반과세 대비 절세</span>
+              <strong class="kpi-value" id="res-sav-kpi-saving">0원</strong>
+              <span class="kpi-sub">일반과세 15.4% 대비</span>
+            </div>
+          </div>
+
+          <p class="alert" id="sav-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>과세 방식 3종 비교</h3>
+            <div class="mini-table-wrap">
+              <table class="mini-table">
+                <thead><tr><th>과세 방식</th><th>세금</th><th>세후 수익</th><th>세후 총액</th><th>세후 수익률</th></tr></thead>
+                <tbody>
+                  <tr data-sav-row="general">
+                    <td>일반과세 15.4%</td>
+                    <td id="res-sav-general-tax">0원</td>
+                    <td id="res-sav-general-net">0원</td>
+                    <td id="res-sav-general-total">0원</td>
+                    <td id="res-sav-general-yield">0%</td>
+                  </tr>
+                  <tr data-sav-row="isa" class="is-active">
+                    <td>ISA 분리과세 9.9%</td>
+                    <td id="res-sav-isa-tax">0원</td>
+                    <td id="res-sav-isa-net">0원</td>
+                    <td id="res-sav-isa-total">0원</td>
+                    <td id="res-sav-isa-yield">0%</td>
+                  </tr>
+                  <tr data-sav-row="exempt">
+                    <td>비과세 0%</td>
+                    <td id="res-sav-exempt-tax">0원</td>
+                    <td id="res-sav-exempt-net">0원</td>
+                    <td id="res-sav-exempt-total">0원</td>
+                    <td id="res-sav-exempt-yield">0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <h3>상세 내역</h3>
+            <dl class="rows">
+              <div class="row"><dt>납입 원금 합계</dt><dd id="res-sav-invest">0원</dd></div>
+              <div class="row"><dt>세전 수익</dt><dd id="res-sav-gross-income">0원</dd></div>
+              <div class="row"><dt>세전 총액</dt><dd id="res-sav-gross-total">0원</dd></div>
+              <div class="row"><dt>일반과세 세금 <span class="rate-chip">15.4%</span></dt><dd id="res-sav-general-tax2">0원</dd></div>
+              <div class="row"><dt>ISA 비과세 적용액 <span class="rate-chip" id="res-sav-isa-exempt-chip">한도 200만 원</span></dt><dd id="res-sav-isa-exempt">0원</dd></div>
+              <div class="row"><dt>ISA 과세 대상 (초과분)</dt><dd id="res-sav-isa-taxable">0원</dd></div>
+              <div class="row row-total"><dt>ISA 세후 실수령액</dt><dd id="res-sav-isa-total2">0원</dd></div>
+            </dl>
+          </div>
+
+          <p class="fineprint">※ 일반과세는 이자·배당소득세 15.4%(소득세 14% + 지방소득세 1.4%) 원천징수 기준이며, 금융소득 종합과세 대상은 별도로 계산해야 합니다. ISA는 손익통산 후 순이익 기준으로 일반형 200만 원(서민형·농어민 400만 원)까지 비과세, 초과분 9.9% 분리과세이며 3년 의무가입·연 2,000만 원/총 1억 원 한도가 있습니다. 적금은 매월 초 납입·만기 일시 지급·단리 기준입니다. 참고용 추정치입니다.</p>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>적금(단리)</strong>: 월 납입액 × (연이율 ÷ 12) × 개월×(개월+1)÷2 — 첫 달 납입분이 가장 오래(개월 수만큼) 이자가 붙습니다.</li>
+          <li><strong>예금·복리</strong>: 연복리 원금 × ((1+연이율)^(개월/12) − 1), 월복리 원금 × ((1+연이율/12)^개월 − 1), 단리 원금 × 연이율 × 개월/12.</li>
+          <li><strong>세금</strong>: 일반과세 15.4% · ISA는 비과세 한도 초과분의 9.9% · 비과세 0%. 배당은 재투자 시 연복리, 현금 수령 시 단리로 계산합니다.</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="#loan">대출 이자·상환</a> · <a href="#salary">연봉 실수령액</a> · <a href="#yearend">연말정산 환급</a> · <a href="#seller">셀러 마진</a></p>
+
+      <!-- 업셀 카드 #2 -->
+      <a class="upsell-card" href="#product" data-cta="upsell-inline">
+        <span class="upsell-badge">엑셀 업셀 · ₩29,000</span>
+        <span class="upsell-body">
+          <strong>계산기를 매달 두드리는 대신 — 주문 300건을 자동 장부로 정리</strong>
+          <span class="upsell-sub">셀러 정산·마진 자동 대시보드 2027 — 정산예정액·부가세·순이익·정산예정일 자동 계산, 매크로 없음, 구글 스프레드시트 호환</span>
+        </span>
+        <span class="upsell-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 유료 엑셀 대시보드 (업셀) ================= -->
+  <section id="product" class="section section-dark" aria-labelledby="product-title">
+    <div class="container">
+      <div class="product-layout">
+        <div class="product-copy">
+          <p class="eyebrow light">셀러를 위한 유료 엑셀 · ₩29,000</p>
+          <h2 id="product-title">셀러 정산·마진 자동 대시보드 2027</h2>
+          <p class="product-lead">매 건마다 계산기를 두드리는 대신, <strong>주문 5칸(주문일·상품코드·채널·판매단가·수량)</strong>만 입력하면 정산예정액·예상 부가세·순이익·순마진율·정산예정일이 300행까지 자동으로 채워집니다. 위 무료 계산기 6종 중 셀러 마진·부가세 계산기와 같은 로직을 300건 주문 장부로 확장했습니다.</p>
+          <ul class="check-list">
+            <li><strong>5개 시트</strong> — 대시보드 · 채널설정 · 상품원가(50종) · 주문매출(300행) · 3분 사용가이드</li>
+            <li><strong>간이·일반과세 자동</strong> — 채널별 수수료율·정산 소요일, 간이과세율(기본 1.5%) 직접 수정</li>
+            <li><strong>상품 원가 마스터 &amp; 권장 판매가 역산</strong> — 목표 마진율을 넣으면 쿠팡 권장가 자동 계산</li>
+            <li><strong>정산 예정일 자동 계산</strong> — 주문일 + 채널별 정산 소요일</li>
+            <li><strong>매크로(VBA) 0 · 보안 경고 없음 · 구글 스프레드시트 100% 호환</strong> (PC·스마트폰)</li>
+            <li><strong>샘플 데이터 12건 포함</strong> — 받자마자 예시로 결과를 확인하고 내 데이터로 교체</li>
+          </ul>
+          <div class="product-cta">
+            <a class="btn btn-primary" href="#" data-cta="kmong">크몽에서 구매하기 · ₩29,000</a>
+            <a class="btn btn-ghost" href="#" data-cta="gumroad">Gumroad에서 구매하기</a>
+          </div>
+          <p class="product-note" id="product-link-note">※ 판매 링크는 출시와 함께 연결됩니다. <!-- 운영자: js/app.js CONFIG.productLinks 에 크몽·Gumroad URL을 넣으면 이 문구가 바뀝니다. --></p>
+        </div>
+        <div class="product-mock" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">셀러_정산_마진_자동대시보드_2027.xlsx</span></div>
+            <div class="mock-body">
+              <div class="mock-kpis">
+                <div><span>총 판매매출</span><b>₩12,480,000</b></div>
+                <div><span>정산 예정 합계</span><b>₩11,010,400</b></div>
+                <div><span>최종 순이익</span><b class="pos">₩3,214,900</b></div>
+                <div><span>평균 순마진율</span><b class="pos">25.8%</b></div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-bar" style="--h:64%"><i>쿠팡</i></div>
+                <div class="mock-bar" style="--h:88%"><i>스마트스토어</i></div>
+                <div class="mock-bar" style="--h:41%"><i>11번가</i></div>
+                <div class="mock-bar" style="--h:27%"><i>G마켓</i></div>
+                <div class="mock-bar" style="--h:73%"><i>자사몰</i></div>
+              </div>
+              <div class="mock-rows">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 제휴 추천 ================= -->
+  <section id="affiliate" class="section" aria-labelledby="affiliate-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="affiliate-title">함께 쓰면 좋은 서비스</h2>
+          <p>이 섹션의 링크를 통해 예약·구매가 이뤄지면 운영자가 일정액의 수수료를 제공받을 수 있습니다. 이용자에게 추가 비용은 없습니다.</p>
+        </div>
+      </div>
+      <div class="aff-grid">
+        <article class="aff-card">
+          <span class="aff-tag">여행 · 액티비티</span>
+          <h3>클룩 (Klook)</h3>
+          <p>해외여행 입장권·투어·교통패스·렌터카. 제휴 링크로 예약하면 추가 비용 없이 운영자에게 수수료가 적립됩니다.</p>
+          <a class="btn btn-outline" href="https://www.klook.com/ko/" target="_blank" rel="noopener sponsored" data-aff="klook">클룩 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">호텔 · 항공</span>
+          <h3>트립닷컴 (Trip.com)</h3>
+          <p>국내외 호텔과 항공권을 한 번에. 여행 일정이 잡혔다면 가격을 비교해 보세요.</p>
+          <a class="btn btn-outline" href="https://kr.trip.com/" target="_blank" rel="noopener sponsored" data-aff="trip">트립닷컴 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">셀러 용품 · 생활</span>
+          <h3>쿠팡 파트너스</h3>
+          <p>포장 자재, 배송 용품, 사무용품 등 셀러에게 필요한 물건을 로켓배송으로 찾아보세요.</p>
+          <a class="btn btn-outline" href="https://www.coupang.com/" target="_blank" rel="noopener sponsored" data-aff="coupang">쿠팡 둘러보기 →</a>
+        </article>
+      </div>
+      <p class="disclosure">공정거래위원회 고지: 이 페이지의 일부 링크는 클룩·트립닷컴·쿠팡파트너스 제휴 활동의 일환으로, 이용자가 구매·예약을 완료하면 운영자가 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #3 (하단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 이용 가이드 ================= -->
+  <section id="guide" class="section section-alt" aria-labelledby="guide-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">?</span>
+        <div>
+          <h2 id="guide-title">계산기 사용법 &amp; 2026~2027 핵심 정리</h2>
+          <p>숫자가 어디서 나왔는지 알면 결과를 믿고 쓸 수 있습니다. 각 계산기의 공식과 근거를 정리했습니다.</p>
+        </div>
+      </div>
+
+      <article class="prose">
+        <h3>1. 셀러 마진 계산기 — 수수료·부가세·권장 판매가</h3>
+        <p>온라인 판매에서 “팔수록 남는 게 없다”는 착각은 대부분 <strong>마켓 수수료</strong>와 <strong>부가세</strong>를 빼먹은 계산에서 생깁니다. 이 계산기는 판매가에서 수수료를 뺀 정산예정액을 먼저 구하고, 매입원가·포장비·배송비·광고비·예상 부가세를 차감해 실제 순이익을 보여줍니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>채널별 기본 수수료율 (예시값 · 실제 정산서 기준으로 수정)</caption>
+            <thead><tr><th>채널</th><th>기본 수수료율</th><th>정산 소요일</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>쿠팡</td><td>10.8%</td><td>약 15일</td><td>카테고리별 약 4~10.8%</td></tr>
+              <tr><td>스마트스토어</td><td>6.63%</td><td>약 3일</td><td>매출연동 5.63% + 주문관리 1% 예시</td></tr>
+              <tr><td>11번가</td><td>12%</td><td>약 7일</td><td>카테고리별 상이</td></tr>
+              <tr><td>G마켓/옥션</td><td>13%</td><td>약 7일</td><td>카테고리별 상이</td></tr>
+              <tr><td>자사몰</td><td>3.3%</td><td>약 5일</td><td>PG 결제수수료 등 기준</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>부가세는 과세 유형에 따라 다릅니다.</strong> 일반과세자는 판매가의 1/11(약 9.09%)을 부가세 참고치로 잡습니다. 간이과세자는 매출 × 부가가치율 × 10%로 계산하는데, 소매업 부가가치율 15% 기준으로 1.5%이며 업종에 따라 1.5~4%입니다. 실제 신고액은 매입세액 공제, 신용카드·현금영수증 발행분 공제 등에 따라 달라지므로 정확한 신고는 세무사나 홈택스를 확인하세요.</p>
+        <div class="formula-box">
+          <p>순이익 = 정산예정액(판매가 − 마켓수수료) − 매입원가 − 포장·배송비 − 광고비 − 예상 부가세</p>
+          <p>마진율 = 순이익 ÷ 판매가</p>
+          <p>손익분기 판매가 = (매입원가 + 포장비 + 배송비 + 광고비) ÷ (1 − 수수료율 − 부가세율)</p>
+          <p>권장 판매가 = (매입원가 + 포장비 + 배송비 + 광고비) ÷ (1 − 수수료율 − 부가세율 − 목표 마진율) → 100원 단위 반올림</p>
+        </div>
+        <p><strong>예시</strong> — 매입원가 7,200원, 포장 500원, 내 부담 배송비 2,500원(합계 10,200원), 쿠팡 10.8%, 간이과세 1.5%라면 손익분기 판매가는 10,200 ÷ 0.877 ≈ <strong>11,631원</strong>입니다. 목표 마진 25%를 얹으려면 10,200 ÷ (1 − 0.108 − 0.015 − 0.25) = 10,200 ÷ 0.627 ≈ 16,268원 → 100원 단위로 반올림한 <strong>16,300원</strong>이 권장 판매가입니다. 즉 19,900원에 팔면 마진율은 약 36.4%가 됩니다.</p>
+
+        <h3>2. 연말정산 환급 체크 — 2026년 귀속 핵심 숫자</h3>
+        <p>카드 사용액 소득공제는 연간 사용액 합계가 <strong>총급여의 25%(최저사용금액)</strong>를 넘어야 그 초과분부터 시작됩니다. 초과분에 결제 수단별 공제율을 곱한 뒤, 기본한도와 추가공제 한도를 차례로 적용합니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>신용카드 등 소득공제 공제율·한도 (2026년 귀속)</caption>
+            <thead><tr><th>구분</th><th>공제율</th><th>총급여 7천만 이하</th><th>총급여 7천만 초과</th></tr></thead>
+            <tbody>
+              <tr><td>신용카드</td><td>15%</td><td rowspan="2">기본한도 300만 원<br>(자녀 1명 350만 · 2명 이상 400만)</td><td rowspan="2">기본한도 250만 원<br>(자녀 1명 275만 · 2명 이상 300만)</td></tr>
+              <tr><td>체크카드·현금영수증</td><td>30%</td></tr>
+              <tr><td>전통시장·대중교통</td><td>40%</td><td rowspan="2">추가공제 한도 300만 원</td><td rowspan="2">추가공제 한도 200만 원</td></tr>
+              <tr><td>문화체육 (도서·공연·영화·수영장 등)</td><td>30% (7천만 이하만)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>계산 순서</strong>가 중요합니다. ① 사용분별 공제율을 곱해 합산 → ② 최저사용금액(25%)을 공제율이 낮은 <em>신용카드 → 체크·현금(+문화체육) → 전통시장·대중교통</em> 순서로 차감 → ③ 남은 금액을 기본한도까지만 인정 → ④ 기본한도를 넘는 금액은 전통시장·대중교통(+문화체육) 공제액 한도 안에서 추가공제합니다. 그래서 <strong>문턱까지는 신용카드, 문턱을 넘긴 부분은 체크카드·전통시장·대중교통</strong>으로 쓰는 것이 유리합니다.</p>
+        <p>세액공제는 소득공제와 별개입니다. <strong>연금저축은 연 600만 원, IRP(퇴직연금)를 합치면 연 900만 원</strong>까지 공제 대상이며, 총급여 5,500만 원 이하면 15%, 초과하면 12%를 세액에서 직접 뺍니다(지방소득세 포함 시 16.5%·13.2%). 900만 원을 모두 채우면 최대 148만 5천 원(초과 구간 118만 8천 원)입니다. <strong>기부금</strong>은 1,000만 원 이하분 15%, 초과분 30%(지방세 포함 16.5%·33%)이며 일반기부금은 소득금액의 30% 한도가 있습니다. 2026년 귀속부터는 자녀 수에 따라 카드 소득공제 기본한도가 오르는 점도 기억하세요.</p>
+
+        <h3>3. 2026 vs 2027 연봉 실수령액 — 달라지는 4대보험료</h3>
+        <p>실수령액은 연봉에서 4대보험료와 소득세를 뺀 금액입니다. 2027년에는 국민연금 개혁에 따른 단계적 인상이 이어지고, 건강보험료율은 동결되며, 장기요양보험료율은 인상됩니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>2026년 · 2027년 근로자 본인 부담률 비교</caption>
+            <thead><tr><th>항목</th><th>2026년</th><th>2027년</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>국민연금</td><td>4.75%</td><td>5.0%</td><td>총 보험료율 9.5% → 10.0% (2033년 13%까지 매년 +0.5%p)</td></tr>
+              <tr><td>건강보험</td><td>3.595%</td><td>3.595%</td><td>총 요율 7.19% 동결 (건정심 2026.9.8)</td></tr>
+              <tr><td>장기요양</td><td>0.4724%</td><td>0.4997%</td><td>총 요율 0.9448% → 0.9994%</td></tr>
+              <tr><td>고용보험</td><td>0.9%</td><td>1.0%</td><td>2027년 인상안(총 1.8% → 2.0%) · 시행령 개정 전</td></tr>
+              <tr><td>합계</td><td>9.7174%</td><td>10.0947%</td><td>월급 300만 원 기준 약 월 1만 1천 원 차이</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>이 계산기는 <strong>근로소득공제 → 기본공제(1명당 150만 원, 본인 자동 포함) → 국민연금 보험료 소득공제</strong>로 과세표준을 구한 뒤, 소득세법 제55조 세율표로 산출세액을 계산합니다. 여기서 <strong>근로소득세액공제</strong>와 <strong>표준세액공제(13만 원)</strong>를 빼고, 지방소득세 10%를 더해 최종 세금을 냅니다. 국민연금은 기준소득월액 상한 659만 원(2026.7~2027.6 적용)을 반영했습니다.</p>
+        <p>계산에 반영하지 않은 항목도 있습니다. 성과급·상여의 지급 시점, 회사가 정한 비과세 항목, 의료비·교육비·월세·자녀세액공제 같은 추가 공제, 연말정산 정산분, 2027년 청년 IRP 우대(15%) 등입니다. 따라서 이 결과는 <strong>참고용 간이 추정</strong>이며, 실제 급여명세서와 수십만 원 단위 차이가 날 수 있습니다.</p>
+
+        <h3>4. 퇴직금·주휴수당 — 근로기준법이 정한 두 가지 계산</h3>
+        <p><strong>퇴직금</strong>은 퇴직 전 3개월의 평균임금을 기준으로 합니다. 1일 평균임금은 퇴직 전 3개월 동안 지급된 임금 총액을 그 기간의 달력 일수로 나눈 값이고, 여기에 30일과 근속연수(총 근속일수 ÷ 365)를 곱합니다.</p>
+        <div class="formula-box">
+          <p>1일 평균임금 = 최근 3개월 임금 총액 ÷ 3개월 일수</p>
+          <p>퇴직금 = 1일 평균임금 × 30일 × (총 근속일수 ÷ 365)</p>
+          <p>주휴수당(1주) = (주 소정근로시간 ÷ 40) × 8시간 × 시급  (40시간 이상은 8시간 × 시급)</p>
+        </div>
+        <p><strong>예시</strong> — 2023-01-01부터 2026-12-31까지 1,461일(약 4.00년) 근무하고 최근 3개월 임금 총액이 900만 원(92일)이라면, 1일 평균임금은 9,000,000 ÷ 92 ≈ 97,826원, 퇴직금은 97,826 × 30 × 4.0027 ≈ <strong>11,747,171원</strong>입니다. 주휴수당은 2026년 최저시급 10,320원으로 주 20시간 일하면 20 ÷ 40 × 8 × 10,320 = <strong>41,280원/주</strong>(월 환산 약 179,371원)입니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>퇴직금·주휴수당 지급 조건과 계산 기준</caption>
+            <thead><tr><th>구분</th><th>지급 조건</th><th>계산식</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr><td>퇴직금</td><td>계속근로 1년(365일) 이상 · 주 15시간 이상</td><td>1일 평균임금 × 30 × (근속일수 ÷ 365)</td><td>근로자퇴직급여보장법 제8조</td></tr>
+              <tr><td>주휴수당</td><td>1주 소정근로 15시간 이상 · 소정근로일 개근</td><td>(주 소정근로시간 ÷ 40) × 8 × 시급</td><td>근로기준법 제55조·시행령 제30조</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>두 계산 모두 5인 이상 사업장을 기준으로 한 일반적인 해설입니다. 평균임금이 통상임금보다 적으면 통상임금으로 산정해야 하고, 상여금·연차수당의 포함 범위, 퇴직 전 3개월의 정확한 일수, 취업규칙·근로계약의 약정에 따라 실제 금액이 달라질 수 있으므로 지급 전에는 회사 인사 담당자나 노무사에게 확인하는 것이 안전합니다.</p>
+
+        <h3>5. 대출 이자·원리금 상환 — 세 가지 방식의 차이</h3>
+        <p>같은 원금·금리·기간이라도 상환 방식에 따라 매월 납입액과 총 이자가 크게 달라집니다. 이 계산기는 월 이자 = 남은 원금 × 연 이자율 ÷ 12를 기본으로 ① 원리금균등 ② 원금균등 ③ 만기일시를 모두 계산해 비교합니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>상환 방식 비교 — 3억 원 · 연 4.5% · 30년(360개월) 예시</caption>
+            <thead><tr><th>상환 방식</th><th>첫 달 상환액</th><th>마지막 달 상환액</th><th>총 이자</th><th>총 상환액</th></tr></thead>
+            <tbody>
+              <tr><td>원리금균등</td><td>1,520,056원</td><td>1,520,056원</td><td>247,220,135원</td><td>547,220,135원</td></tr>
+              <tr><td>원금균등</td><td>1,958,333원</td><td>836,458원</td><td>203,062,500원</td><td>503,062,500원</td></tr>
+              <tr><td>만기일시</td><td>1,125,000원</td><td>301,125,000원</td><td>405,000,000원</td><td>705,000,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula-box">
+          <p>월 이자 = 남은 원금 × 연 이자율 ÷ 12</p>
+          <p>원리금균등 월 납입액 = 원금 × 월이율 × (1+월이율)^개월 ÷ ((1+월이율)^개월 − 1)</p>
+          <p>원금균등 총 이자 = 원금 × 월이율 × (개월 수 + 1) ÷ 2 · 만기일시 총 이자 = 원금 × 월이율 × 개월 수</p>
+        </div>
+        <p>실제 금융기관은 월 단위가 아니라 일수 기준(연 365일)으로 이자를 계산하고, 거치기간·변동금리·우대금리·중도상환수수료를 반영합니다. 이 계산 결과는 상환 구조를 비교하기 위한 참고용 추정치이므로 실제 대출 약정서와 상환계획표를 함께 확인하세요.</p>
+
+        <h3>6. 적금·복리·배당 세후 — 15.4% vs 9.9%</h3>
+        <p>이자와 배당소득에는 일반적으로 소득세 14%와 지방소득세 1.4%를 합친 <strong>15.4%</strong>가 원천징수됩니다. 반면 ISA(개인종합자산관리계좌)는 계좌 안의 이익과 손실을 통산한 순이익에 대해 일반형 200만 원(서민형·농어민 400만 원)까지 비과세, 초과분은 <strong>9.9%</strong> 분리과세가 적용됩니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>과세 방식별 세율 (지방소득세 포함)</caption>
+            <thead><tr><th>과세 방식</th><th>세율</th><th>비과세 한도</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>일반과세</td><td>15.4%</td><td>없음</td><td>소득세 14% + 지방소득세 1.4%</td></tr>
+              <tr><td>ISA 분리과세</td><td>9.9%</td><td>200만 원 (서민형·농어민 400만 원)</td><td>3년 의무가입 · 연 2,000만/총 1억 원 한도 · 손익통산</td></tr>
+              <tr><td>비과세</td><td>0%</td><td>상품·제도별 상이</td><td>비과세종합저축 등</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula-box">
+          <p>적금(단리) 수익 = 월 납입액 × (연이율 ÷ 12) × 개월×(개월+1) ÷ 2</p>
+          <p>연복리 수익 = 원금 × ((1+연이율)^(개월/12) − 1) · 월복리 수익 = 원금 × ((1+연이율/12)^개월 − 1)</p>
+          <p>일반과세 세금 = 수익 × 15.4% · ISA 세금 = max(0, 수익 − 비과세 한도) × 9.9%</p>
+        </div>
+        <p><strong>예시</strong> — 월 100만 원씩 36개월, 연 4% 적금(단리)이면 세전 수익은 2,220,000원입니다. 일반과세면 세금 341,880원으로 세후 1,878,120원, ISA(일반형)라면 220,000원에만 9.9%가 붙어 세금 21,780원·세후 2,198,220원으로 <strong>320,100원</strong> 더 받습니다. ISA는 중도해지하면 세제혜택이 추징될 수 있고 금융소득 종합과세 대상자는 별도로 계산해야 하므로, 가입 전 금융사 안내를 확인하세요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">Q</span>
+        <div>
+          <h2 id="faq-title">자주 묻는 질문</h2>
+          <p>계산기 사용 중 가장 많이 나오는 질문 22가지입니다.</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>쿠팡·스마트스토어 수수료율은 몇 %로 계산되나요?</summary>
+          <p>쿠팡은 카테고리별 약 4~10.8%(기본값 10.8%), 스마트스토어는 매출연동 5.63%와 주문관리 1%를 더한 6.63%를 예시값으로 넣었습니다. 실제 수수료율은 판매자 정산서에 나오는 내 카테고리 요율로 바꿔 입력하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>간이과세자와 일반과세자의 부가세는 어떻게 다른가요?</summary>
+          <p>일반과세자는 매출의 1/11(약 9.09%)을 납부세액 참고치로 잡고, 간이과세자는 매출 × 부가가치율(소매 15%) × 10% = 1.5%를 기본값으로 계산합니다. 업종별 부가가치율은 15~40%로 달라 1.5~4%가 되며, 실제 신고액은 매입세액 공제 등에 따라 달라집니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>마진율과 순이익은 어떤 공식으로 계산되나요?</summary>
+          <p>순이익 = 정산예정액(판매가 − 마켓수수료) − 매입원가 − 포장·배송비 − 광고비 − 예상부가세, 마진율 = 순이익 ÷ 판매가입니다. 판매가와 비용은 모두 부가세 포함 금액을 기준으로 입력하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>손익분기 판매가와 권장 판매가는 어떻게 구하나요?</summary>
+          <p>손익분기 판매가 = (매입원가+포장비+배송비+광고비) ÷ (1 − 수수료율 − 부가세율)이고, 권장 판매가는 같은 분모에서 목표 마진율까지 뺀 뒤 100원 단위로 반올림합니다. 예를 들어 원가 7,200원·포장 500원·배송 2,500원, 쿠팡 10.8%, 간이 1.5%, 목표 마진 25%라면 16,300원이 나옵니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>연말정산 카드 25% 문턱(최저사용금액)이란 무엇인가요?</summary>
+          <p>신용카드·체크카드·현금영수증 사용액 합계가 총급여의 25%를 넘어야 그 초과분부터 소득공제가 시작되는 기준선입니다. 총급여 6,000만 원이면 1,500만 원, 6,800만 원이면 1,700만 원입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>카드 사용액이 25%를 넘지 못하면 혜택이 하나도 없나요?</summary>
+          <p>카드 사용액 소득공제는 0원이지만, 연금저축·IRP·기부금 세액공제는 카드 사용과 무관하게 따로 받을 수 있습니다. 이 계산기에서도 두 공제를 분리해 보여줍니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>신용카드와 체크카드 중 어떤 걸 써야 유리한가요?</summary>
+          <p>25% 문턱까지는 공제율이 낮은 신용카드로, 문턱을 넘긴 부분은 체크카드·현금영수증(30%)이나 전통시장·대중교통(40%)으로 쓰는 편이 유리합니다. 문턱은 신용카드 → 체크·현금 → 전통시장·대중교통 순서로 차감되기 때문입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>연금저축·IRP 세액공제는 얼마나 돌려받나요?</summary>
+          <p>연금저축은 연 600만 원, IRP를 합치면 연 900만 원까지 세액공제 대상입니다. 총급여 5,500만 원 이하면 15%(지방세 포함 16.5%), 초과하면 12%(13.2%)이며, 900만 원을 모두 채우면 최대 148만 5천 원(초과 구간 118만 8천 원)입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>기부금 세액공제율은 몇 %인가요?</summary>
+          <p>일반기부금은 1,000만 원 이하분 15%, 1,000만 원 초과분 30%이며 지방소득세를 포함하면 16.5%·33%입니다. 일반기부금은 소득금액의 30% 한도가 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>2027년 실수령액은 2026년보다 얼마나 달라지나요?</summary>
+          <p>2027년에는 국민연금 근로자 부담률이 4.75%에서 5.0%로, 장기요양이 0.4724%에서 0.4997%로 오르고 고용보험은 0.9%에서 1.0%로 오르는 인상안이 반영됩니다(고용보험 인상은 시행령 개정 전). 월급 300만 원 기준으로 월 1만 1천 원 안팎(연 13만~14만 원) 줄어드는 것으로 계산됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>계산 결과가 실제 급여명세서와 다른 이유는 무엇인가요?</summary>
+          <p>이 계산기는 근로소득공제·기본공제·표준세액공제만 반영한 간이 추정입니다. 회사의 상여 지급 시점, 비과세 항목, 의료비·교육비·월세 등 추가 공제, 연말정산 정산분에 따라 월별 금액은 달라질 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>입력한 정보는 서버로 전송되나요?</summary>
+          <p>아니요. 모든 계산은 사용자의 브라우저 안에서만 이루어지며 입력값은 저장하거나 전송하지 않습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>퇴직금은 어떻게 계산되나요?</summary>
+          <p>퇴직금 = 1일 평균임금 × 30일 × (총 근속일수 ÷ 365)입니다. 1일 평균임금은 퇴직 전 3개월 동안 지급된 임금 총액을 그 기간의 달력 일수로 나눠 구합니다. 근로자퇴직급여보장법상 1년 이상 계속 근로하고 주 15시간 이상 일한 근로자가 대상입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>1년 미만으로 일했거나 평균임금이 통상임금보다 낮으면 어떻게 되나요?</summary>
+          <p>계속근로 1년(365일) 미만이면 법정 퇴직금은 0원입니다. 또 평균임금이 통상임금보다 적으면 통상임금을 기준으로 산정해야 하므로 이 계산기는 평균임금만 반영해 실제 퇴직금과 차이가 날 수 있습니다. 상여금·연차수당 포함 여부와 퇴직 전 3개월의 정확한 일수는 회사 규정과 노무 상담으로 확인하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>주휴수당은 어떤 조건에서 받을 수 있나요?</summary>
+          <p>1주 소정근로시간이 15시간 이상이고 그 주의 소정근로일을 개근하면 주휴수당이 발생합니다(근로기준법 제55조, 5인 이상 사업장 기준). 1주 소정근로시간이 15시간 미만이면 계산 결과가 0원입니다. 단시간 근로자는 취업규칙·근로계약에 따라 다를 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>주휴수당은 어떻게 계산하나요?</summary>
+          <p>주휴수당(1주) = (1주 소정근로시간 ÷ 40) × 8시간 × 시급입니다. 40시간 이상이면 8시간 × 시급입니다. 월 환산은 평균 4.345주(365 ÷ 84), 연 환산은 52주 기준이며, 2026년 최저시급은 10,320원입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>원리금균등·원금균등·만기일시 상환은 어떻게 다른가요?</summary>
+          <p>원리금균등은 매월 같은 금액(원금+이자)을 내고, 원금균등은 매월 같은 원금을 갚아 납입액이 점차 줄어듭니다. 만기일시는 매월 이자만 내다가 만기에 원금을 한 번에 갚습니다. 총 이자는 보통 원금균등, 원리금균등, 만기일시 순으로 적습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>대출 이자는 어떻게 계산되나요?</summary>
+          <p>매월 이자 = 남은 원금 × 연 이자율 ÷ 12로 계산합니다. 원리금균등 월 납입액은 원금 × 월이율 × (1+월이율)^개월 ÷ ((1+월이율)^개월 − 1)이며 마지막 달에 잔액을 정리합니다. 원금균등 총 이자 = 원금 × 월이율 × (개월 수 + 1) ÷ 2입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>중도상환수수료·거치기간·우대금리도 반영되나요?</summary>
+          <p>반영하지 않습니다. 이 계산기는 월 단위·고정금리·원리금 분할 상환을 가정한 참고용 추정치입니다. 실제 금융기관은 일수 기준(연 365일), 거치기간, 변동금리, 우대금리, 중도상환수수료에 따라 금액이 달라지므로 대출 약정서와 상환계획표를 확인하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>이자소득세 15.4%는 어떻게 나온 세율인가요?</summary>
+          <p>일반과세 이자·배당소득에 붙는 소득세 14%와 지방소득세 1.4%를 합친 원천징수 세율입니다. 금융소득이 연 2,000만 원을 넘어 종합과세 대상이 되면 실제 세율은 더 높아질 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>ISA 분리과세 9.9%는 얼마부터 적용되나요?</summary>
+          <p>ISA는 손익통산 후 순이익 중 일반형 200만 원(서민형·농어민 400만 원)까지 비과세이고, 초과분에 9.9%(지방소득세 포함) 분리과세가 적용됩니다. 의무가입기간 3년, 연 2,000만 원·총 1억 원 납입한도가 있으며 중도해지 시 세제혜택이 추징될 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>적금 이자와 복리·배당 재투자는 어떤 기준으로 계산하나요?</summary>
+          <p>적금은 매월 초 납입·만기 일시 지급·단리 기준으로 월 납입액 × (연이율 ÷ 12) × 개월×(개월+1)÷2로 계산합니다. 예금·복리는 연복리·월복리·단리를 선택할 수 있고, 배당은 재투자하면 연복리, 현금으로 받으면 단리로 계산합니다. 세금은 만기·수령 시점에 한 번에 정산하는 것으로 가정했습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 소개 · 개인정보처리방침 ================= -->
+  <section id="about" class="section section-alt" aria-labelledby="about-title">
+    <div class="container narrow prose">
+      <h2 id="about-title">사이트 소개</h2>
+      <p><strong>머니툴스(MoneyTools)</strong>는 셀러와 직장인이 돈 계산을 3초 안에 끝낼 수 있도록 만든 무료 계산기 사이트입니다. 쿠팡·스마트스토어 셀러의 정산·마진·부가세, 연말정산 환급, 연봉 실수령액, 퇴직금·주휴수당, 대출 이자·원리금 상환, 적금·복리·배당 세후 수익까지 6종의 계산기를 한 페이지에서 제공합니다.</p>
+      <p>모든 계산은 외부 서버가 아닌 이용자의 브라우저에서 자바스크립트로 처리되며, 회원가입·로그인이 필요 없습니다. 세율·보험료율·공제 한도는 국세청 연말정산 안내, 조세특례제한법·소득세법, 보건복지부·국민연금공단 고시 등 공개 자료를 기준으로 <strong>2026년 12월 24일</strong>에 마지막으로 정리했습니다. 제도가 바뀌면 이 날짜와 함께 수치를 갱신합니다.</p>
+      <p>운영 방식: 페이지의 일부 광고(Google AdSense)와 제휴 링크(클룩·트립닷컴·쿠팡파트너스)를 통해 사이트 운영 비용을 충당하며, 유료 엑셀 상품은 별도로 판매합니다. 광고·제휴는 계산 결과에 영향을 주지 않습니다.</p>
+      <p>문의: <a id="contact-email" href="#">contact@moneytools.example</a></p>
+
+      <h2 id="privacy">개인정보처리방침</h2>
+      <p>시행일: 2026년 12월 24일</p>
+      <p><strong>1. 수집하는 개인정보</strong> — 머니툴스는 회원가입·로그인 기능이 없으며, 계산기에 입력한 값(연봉, 카드 사용액 등)은 이용자의 기기 브라우저 안에서만 처리되고 서버로 전송되거나 저장되지 않습니다.</p>
+      <p><strong>2. 쿠키 및 제3자 광고</strong> — 이 사이트에는 Google AdSense 등 제3자 광고 사업자의 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 해제하거나, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 제3자 광고 쿠키를 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google의 광고 쿠키 안내</a>를 확인하세요.</p>
+      <p><strong>3. 제휴 링크</strong> — 클룩·트립닷컴·쿠팡파트너스 등 외부 제휴 링크를 통해 이동하면 해당 서비스의 개인정보처리방침이 적용됩니다.</p>
+      <p><strong>4. 이용자의 권리</strong> — 광고 쿠키 사용을 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있으며, 이 경우 계산 기능은 그대로 이용할 수 있습니다.</p>
+      <p><strong>5. 문의처</strong> — 개인정보 관련 문의는 <a id="contact-email-2" href="#">contact@moneytools.example</a>로 연락 주세요.</p>
+
+      <h2 id="disclaimer">면책조항</h2>
+      <p>이 사이트의 계산 결과는 공개된 세법·요율을 바탕으로 한 <strong>참고용 추정치</strong>이며, 세무·법률·투자 자문이 아닙니다. 실제 세금, 보험료, 마켓 수수료, 정산액은 개인의 소득·공제·사업 형태와 각 사업자의 정책에 따라 달라질 수 있습니다. 세금 신고나 의사결정 시에는 국세청 홈택스, 관할 세무서, 세무사 등 전문가의 확인을 받으시기 바랍니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <div>
+        <strong>머니툴스</strong>
+        <p>돈이 새는 곳, 3초면 보입니다.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="#seller">셀러 마진 계산기</a>
+      <a href="#yearend">연말정산 계산기</a>
+      <a href="#salary">실수령액 계산기</a>
+      <a href="#severance">퇴직금·주휴수당 계산기</a>
+      <a href="#loan">대출 이자 계산기</a>
+      <a href="#savings">적금·배당 세후 계산기</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">사이트 소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+      <a href="#disclaimer">면책조항</a>
+    </nav>
+    <p class="footer-copy">기준일 2026-12-24 · 근거: 국세청 연말정산 안내, 조세특례제한법 제126조의2, 소득세법 제55조·제59조의3·제59조의4, 근로자퇴직급여보장법 제8조, 근로기준법 제55조·시행령 제30조, 고용노동부 고시 제2025-47호(2026년 최저임금), 보건복지부·국민연금공단 공표 자료<br>© 2026 머니툴스 (MoneyTools). 모든 계산은 브라우저에서만 처리됩니다.</p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

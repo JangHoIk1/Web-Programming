@@ -1,0 +1,856 @@
+/*!
+ * 머니툴스 (MoneyTools) — app.js
+ * DOM 연결 · 숫자 포맷 · 결과 렌더링. 계산 로직은 js/engine.js(MoneyEngine)에 있습니다.
+ */
+(function () {
+  'use strict';
+
+  var E = window.MoneyEngine;
+
+  /* =====================================================================
+   * 설정 (배포 시 여기만 수정하면 됩니다 — README_DEPLOY.md 참고)
+   * ===================================================================== */
+  var CONFIG = {
+    siteUrl: 'https://janghoik1.github.io/Web-Programming/',
+    contactEmail: 'contact@moneytools.example', // TODO: 배포 시 실제 문의 이메일로 교체
+    // 유료 엑셀 상품 판매 링크 (비워 두면 "준비 중" 토스트가 뜹니다)
+    productLinks: {
+      kmong: '',    // 예: 'https://kmong.com/gig/123456'
+      gumroad: ''   // 예: 'https://yourname.gumroad.com/l/seller-margin-2027'
+    },
+    // 제휴 링크 (비워 두면 각 서비스 홈페이지로 연결)
+    affiliateLinks: {
+      klook: '',    // 예: 'https://affiliate.klook.com/redirect?aid=WID&aff_adid=AID&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2F'
+      trip: '',     // 예: 'https://kr.trip.com/?Allianceid=AID&SID=SID'
+      coupang: ''   // 예: 'https://link.coupang.com/a/XXXX'
+    }
+  };
+
+  /* =====================================================================
+   * 유틸
+   * ===================================================================== */
+  function $(id) { return document.getElementById(id); }
+  function qs(sel, root) { return (root || document).querySelector(sel); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function nf(n) {
+    if (!isFinite(n)) { return '0'; }
+    return Math.round(n).toLocaleString('ko-KR');
+  }
+  function won(n) { return nf(n) + '원'; }
+  function wonSigned(n) {
+    var v = Math.round(n);
+    if (v > 0) { return '+' + nf(v) + '원'; }
+    if (v < 0) { return '−' + nf(-v) + '원'; }
+    return '0원';
+  }
+  function pct(x, digits) {
+    if (!isFinite(x)) { return '0%'; }
+    var d = digits === undefined ? 1 : digits;
+    return (x * 100).toFixed(d) + '%';
+  }
+  function manwon(n) {
+    return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+  }
+  function text(el, value) { if (el) { el.textContent = value; } }
+
+  // 콤마 입력값 → 숫자
+  function parseComma(str) {
+    var digits = String(str == null ? '' : str).replace(/[^0-9]/g, '');
+    return digits ? parseFloat(digits) : 0;
+  }
+  function numVal(el) {
+    if (!el) { return 0; }
+    if (el.classList.contains('num-input')) { return parseComma(el.value); }
+    var v = parseFloat(el.value);
+    return isFinite(v) ? v : 0;
+  }
+
+  // 콤마 포맷 + 커서 위치 보존
+  function formatCommaInput(el) {
+    var raw = el.value;
+    var caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+    var digits = raw.replace(/[^0-9]/g, '');
+    if (digits.length > 12) { digits = digits.slice(0, 12); }
+    digits = digits.replace(/^0+(?=\d)/, '');
+    var formatted = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    if (formatted !== raw) { el.value = formatted; }
+    if (document.activeElement === el) {
+      var pos = 0;
+      var count = 0;
+      while (pos < formatted.length && count < digitsBefore) {
+        if (formatted.charAt(pos) >= '0' && formatted.charAt(pos) <= '9') { count++; }
+        pos++;
+      }
+      try { el.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    }
+    return digits ? parseFloat(digits) : 0;
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) { return; }
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
+  /* =====================================================================
+   * 0. 링크 · 연락처 설정 반영
+   * ===================================================================== */
+  function initConfig() {
+    // 연락처 이메일
+    var mail = CONFIG.contactEmail;
+    ['contact-email', 'contact-email-2'].forEach(function (id) {
+      var el = $(id);
+      if (el) {
+        el.textContent = mail;
+        el.setAttribute('href', 'mailto:' + mail);
+      }
+    });
+
+    // 유료 상품 CTA
+    qsa('[data-cta]').forEach(function (a) {
+      var key = a.getAttribute('data-cta');
+      if (key === 'upsell-inline') { return; } // 페이지 내 #product 이동
+      var url = CONFIG.productLinks[key];
+      if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener sponsored');
+        var note = $('product-link-note');
+        if (note) { note.textContent = '※ 구매 링크는 새 창에서 열립니다. 결제 전 상품 구성과 환불 규정을 확인하세요.'; }
+      } else {
+        a.setAttribute('href', '#product');
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          showToast('판매 링크가 아직 연결되지 않았습니다. 곧 크몽·Gumroad에 오픈됩니다.');
+        });
+      }
+    });
+
+    // 제휴 링크
+    qsa('[data-aff]').forEach(function (a) {
+      var key = a.getAttribute('data-aff');
+      var url = CONFIG.affiliateLinks[key];
+      if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('rel', 'noopener sponsored');
+      }
+    });
+  }
+
+  /* =====================================================================
+   * 1. 셀러 마진 계산기
+   * ===================================================================== */
+  function readSellerInput() {
+    var taxEl = qs('input[name="seller-tax"]:checked');
+    return {
+      channelKey: $('seller-channel').value,
+      feeRate: numVal($('seller-fee')) / 100,
+      taxType: taxEl ? taxEl.value : 'simple',
+      simpleTaxRate: numVal($('seller-simple-rate')) / 100,
+      price: numVal($('seller-price')),
+      qty: Math.max(1, Math.floor(numVal($('seller-qty')) || 1)),
+      cost: numVal($('seller-cost')),
+      packaging: numVal($('seller-packaging')),
+      shipping: numVal($('seller-shipping')),
+      adCost: numVal($('seller-ad')),
+      targetMargin: numVal($('seller-target')) / 100
+    };
+  }
+
+  function updateSeller() {
+    var input = readSellerInput();
+    var r = E.calcSeller(input);
+
+    // KPI
+    var profitEl = $('res-seller-profit');
+    profitEl.textContent = won(r.netProfit);
+    profitEl.classList.toggle('negative', r.netProfit < 0);
+    text($('res-seller-profit-sub'), r.qty > 1 ? ('총 ' + r.qty + '개 기준 · 개당 ' + won(r.netProfit / r.qty)) : '정산예정액 − 원가 − 비용 − 부가세');
+
+    var marginEl = $('res-seller-margin');
+    marginEl.textContent = pct(r.marginRate, 1);
+    marginEl.classList.toggle('negative', r.marginRate < 0);
+
+    text($('res-seller-settlement'), won(r.settlement));
+    text($('res-seller-fee-sub'), '마켓 수수료 ' + won(r.fee) + ' 차감 후');
+    text($('res-seller-vat'), won(r.vat));
+    text($('res-seller-vat-sub'), r.taxType === 'general' ? '일반과세 · 매출 ÷ 11' : ('간이과세 · 매출 × ' + pct(r.simpleTaxRate, 1)));
+    text($('seller-qty-badge'), r.qty + '개 기준');
+
+    // 안내/경고
+    var alertEl = $('seller-alert');
+    if (r.recommendedPrice === null) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '목표 마진율이 너무 높습니다. 수수료율 + 부가세율 + 목표 마진율의 합이 100%를 넘어 권장 판매가를 계산할 수 없습니다.';
+    } else if (r.netProfit < 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '적자입니다. 손익분기 판매가는 ' + won(r.breakevenPrice) + '이며, 이 가격 이상으로 팔아야 순이익이 0원 이상이 됩니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // 막대 그래프: 세그먼트 폭 = 각 금액 ÷ 매출
+    var rev = r.revenue;
+    function share(amount) { return rev > 0 ? Math.max(0, Math.min(1, amount / rev)) * 100 : 0; }
+    var segValues = {
+      cost: share(r.cost),
+      packaging: share(r.packaging),
+      shipping: share(r.shipping),
+      ad: share(r.ad),
+      fee: share(r.fee),
+      vat: share(r.vat),
+      profit: r.netProfit > 0 ? share(r.netProfit) : 0
+    };
+    qsa('#seller-bar .seg').forEach(function (seg) {
+      var key = seg.getAttribute('data-seg');
+      seg.style.width = segValues[key].toFixed(2) + '%';
+    });
+    qsa('#seller-legend [data-leg]').forEach(function (b) {
+      var key = b.getAttribute('data-leg');
+      var pctVal = key === 'profit' ? r.marginRate * 100 : share(r[key]);
+      b.textContent = pctVal.toFixed(1) + '%';
+    });
+    text($('seller-bar-total'), won(r.revenue));
+    $('seller-bar').setAttribute('aria-label', '판매가 ' + won(r.revenue) + ' 대비 원가 ' + pct(share(r.cost) / 100, 1) + ', 수수료 ' + pct(share(r.fee) / 100, 1) + ', 부가세 ' + pct(share(r.vat) / 100, 1) + ', 순이익 ' + pct(r.marginRate, 1));
+
+    // 상세
+    text($('res-seller-revenue'), won(r.revenue));
+    text($('res-seller-fee-rate'), (r.feeRate * 100).toFixed(2).replace(/\.?0+$/, '') + '%');
+    text($('res-seller-fee'), '−' + won(r.fee));
+    text($('res-seller-cost'), '−' + won(r.cost));
+    text($('res-seller-packaging'), '−' + won(r.packaging));
+    text($('res-seller-shipping'), '−' + won(r.shipping));
+    text($('res-seller-ad'), '−' + won(r.ad));
+    text($('res-seller-vat2'), '−' + won(r.vat));
+    text($('res-seller-totalcost'), won(r.totalCost));
+
+    // 목표 판매가
+    text($('res-seller-breakeven'), r.breakevenPrice === null ? '계산 불가' : won(r.breakevenPrice) + ' 이상');
+    text($('res-seller-recommended'), r.recommendedPrice === null ? '계산 불가' : won(r.recommendedPrice));
+    text($('res-seller-target-label'), pct(r.targetMargin, 0));
+
+    // 정산 예정일
+    var dateEl = $('res-seller-settlement-date');
+    var orderDate = $('seller-orderdate').value;
+    if (orderDate) {
+      var d = new Date(orderDate + 'T00:00:00');
+      if (!isNaN(d.getTime())) {
+        d.setDate(d.getDate() + r.settlementDays);
+        var days = ['일', '월', '화', '수', '목', '금', '토'];
+        var label = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + days[d.getDay()] + ')';
+        dateEl.textContent = '정산 예정일: ' + label + ' (' + r.channelName + ' 기준 주문일 + ' + r.settlementDays + '일)';
+        dateEl.classList.remove('is-empty');
+      }
+    } else {
+      dateEl.textContent = '정산 소요일: ' + r.channelName + ' 기준 약 ' + r.settlementDays + '일 (주문일을 입력하면 정산 예정일을 표시합니다)';
+      dateEl.classList.add('is-empty');
+    }
+  }
+
+  function initSeller() {
+    var form = $('seller-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateSeller);
+    form.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t && t.id === 'seller-channel') {
+        var ch = E.getChannel(t.value);
+        $('seller-fee').value = (ch.fee * 100).toFixed(2).replace(/\.?0+$/, '');
+        text($('seller-channel-note'), ch.note);
+      }
+      if (t && t.name === 'seller-tax') {
+        var wrap = $('seller-simple-wrap');
+        var isSimple = t.value === 'simple';
+        wrap.style.opacity = isSimple ? '1' : '0.45';
+        $('seller-simple-rate').disabled = !isSimple;
+      }
+      updateSeller();
+    });
+    updateSeller();
+  }
+
+  /* =====================================================================
+   * 2. 연말정산 계산기
+   * ===================================================================== */
+  function readYearEndInput() {
+    return {
+      gross: numVal($('ye-gross')),
+      dependents: Math.max(0, Math.floor(numVal($('ye-dependents')) || 0)),
+      children: Math.max(0, Math.floor(numVal($('ye-children')) || 0)),
+      credit: numVal($('ye-credit')),
+      checkCard: numVal($('ye-check')),
+      marketTransit: numVal($('ye-mt')),
+      culture: numVal($('ye-culture')),
+      pension: numVal($('ye-pension')),
+      irp: numVal($('ye-irp')),
+      donation: numVal($('ye-donation'))
+    };
+  }
+
+  function updateYearEnd() {
+    var input = readYearEndInput();
+    var r = E.calcYearEnd(input);
+
+    // KPI
+    text($('res-ye-total-saving'), won(r.estimatedTotalSaving));
+    text($('res-ye-deduction'), won(r.cardDeduction));
+    text($('res-ye-deduction-sub'), '기본 ' + won(r.basePart) + ' + 추가 ' + won(r.extraPart));
+    text($('res-ye-credit-total'), won(r.taxCreditWithLocal));
+    text($('res-ye-credit-national'), won(r.taxCreditNational));
+    text($('res-ye-marginal'), pct(r.marginalRateWithLocal, 1));
+    text($('res-ye-deduction2'), won(r.cardDeduction));
+    text($('res-ye-deduction-saving'), '약 ' + won(r.cardDeductionSaving));
+
+    // 문턱 상태
+    var stateEl = $('res-ye-state');
+    var fillEl = $('ye-progress-fill');
+    var threshold = r.threshold;
+    if (r.gross <= 0) {
+      stateEl.textContent = '총급여를 입력하세요';
+      stateEl.className = 'status-badge';
+      fillEl.style.width = '0%';
+      fillEl.classList.remove('pass');
+    } else if (r.passed) {
+      stateEl.textContent = '✓ 25% 문턱 통과';
+      stateEl.className = 'status-badge pass';
+      fillEl.style.width = '100%';
+      fillEl.classList.add('pass');
+    } else {
+      stateEl.textContent = won(r.shortfall) + ' 부족';
+      stateEl.className = 'status-badge fail';
+      fillEl.style.width = (threshold > 0 ? Math.min(100, (r.totalSpend / threshold) * 100) : 0).toFixed(1) + '%';
+      fillEl.classList.remove('pass');
+    }
+
+    text($('res-ye-threshold'), won(r.threshold));
+    text($('res-ye-total-spend'), won(r.totalSpend));
+    if (r.gross <= 0) {
+      text($('res-ye-threshold-note'), '총급여를 입력하면 최저사용금액(25%)을 계산합니다.');
+    } else if (r.passed) {
+      text($('res-ye-threshold-note'), '사용액 합계 ' + won(r.totalSpend) + ' · 문턱을 ' + won(r.exceeded) + ' 넘었습니다 (' + (threshold > 0 ? Math.round(r.totalSpend / threshold * 100) : 0) + '%)');
+    } else {
+      text($('res-ye-threshold-note'), '사용액 합계 ' + won(r.totalSpend) + ' · 문턱까지 ' + won(r.shortfall) + ' 남았습니다 (' + (threshold > 0 ? Math.round(r.totalSpend / threshold * 100) : 0) + '%)');
+    }
+
+    text($('res-ye-gap'), r.passed ? ('+' + won(r.exceeded) + ' 초과') : ('−' + won(r.shortfall) + ' 부족'));
+    text($('res-ye-after-threshold'), won(r.afterThreshold));
+    text($('res-ye-base-limit'), manwon(r.baseLimit) + '원');
+    text($('res-ye-base-part'), won(r.basePart));
+    text($('res-ye-extra-limit'), '한도 ' + manwon(r.extraLimit));
+    text($('res-ye-extra-part'), won(r.extraPart));
+
+    // 추가 결제 시뮬레이션
+    var addAmount = numVal($('ye-add-amount'));
+    var methodEl = $('ye-add-method');
+    var method = methodEl ? methodEl.value : 'check';
+    var labels = { check: '체크카드·현금영수증(30%)', marketTransit: '전통시장·대중교통(40%)', credit: '신용카드(15%)' };
+    var sim = E.simulateExtraSpend(input, addAmount, method);
+    var desc;
+    if (r.gross <= 0) {
+      desc = '총급여와 카드 사용액을 입력하면 추가 결제 시 절세액을 계산합니다.';
+    } else if (addAmount <= 0) {
+      desc = '추가 결제액을 입력하면 예상 절세액을 계산합니다.';
+    } else if (!r.passed) {
+      desc = '문턱까지 ' + won(r.shortfall) + ' 부족합니다. ' + labels[method] + '로 ' + won(addAmount) + '을 더 결제하면 사용액이 문턱을 넘어 이만큼 절세됩니다.';
+    } else {
+      desc = labels[method] + '로 ' + won(addAmount) + '을 더 결제하면 소득공제가 이만큼 늘어납니다. (남은 한도에 따라 실제 증가분은 달라질 수 있음)';
+    }
+    text($('res-ye-add-desc'), desc);
+    text($('res-ye-add-deduction'), wonSigned(sim.deltaDeduction));
+    var addSavingEl = $('res-ye-add-saving');
+    addSavingEl.textContent = wonSigned(sim.deltaSaving);
+    addSavingEl.className = sim.deltaSaving > 0 ? 'pos' : '';
+
+    // 세액공제 내역
+    text($('res-ye-pension-rate'), pct(r.pensionRate, 0));
+    text($('res-ye-pension-base'), won(r.pensionCreditBase));
+    text($('res-ye-pension-credit'), won(r.pensionCredit));
+    text($('res-ye-donation-base'), won(r.donationEligible));
+    text($('res-ye-donation-credit'), won(r.donationCredit));
+    text($('res-ye-credit-total2'), won(r.taxCreditWithLocal));
+
+    var noteText;
+    if (r.gross <= 0) {
+      noteText = '연금저축 600만 원 · IRP 합산 900만 원 한도. 총급여 5,500만 원 이하 15% / 초과 12%.';
+    } else if (r.pensionHeadroom > 0) {
+      var extraSaving = Math.round(r.pensionHeadroom * r.pensionRate * 1.1);
+      noteText = '연금계좌 한도 여력 ' + won(r.pensionHeadroom) + ' — 끝까지 채우면 세액공제 약 ' + won(extraSaving) + ' 추가 (지방세 포함, 산출세액 한도 내).';
+    } else {
+      noteText = '연금계좌 세액공제 한도(900만 원)를 모두 채웠습니다.';
+    }
+    if (r.donationCapApplied) {
+      noteText += ' 기부금은 소득금액의 30% 한도(' + won(r.donationLimit) + ')까지만 공제됩니다.';
+    }
+    text($('res-ye-pension-headroom-note'), noteText);
+  }
+
+  function initYearEnd() {
+    var form = $('yearend-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateYearEnd);
+    form.addEventListener('change', updateYearEnd);
+    updateYearEnd();
+  }
+
+  /* =====================================================================
+   * 3. 연봉 실수령액 계산기
+   * ===================================================================== */
+  function readSalaryInput() {
+    var yearEl = qs('input[name="salary-year"]:checked');
+    return {
+      year: yearEl ? yearEl.value : '2026',
+      annualSalary: numVal($('sal-annual')),
+      nontaxable: numVal($('sal-nontaxable')),
+      dependents: Math.max(0, Math.floor(numVal($('sal-dependents')) || 0))
+    };
+  }
+
+  function updateSalary() {
+    var input = readSalaryInput();
+    var cmp = E.calcSalaryCompare(input);
+    var r = input.year === '2027' ? cmp.y2027 : cmp.y2026;
+    var other = input.year === '2027' ? cmp.y2026 : cmp.y2027;
+    var diff = cmp.diffMonthly; // 2027 − 2026
+
+    text($('res-sal-monthly'), won(r.monthlyNet));
+    text($('res-sal-takehome-rate'), '연봉의 ' + pct(r.takeHomeRate, 1) + ' · 세전 월 ' + won(r.annualSalary / 12));
+    text($('res-sal-annual-net'), won(r.annualNet));
+    text($('res-sal-annual-total'), '세전 연봉 ' + won(r.annualSalary));
+    text($('sal-year-badge'), input.year + '년 기준');
+
+    // 비교 배너
+    var diffEl = $('res-sal-diff');
+    var diffWord = diff < 0 ? '줄어듭니다' : (diff > 0 ? '늘어납니다' : '같습니다');
+    var msg;
+    if (diff === 0) {
+      msg = '2026년과 2027년 실수령액이 같습니다.';
+    } else if (input.year === '2026') {
+      msg = '2027년에는 같은 연봉 기준 월 ' + wonSigned(diff) + ' (연 ' + wonSigned(cmp.diffAnnual) + ') ' + diffWord + '.';
+    } else {
+      msg = '2026년과 비교하면 월 ' + wonSigned(diff) + ' (연 ' + wonSigned(cmp.diffAnnual) + ') ' + diffWord + '.';
+    }
+    diffEl.textContent = msg;
+
+    // 구성 막대
+    var netRate = r.annualSalary > 0 ? Math.max(0, Math.min(1, r.annualNet / r.annualSalary)) : 0;
+    var dedRate = 1 - netRate;
+    $('sal-seg-net').style.width = (netRate * 100).toFixed(2) + '%';
+    $('sal-seg-ded').style.width = (dedRate * 100).toFixed(2) + '%';
+    text($('sal-bar-total'), pct(netRate, 1) + ' 실수령');
+    text($('sal-leg-net'), pct(netRate, 1));
+    text($('sal-leg-ded'), pct(dedRate, 1));
+
+    // 월 공제 내역
+    var mTax = Math.round(r.incomeTax / 12);
+    var mLocal = Math.round(r.localTax / 12);
+    text($('res-sal-pension'), '−' + won(r.monthly.pension));
+    text($('res-sal-health'), '−' + won(r.monthly.health));
+    text($('res-sal-ltc'), '−' + won(r.monthly.ltc));
+    text($('res-sal-employment'), '−' + won(r.monthly.employment));
+    text($('res-sal-income-tax'), '−' + won(mTax));
+    text($('res-sal-local-tax'), '−' + won(mLocal));
+    text($('res-sal-monthly-ded'), '−' + won(Math.round(r.totalDeductions / 12)));
+
+    // 요율 칩
+    text($('res-sal-pension-rate'), (r.rates.pension * 100).toFixed(2).replace(/\.?0+$/, '') + '%');
+    text($('res-sal-ltc-rate'), (r.rates.ltc * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%');
+    text($('res-sal-emp-rate'), (r.rates.employment * 100).toFixed(1).replace(/\.0$/, '') + '%');
+
+    // 연간 세금 계산 과정
+    text($('res-sal-taxable'), won(r.taxable));
+    text($('res-sal-earned-ded'), '−' + won(r.earnedIncomeDeduction));
+    text($('res-sal-basic-ded'), '−' + won(r.basicDeduction));
+    text($('res-sal-pension-ded'), '−' + won(r.pension));
+    text($('res-sal-tax-base'), won(r.taxableIncome));
+    text($('res-sal-computed-tax'), won(r.computedTax));
+    text($('res-sal-work-credit'), '−' + won(r.workTaxCredit));
+    text($('res-sal-std-credit'), '−' + won(r.standardCredit));
+    text($('res-sal-year-tax'), won(r.incomeTax));
+
+    void other;
+
+    // 연도 설명
+    var noteEl = $('sal-year-note');
+    if (input.year === '2027') {
+      noteEl.textContent = '2027년 요율: 국민연금 5.0% · 건강 3.595%(동결) · 장기요양 0.4997% · 고용 1.0%(인상안 · 시행령 개정 전)';
+    } else {
+      noteEl.textContent = '2026년 요율: 국민연금 4.75% · 건강 3.595% · 장기요양 0.4724% · 고용 0.9%';
+    }
+  }
+
+  function initSalary() {
+    var form = $('salary-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateSalary);
+    form.addEventListener('change', updateSalary);
+
+    qsa('.quick-btn[data-annual]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-annual'));
+        var el = $('sal-annual');
+        el.value = Number(v).toLocaleString('ko-KR');
+        updateSalary();
+      });
+    });
+
+    updateSalary();
+  }
+
+  /* =====================================================================
+   * 4. 퇴직금 · 주휴수당 계산기
+   * ===================================================================== */
+  var LOAN_LABEL = { equalPayment: '원리금균등', equalPrincipal: '원금균등', bullet: '만기일시' };
+
+  function daysInclusive(startStr, endStr) {
+    if (!startStr || !endStr) { return 0; }
+    var s = Date.parse(startStr + 'T00:00:00Z');
+    var e = Date.parse(endStr + 'T00:00:00Z');
+    if (!isFinite(s) || !isFinite(e) || e < s) { return 0; }
+    return Math.floor((e - s) / 86400000) + 1;
+  }
+
+  function updateSeverance() {
+    var modeEl = qs('input[name="sev-mode"]:checked');
+    var mode = modeEl ? modeEl.value : 'severance';
+    qsa('[data-sev-panel]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-sev-panel') !== mode;
+    });
+
+    // --- 퇴직금 ---
+    var days = daysInclusive($('sev-start').value, $('sev-end').value);
+    var pay = numVal($('sev-pay'));
+    var periodDays = numVal($('sev-days3m'));
+    var r = E.calcSeverance({ serviceDays: days, threeMonthPay: pay, threeMonthDays: periodDays });
+
+    text($('res-sev-amount'), won(r.severance));
+    text($('res-sev-amount-sub'), r.eligible
+      ? ('1일 평균임금 ' + won(r.avgDailyWage) + ' × 30일 × ' + r.serviceYears.toFixed(2) + '년')
+      : '계속근로 1년 미만 — 법정 퇴직금 없음');
+    text($('res-sev-avg'), won(r.avgDailyWage));
+    text($('res-sev-days'), nf(r.serviceDays) + '일');
+    text($('res-sev-years'), r.serviceYears.toFixed(2) + '년');
+    text($('res-sev-pay'), won(r.threeMonthPay));
+    text($('res-sev-days3m-out'), nf(r.threeMonthDays) + '일');
+    text($('res-sev-avg2'), won(r.avgDailyWage));
+    text($('res-sev-years2'), nf(r.serviceDays) + '일 ÷ 365 = ' + r.serviceYears.toFixed(2) + '년');
+    text($('res-sev-amount2'), won(r.severance));
+
+    var sevAlert = $('sev-alert');
+    if (days <= 0) {
+      sevAlert.hidden = false;
+      sevAlert.className = 'alert error';
+      sevAlert.textContent = '입사일과 퇴사일을 확인하세요. 퇴사일이 입사일보다 빠르면 계산할 수 없습니다.';
+    } else if (periodDays <= 0) {
+      sevAlert.hidden = false;
+      sevAlert.className = 'alert error';
+      sevAlert.textContent = '최근 3개월 일수를 1 이상으로 입력하세요.';
+    } else if (!r.eligible) {
+      sevAlert.hidden = false;
+      sevAlert.className = 'alert';
+      sevAlert.textContent = '근속일수 ' + nf(r.serviceDays) + '일로 1년(365일) 미만입니다. 근로자퇴직급여보장법상 법정 퇴직금 지급 대상이 아닙니다.';
+    } else {
+      sevAlert.hidden = true;
+    }
+
+    // --- 주휴수당 ---
+    var w = E.calcWeeklyAllowance({ hourlyWage: numVal($('wk-wage')), weeklyHours: numVal($('wk-hours')) });
+    text($('res-wk-weekly'), won(w.weeklyAllowance));
+    text($('res-wk-monthly'), won(w.monthlyAllowance));
+    text($('res-wk-annual'), won(w.annualAllowance));
+    text($('res-wk-eligible'), w.eligible ? '지급 대상' : '대상 아님');
+    var eligEl = $('res-wk-eligible');
+    eligEl.classList.toggle('negative', !w.eligible);
+    text($('res-wk-wage'), won(w.hourlyWage));
+    text($('res-wk-hours'), nf(w.weeklyHours) + '시간');
+    text($('res-wk-capped'), nf(w.cappedHours) + '시간');
+    text($('res-wk-formula'), w.eligible
+      ? (nf(w.cappedHours) + ' ÷ 40 × 8시간 × ' + won(w.hourlyWage) + ' = ' + won(w.weeklyAllowance))
+      : '주 15시간 미만은 주휴수당이 발생하지 않습니다.');
+    text($('res-wk-eligible2'), w.eligible ? '지급 대상 (주 15시간 이상)' : '지급 대상 아님 (주 15시간 미만)');
+
+    var wkAlert = $('wk-alert');
+    if (!w.eligible) {
+      wkAlert.hidden = false;
+      wkAlert.className = 'alert';
+      wkAlert.textContent = '1주 소정근로시간이 15시간 미만(' + nf(w.weeklyHours) + '시간)이면 주휴수당 지급 대상이 아닙니다.';
+    } else {
+      wkAlert.hidden = true;
+    }
+  }
+
+  function initSeverance() {
+    var form = $('severance-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateSeverance);
+    form.addEventListener('change', updateSeverance);
+    qsa('.quick-btn[data-weekly-hours]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('wk-hours').value = btn.getAttribute('data-weekly-hours');
+        updateSeverance();
+      });
+    });
+    updateSeverance();
+  }
+
+  /* =====================================================================
+   * 5. 대출 이자 · 원리금 상환 계산기
+   * ===================================================================== */
+  function readLoanInput() {
+    var mEl = qs('input[name="loan-method"]:checked');
+    var months = Math.floor(numVal($('loan-months')));
+    if (months > 600) { months = 600; }
+    return {
+      principal: numVal($('loan-principal')),
+      annualRate: numVal($('loan-rate')) / 100,
+      months: months,
+      method: mEl ? mEl.value : 'equalPayment'
+    };
+  }
+
+  function updateLoan() {
+    var input = readLoanInput();
+    var r = E.calcLoan(input);
+    var label = LOAN_LABEL[r.method];
+    text($('loan-method-badge'), label);
+
+    var alertEl = $('loan-alert');
+    var valid = r.months >= 1 && r.principal > 0;
+    if (!valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '대출 원금(1원 이상)과 상환 기간(1개월 이상)을 입력하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // KPI
+    if (valid) {
+      var nameEl = $('res-loan-monthly-name');
+      var showMonthly;
+      if (r.method === 'equalPayment') {
+        nameEl.textContent = '월 상환액';
+        showMonthly = r.monthlyPayment;
+        text($('res-loan-monthly-sub'), '매월 동일 · ' + nf(r.months) + '개월');
+      } else if (r.method === 'equalPrincipal') {
+        nameEl.textContent = '첫 달 상환액';
+        showMonthly = r.firstPayment;
+        text($('res-loan-monthly-sub'), '매월 원금 ' + won(r.principal / r.months) + '씩 상환 → 납입액 감소');
+      } else {
+        nameEl.textContent = '월 이자';
+        showMonthly = r.monthlyPayment;
+        text($('res-loan-monthly-sub'), '만기(' + nf(r.months) + '개월)에 원금 ' + won(r.principal) + ' 일시 상환');
+      }
+      text($('res-loan-monthly'), won(showMonthly));
+      text($('res-loan-interest'), won(r.totalInterest));
+      text($('res-loan-interest-sub'), '원금의 ' + pct(r.principal > 0 ? r.totalInterest / r.principal : 0, 1));
+      text($('res-loan-total'), won(r.totalPayment));
+      text($('res-loan-last'), won(r.lastPayment));
+      text($('res-loan-last-sub'), '첫 달 ' + won(r.firstPayment));
+    } else {
+      text($('res-loan-monthly-name'), '월 상환액');
+      text($('res-loan-monthly'), '0원');
+      text($('res-loan-monthly-sub'), '—');
+      text($('res-loan-interest'), '0원');
+      text($('res-loan-interest-sub'), '—');
+      text($('res-loan-total'), '0원');
+      text($('res-loan-last'), '0원');
+      text($('res-loan-last-sub'), '—');
+    }
+
+    // 상환 방식 3종 비교표
+    var keys = ['equalPayment', 'equalPrincipal', 'bullet'];
+    var rows = [];
+    if (valid && r.methods && r.methods.equalPayment) {
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        var m = r.methods[key];
+        rows.push('<tr data-loan-row="' + key + '"' + (key === r.method ? ' class="is-active"' : '') + '>' +
+          '<td>' + LOAN_LABEL[key] + (key === r.method ? ' ✓' : '') + '</td>' +
+          '<td>' + won(m.firstPayment) + '</td>' +
+          '<td>' + won(m.lastPayment) + '</td>' +
+          '<td>' + won(m.totalInterest) + '</td>' +
+          '<td>' + won(m.totalPayment) + '</td></tr>');
+      }
+    } else {
+      rows.push('<tr><td colspan="5">입력값을 확인하세요.</td></tr>');
+    }
+    $('loan-compare-body').innerHTML = rows.join('');
+
+    // 상환 요약표
+    text($('loan-schedule-unit'), r.scheduleUnit === 'month' ? '월별' : '연차별');
+    text($('loan-schedule-period'), r.scheduleUnit === 'month' ? '회차' : '연차');
+    var srows = [];
+    if (valid) {
+      for (var s = 0; s < r.schedule.length; s++) {
+        var row = r.schedule[s];
+        srows.push('<tr><td>' + row.period + (r.scheduleUnit === 'month' ? '회차' : '년차') + '</td>' +
+          '<td>' + won(row.payment) + '</td>' +
+          '<td>' + won(row.interest) + '</td>' +
+          '<td>' + won(row.principal) + '</td>' +
+          '<td>' + won(row.balance) + '</td></tr>');
+      }
+    } else {
+      srows.push('<tr><td colspan="5">입력값을 확인하세요.</td></tr>');
+    }
+    $('loan-schedule-body').innerHTML = srows.join('');
+  }
+
+  function initLoan() {
+    var form = $('loan-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateLoan);
+    form.addEventListener('change', updateLoan);
+    qsa('.quick-btn[data-loan-months]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('loan-months').value = btn.getAttribute('data-loan-months');
+        updateLoan();
+      });
+    });
+    updateLoan();
+  }
+
+  /* =====================================================================
+   * 6. 적금 · 복리 · 배당 세후 계산기
+   * ===================================================================== */
+  function readSavingsInput() {
+    var mEl = qs('input[name="sav-mode"]:checked');
+    var mode = mEl ? mEl.value : 'installment';
+    var months = Math.floor(numVal($('sav-months')));
+    if (months > 600) { months = 600; }
+    return {
+      mode: mode,
+      monthly: numVal($('sav-monthly')),
+      principal: numVal($('sav-principal')),
+      annualRate: numVal($('sav-rate')) / 100,
+      months: months,
+      compound: $('sav-compound') ? $('sav-compound').value : 'annual',
+      reinvest: $('sav-reinvest') ? $('sav-reinvest').value !== 'cash' : true,
+      isaExempt: numVal($('sav-isa-exempt'))
+    };
+  }
+
+  function updateSavings() {
+    var input = readSavingsInput();
+    var r = E.calcSavings(input);
+
+    // 모드별 입력 표시
+    $('sav-monthly-wrap').hidden = r.mode !== 'installment';
+    $('sav-principal-wrap').hidden = r.mode === 'installment';
+    $('sav-compound-wrap').hidden = r.mode !== 'lump';
+    $('sav-reinvest-wrap').hidden = r.mode !== 'dividend';
+    text($('sav-principal-label'), r.mode === 'dividend' ? '투자 원금 (원)' : '원금 (원)');
+    text($('sav-rate-label'), r.mode === 'dividend' ? '연 배당수익률 (%)' : '연 이율 (%)');
+
+    var modeLabel = r.mode === 'installment' ? '적금' : (r.mode === 'lump' ? '예금·복리' : '배당');
+    text($('sav-mode-badge'), modeLabel + ' · ' + nf(r.months) + '개월');
+
+    // KPI
+    text($('res-sav-kpi-total'), won(r.isa.netTotal));
+    text($('res-sav-kpi-total-sub'), '원금 ' + won(r.invest) + ' + 세후 수익 ' + won(r.isa.netIncome));
+    text($('res-sav-kpi-gross'), won(r.grossIncome));
+    text($('res-sav-kpi-gross-sub'), '세전 수익률 ' + pct(r.grossYield, 2));
+    text($('res-sav-kpi-tax'), won(r.isa.tax));
+    text($('res-sav-kpi-saving'), won(r.isaSaving));
+
+    // 과세 방식 3종 비교표
+    text($('res-sav-general-tax'), won(r.general.tax));
+    text($('res-sav-general-net'), won(r.general.netIncome));
+    text($('res-sav-general-total'), won(r.general.netTotal));
+    text($('res-sav-general-yield'), pct(r.general.netYield, 2));
+    text($('res-sav-isa-tax'), won(r.isa.tax));
+    text($('res-sav-isa-net'), won(r.isa.netIncome));
+    text($('res-sav-isa-total'), won(r.isa.netTotal));
+    text($('res-sav-isa-yield'), pct(r.isa.netYield, 2));
+    text($('res-sav-exempt-tax'), won(r.exempt.tax));
+    text($('res-sav-exempt-net'), won(r.exempt.netIncome));
+    text($('res-sav-exempt-total'), won(r.exempt.netTotal));
+    text($('res-sav-exempt-yield'), pct(r.exempt.netYield, 2));
+
+    // 상세 내역
+    text($('res-sav-invest'), won(r.invest));
+    text($('res-sav-gross-income'), won(r.grossIncome));
+    text($('res-sav-gross-total'), won(r.grossTotal));
+    text($('res-sav-general-tax2'), won(r.general.tax));
+    text($('res-sav-isa-exempt-chip'), '한도 ' + manwon(r.isaExempt) + '원');
+    text($('res-sav-isa-exempt'), won(r.isa.exemptAmount));
+    text($('res-sav-isa-taxable'), won(r.isa.taxableIncome));
+    text($('res-sav-isa-total2'), won(r.isa.netTotal));
+
+    var alertEl = $('sav-alert');
+    var needBase = r.mode === 'installment' ? input.monthly : input.principal;
+    if (r.months < 1 || needBase <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = r.mode === 'installment'
+        ? '월 납입액(1원 이상)과 기간(1개월 이상)을 입력하세요.'
+        : '원금(1원 이상)과 기간(1개월 이상)을 입력하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+  }
+
+  function initSavings() {
+    var form = $('savings-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateSavings);
+    form.addEventListener('change', updateSavings);
+    qsa('.quick-btn[data-sav-months]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('sav-months').value = btn.getAttribute('data-sav-months');
+        updateSavings();
+      });
+    });
+    updateSavings();
+  }
+
+  /* =====================================================================
+   * 공통 초기화
+   * ===================================================================== */
+  function initNumberInputs() {
+    qsa('.num-input').forEach(function (el) {
+      el.addEventListener('input', function () { formatCommaInput(el); });
+      el.addEventListener('blur', function () { formatCommaInput(el); });
+      // 초기값 포맷 통일
+      if (el.value) { el.value = Number(parseComma(el.value)).toLocaleString('ko-KR'); }
+    });
+  }
+
+  function initToTop() {
+    var btn = $('to-top');
+    if (!btn) { return; }
+    function onScroll() {
+      if (window.scrollY > 600) { btn.classList.add('show'); } else { btn.classList.remove('show'); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    onScroll();
+  }
+
+  function init() {
+    initConfig();
+    initNumberInputs();
+    initSeller();
+    initYearEnd();
+    initSalary();
+    initSeverance();
+    initLoan();
+    initSavings();
+    initToTop();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
