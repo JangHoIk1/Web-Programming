@@ -957,6 +957,276 @@
   }
 
   /* =====================================================================
+   * 7. 주택 청약 가점 계산기 (84점 만점)
+   *    - 무주택기간(최대 32점) + 부양가족 수(최대 35점) + 청약통장 가입기간(최대 17점)
+   *    - 근거: 「주택공급에 관한 규칙」 제2조·별표 1 가점제 적용기준 (2026.11.24. 개정)
+   * ===================================================================== */
+
+  var HOUSING = {
+    maxNoHouse: 32,
+    maxDependents: 35,
+    maxAccount: 17,
+    maxTotal: 84,
+    spouseAccountCap: 3,
+    noHouseMaxYears: 15,
+    accountMaxYears: 15
+  };
+
+  // 무주택기간 점수: 0 = 만 30세 미만 미혼 또는 유주택(0점), 1년 미만 2점, 1년마다 +2점, 15년 이상 32점
+  function housingNoHouseScore(years) {
+    var y = nonNeg(years);
+    if (y <= 0) { return 0; }
+    if (y < 1) { return 2; }
+    if (y >= HOUSING.noHouseMaxYears) { return 32; }
+    return 2 * Math.floor(y) + 2;
+  }
+
+  // 부양가족 수 점수: 0명 5점, 1명마다 +5점, 6명 이상 35점
+  function housingDependentsScore(count) {
+    var d = Math.floor(nonNeg(count));
+    var s = 5 + 5 * d;
+    return s > HOUSING.maxDependents ? HOUSING.maxDependents : s;
+  }
+
+  // 청약통장 가입기간 점수: 0 = 미가입(0점), 6개월 미만 1점, 6개월~1년 2점, 1년 이상 1년마다 +1점(3점~), 15년 이상 17점
+  function housingAccountScore(years) {
+    var y = nonNeg(years);
+    if (y <= 0) { return 0; }
+    if (y < 0.5) { return 1; }
+    if (y < 1) { return 2; }
+    if (y >= HOUSING.accountMaxYears) { return 17; }
+    return Math.floor(y) + 2;
+  }
+
+  /**
+   * calcHousingScore(input)
+   * input: {
+   *   noHouseYears: 5,          // 무주택기간(년). 0 = 만 30세 미만 미혼 또는 유주택(0점)
+   *   dependents: 0,            // 부양가족 수 (본인 제외)
+   *   accountYears: 5,          // 본인 청약통장 가입기간(년)
+   *   spouseAccountYears: 0     // 배우자 청약통장 가입기간(년) — 50% 인정, 최대 3점
+   * }
+   * 계산 규칙:
+   *   무주택기간 점수 + 부양가족 점수 + min(17, 본인 통장 점수 + min(3, 배우자 가입기간×50% 점수))
+   */
+  function calcHousingScore(input) {
+    input = input || {};
+    var noHouseYears = nonNeg(input.noHouseYears);
+    var dependents = Math.floor(nonNeg(input.dependents));
+    var accountYears = nonNeg(input.accountYears);
+    var spouseAccountYears = nonNeg(input.spouseAccountYears);
+
+    var noHouseScore = housingNoHouseScore(noHouseYears);
+    var dependentsScore = housingDependentsScore(dependents);
+    var ownAccountScore = housingAccountScore(accountYears);
+
+    // 배우자 통장: 가입기간의 50%에 해당하는 기간을 점수표로 계산하고 최대 3점
+    var spouseAccountScore = housingAccountScore(spouseAccountYears * 0.5);
+    if (spouseAccountScore > HOUSING.spouseAccountCap) { spouseAccountScore = HOUSING.spouseAccountCap; }
+
+    var accountRaw = ownAccountScore + spouseAccountScore;
+    var accountScore = accountRaw > HOUSING.maxAccount ? HOUSING.maxAccount : accountRaw;
+
+    return {
+      noHouseYears: noHouseYears,
+      noHouseScore: noHouseScore,
+      noHouseMax: HOUSING.maxNoHouse,
+      dependents: dependents,
+      dependentsScore: dependentsScore,
+      dependentsMax: HOUSING.maxDependents,
+      accountYears: accountYears,
+      ownAccountScore: ownAccountScore,
+      spouseAccountYears: spouseAccountYears,
+      spouseAccountScore: spouseAccountScore,
+      accountScore: accountScore,
+      accountMax: HOUSING.maxAccount,
+      totalScore: noHouseScore + dependentsScore + accountScore,
+      maxScore: HOUSING.maxTotal
+    };
+  }
+
+  /* =====================================================================
+   * 8. 자동차 취득세 · 할부 월납입금 계산기
+   *    - 지방세법 §12①2: 비영업용 승용 7%, 경차 4%, 비영업용 승합·화물 5%, 영업용 4%
+   *    - 취득세 과세표준 = 부가세 제외 차량가 (공장도가 + 개별소비세 + 교육세)
+   *      → 부가세 포함 출고가 ÷ 1.1
+   *    - 감면: 경차 75만 원 한도(2027.12.31까지), 전기·수소차 140만 원 한도(2026년 등록분)
+   * ===================================================================== */
+
+  var AUTO_TAX = {
+    vatDivisor: 1.1,
+    types: {
+      passenger: { name: '승용차 (가솔린·디젤·하이브리드)', rate: 0.07, cap: 0 },
+      compact:   { name: '경차 (경형 승용)',                rate: 0.04, cap: 750000 },
+      eco:       { name: '전기·수소차 (승용)',              rate: 0.07, cap: 1400000 },
+      van_truck: { name: '승합·화물차 (비영업용)',          rate: 0.05, cap: 0 },
+      business:  { name: '영업용 자동차',                    rate: 0.04, cap: 0 }
+    }
+  };
+
+  function getAutoType(key) {
+    return AUTO_TAX.types[key] ? key : 'passenger';
+  }
+
+  /**
+   * calcAutoTax(input)
+   * input: {
+   *   price: 30000000,       // 차량 가격 (부가세 포함 출고가)
+   *   carType: 'passenger',  // passenger | compact | eco | van_truck | business
+   *   downPayment: 3000000,  // 선수금(계약금)
+   *   annualRate: 0.055,     // 연 할부금리 (소수)
+   *   months: 60             // 할부 기간(개월)
+   * }
+   * 계산 규칙:
+   *   과세표준 = 차량가 ÷ 1.1 (부가세 제외)
+   *   산출 취득세 = 과세표준 × 세율
+   *   감면액 = min(산출 취득세, 감면 한도) · 실납부 취득세 = 산출 취득세 − 감면액
+   *   할부 원금 = 차량가 − 선수금
+   *   월 납입금(원리금균등) = P × r × (1+r)^n ÷ ((1+r)^n − 1), r = 연금리 ÷ 12
+   */
+  function calcAutoTax(input) {
+    input = input || {};
+    var price = nonNeg(input.price);
+    var carType = getAutoType(input.carType);
+    var t = AUTO_TAX.types[carType];
+    var downPayment = nonNeg(input.downPayment);
+    var annualRate = nonNeg(input.annualRate);
+    if (annualRate > 1) { annualRate = annualRate / 100; }
+    var months = Math.floor(nonNeg(input.months));
+    if (months > 120) { months = 120; }
+
+    var taxBaseRaw = price / AUTO_TAX.vatDivisor;
+    var taxBase = roundWon(taxBaseRaw);
+    var grossTax = roundWon(taxBaseRaw * t.rate);
+    var reduction = Math.min(grossTax, t.cap);
+    var acquisitionTax = grossTax - reduction;
+
+    var principal = Math.max(0, price - downPayment);
+    var monthlyRate = annualRate / 12;
+    var monthlyPayment = 0;
+    var totalPayment = 0;
+    var totalInterest = 0;
+    if (principal > 0 && months >= 1) {
+      var fixedPayment;
+      if (monthlyRate === 0) {
+        fixedPayment = principal / months;
+      } else {
+        var growth = Math.pow(1 + monthlyRate, months);
+        fixedPayment = principal * monthlyRate * growth / (growth - 1);
+      }
+      monthlyPayment = roundWon(fixedPayment);
+      totalPayment = roundWon(fixedPayment * months);
+      totalInterest = roundWon(fixedPayment * months - principal);
+    }
+
+    var upfrontCost = downPayment + acquisitionTax;
+    var totalOutlay = upfrontCost + totalPayment;
+
+    return {
+      price: roundWon(price),
+      carType: carType,
+      carTypeName: t.name,
+      rate: t.rate,
+      reductionCap: t.cap,
+      taxBase: taxBase,
+      grossTax: grossTax,
+      reduction: reduction,
+      acquisitionTax: acquisitionTax,
+      downPayment: roundWon(downPayment),
+      installmentPrincipal: roundWon(principal),
+      annualRate: annualRate,
+      months: months,
+      monthlyPayment: monthlyPayment,
+      totalInterest: totalInterest,
+      totalPayment: totalPayment,
+      upfrontCost: roundWon(upfrontCost),
+      totalOutlay: roundWon(totalOutlay)
+    };
+  }
+
+  /* =====================================================================
+   * 9. 증여세 간이 계산기 (상속세 및 증여세법 §53·§55·§56·§69)
+   *    - 증여재산공제(10년 합산): 배우자 6억 / 성인 자녀 5천만 / 미성년 자녀 2천만 / 기타 친족 1천만
+   *    - 증여세 누진세율 10~50%, 과세표준 50만 원 미만 비과세, 신고세액공제 3%
+   * ===================================================================== */
+
+  var GIFT = {
+    minimumTaxable: 500000,      // 과세최저한: 과세표준 50만 원 미만
+    filingCreditRate: 0.03,      // 기한 내 신고 시 신고세액공제 3%
+    relations: {
+      spouse:     { name: '배우자',                            deduction: 600000000 },
+      childAdult: { name: '성인 자녀 (직계존속→직계비속)',      deduction: 50000000 },
+      childMinor: { name: '미성년 자녀 (만 19세 미만)',         deduction: 20000000 },
+      descendant: { name: '직계비속(자녀·손자녀) → 부모·조부모', deduction: 50000000 },
+      relative:   { name: '기타 친족 (4촌 이내 혈족·3촌 이내 인척)', deduction: 10000000 },
+      other:      { name: '그 외 (공제 없음)',                  deduction: 0 }
+    },
+    brackets: [
+      { limit: 100000000,  rate: 0.10, deduction: 0 },
+      { limit: 500000000,  rate: 0.20, deduction: 10000000 },
+      { limit: 1000000000, rate: 0.30, deduction: 60000000 },
+      { limit: 3000000000, rate: 0.40, deduction: 160000000 },
+      { limit: Infinity,   rate: 0.50, deduction: 460000000 }
+    ]
+  };
+
+  function giftBracket(taxable) {
+    for (var i = 0; i < GIFT.brackets.length; i++) {
+      if (taxable <= GIFT.brackets[i].limit) { return GIFT.brackets[i]; }
+    }
+    return GIFT.brackets[GIFT.brackets.length - 1];
+  }
+
+  /**
+   * calcGiftTax(input)
+   * input: {
+   *   relation: 'childAdult',       // spouse | childAdult | childMinor | descendant | relative | other
+   *   giftAmount: 100000000         // 증여가액 (10년 내 같은 대상에게 받은 증여가 있으면 합산 금액)
+   * }
+   * 계산 규칙:
+   *   과세표준 = max(0, 증여가액 − 증여재산공제)
+   *   산출세액 = 과세표준 × 세율 − 누진공제 (과세표준 50만 원 미만이면 0)
+   *   신고세액공제 = 산출세액 × 3% · 납부세액 = 산출세액 − 신고세액공제
+   */
+  function calcGiftTax(input) {
+    input = input || {};
+    var relation = GIFT.relations[input.relation] ? input.relation : 'childAdult';
+    var rel = GIFT.relations[relation];
+    var gift = nonNeg(input.giftAmount);
+
+    var deduction = Math.min(gift, rel.deduction);
+    var taxable = Math.max(0, gift - deduction);
+    var belowMinimum = taxable > 0 && taxable < GIFT.minimumTaxable;
+    var br = giftBracket(taxable);
+    var appliedRate = taxable > 0 ? br.rate : 0;
+    var progressiveDeduction = taxable > 0 ? br.deduction : 0;
+    var computedTax = (taxable === 0 || belowMinimum)
+      ? 0
+      : Math.max(0, taxable * br.rate - br.deduction);
+    computedTax = roundWon(computedTax);
+    var filingCredit = roundWon(computedTax * GIFT.filingCreditRate);
+    var payableTax = computedTax - filingCredit;
+    var effectiveRate = gift > 0 ? payableTax / gift : 0;
+
+    return {
+      relation: relation,
+      relationName: rel.name,
+      giftAmount: roundWon(gift),
+      deductionLimit: rel.deduction,
+      deduction: roundWon(deduction),
+      taxable: roundWon(taxable),
+      appliedRate: appliedRate,
+      progressiveDeduction: progressiveDeduction,
+      belowMinimum: belowMinimum,
+      computedTax: computedTax,
+      filingCreditRate: GIFT.filingCreditRate,
+      filingCredit: filingCredit,
+      payableTax: payableTax,
+      effectiveRate: effectiveRate
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -971,6 +1241,9 @@
     SEVERANCE: SEVERANCE,
     LOAN_METHODS: LOAN_METHODS,
     SAVINGS_TAX: SAVINGS_TAX,
+    HOUSING: HOUSING,
+    AUTO_TAX: AUTO_TAX,
+    GIFT: GIFT,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -982,7 +1255,14 @@
     calcWeeklyAllowance: calcWeeklyAllowance,
     calcLoan: calcLoan,
     calcSavings: calcSavings,
+    calcHousingScore: calcHousingScore,
+    calcAutoTax: calcAutoTax,
+    calcGiftTax: calcGiftTax,
     // 보조
+    housingNoHouseScore: housingNoHouseScore,
+    housingDependentsScore: housingDependentsScore,
+    housingAccountScore: housingAccountScore,
+    giftBracket: giftBracket,
     earnedIncomeDeduction: earnedIncomeDeduction,
     bracketTax: bracketTax,
     bracketRate: bracketRate,

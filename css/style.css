@@ -153,20 +153,25 @@ ul, ol { margin: 0; padding: 0; }
 .brand-text small { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
 .main-nav {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  min-width: 0;
 }
 .main-nav::-webkit-scrollbar { display: none; }
 .main-nav a {
   white-space: nowrap;
-  padding: 8px 12px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  padding: 8px 10px;
   border-radius: 9px;
   color: var(--ink-2);
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 .main-nav a:hover { background: var(--primary-soft); color: var(--primary-dark); text-decoration: none; }
 

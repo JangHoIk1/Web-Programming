@@ -812,6 +812,262 @@
   }
 
   /* =====================================================================
+   * 7. 주택 청약 가점 계산기
+   * ===================================================================== */
+  function formatYearsKo(years) {
+    var m = Math.round((years || 0) * 12);
+    if (m <= 0) { return '0년'; }
+    var y = Math.floor(m / 12);
+    var r = m % 12;
+    if (y === 0) { return r + '개월'; }
+    return r === 0 ? (y + '년') : (y + '년 ' + r + '개월');
+  }
+
+  function shortWon(n) {
+    if (n >= 100000000) {
+      var e = Math.round((n / 100000000) * 10) / 10;
+      return e.toLocaleString('ko-KR') + '억 원';
+    }
+    if (n >= 10000) { return Math.round(n / 10000).toLocaleString('ko-KR') + '만 원'; }
+    return won(n);
+  }
+
+  function readHousingInput() {
+    return {
+      noHouseYears: numVal($('hs-nohouse-years')),
+      dependents: Math.floor(numVal($('hs-dependents')) || 0),
+      accountYears: numVal($('hs-account-years')),
+      spouseAccountYears: numVal($('hs-spouse-years'))
+    };
+  }
+
+  function updateHousing() {
+    var input = readHousingInput();
+    var r = E.calcHousingScore(input);
+
+    var noHouseLabel = r.noHouseYears <= 0 ? '0년(미산정·유주택)' : formatYearsKo(r.noHouseYears);
+    var accountLabel = r.accountYears <= 0 ? '미가입' : formatYearsKo(r.accountYears);
+    var spouseLabel = r.spouseAccountYears <= 0 ? '배우자 없음·미가입' : formatYearsKo(r.spouseAccountYears);
+
+    text($('res-hs-total'), r.totalScore + '점');
+    text($('hs-badge'), '총 ' + r.totalScore + '점 / ' + r.maxScore + '점');
+    text($('res-hs-nohouse'), r.noHouseScore + '점');
+    text($('res-hs-nohouse-sub'), noHouseLabel + ' · 최대 32점');
+    text($('res-hs-dependents'), r.dependentsScore + '점');
+    text($('res-hs-dependents-sub'), '부양가족 ' + r.dependents + '명 · 최대 35점');
+    text($('res-hs-account'), r.accountScore + '점');
+    text($('res-hs-account-sub'), '본인 ' + accountLabel + ' · 최대 17점');
+
+    text($('res-hs-nohouse-detail'), noHouseLabel + ' → ' + r.noHouseScore + '점 / 32점');
+    text($('res-hs-dependents-detail'), r.dependents + '명 → ' + r.dependentsScore + '점 / 35점');
+    text($('res-hs-own-detail'), accountLabel + ' → ' + r.ownAccountScore + '점');
+    text($('res-hs-spouse-detail'), r.spouseAccountYears <= 0 ? '배우자 없음·미가입 → 0점' : (spouseLabel + '의 50% → ' + r.spouseAccountScore + '점'));
+    text($('res-hs-total-detail'), r.totalScore + '점 / ' + r.maxScore + '점');
+
+    var alertEl = $('hs-alert');
+    if (r.noHouseYears <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '무주택기간을 0점(만 30세 미만 미혼 또는 주택 소유 세대)으로 계산했습니다. 만 30세 전에 혼인했다면 혼인신고일부터의 기간을 입력하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+  }
+
+  function initHousing() {
+    var form = $('housing-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateHousing);
+    form.addEventListener('change', updateHousing);
+    qsa('.quick-btn[data-hs-nohouse]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('hs-nohouse-years').value = btn.getAttribute('data-hs-nohouse');
+        updateHousing();
+      });
+    });
+    qsa('.quick-btn[data-hs-dependents]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('hs-dependents').value = btn.getAttribute('data-hs-dependents');
+        updateHousing();
+      });
+    });
+    qsa('.quick-btn[data-hs-account]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('hs-account-years').value = btn.getAttribute('data-hs-account');
+        updateHousing();
+      });
+    });
+    updateHousing();
+  }
+
+  /* =====================================================================
+   * 8. 자동차 취득세 · 할부 월납입금 계산기
+   * ===================================================================== */
+  var AUTO_LABEL = {
+    passenger: '승용차',
+    compact: '경차',
+    eco: '전기·수소차',
+    van_truck: '승합·화물차',
+    business: '영업용'
+  };
+
+  function readAutoInput() {
+    return {
+      price: numVal($('auto-price')),
+      carType: $('auto-type').value,
+      downPayment: numVal($('auto-down')),
+      annualRate: numVal($('auto-rate')) / 100,
+      months: Math.floor(numVal($('auto-months')))
+    };
+  }
+
+  function updateAuto() {
+    var input = readAutoInput();
+    var r = E.calcAutoTax(input);
+
+    text($('auto-badge'), AUTO_LABEL[r.carType] + ' · 취득세 ' + (r.rate * 100).toFixed(0) + '%');
+
+    text($('res-auto-tax'), won(r.acquisitionTax));
+    text($('res-auto-tax-sub'), r.reduction > 0
+      ? ('산출 ' + won(r.grossTax) + ' − 감면 ' + won(r.reduction))
+      : ('과세표준 × ' + (r.rate * 100).toFixed(0) + '%'));
+    text($('res-auto-monthly'), won(r.monthlyPayment));
+    text($('res-auto-monthly-sub'), nf(r.months) + '개월 · 원리금균등 상환');
+    text($('res-auto-interest'), won(r.totalInterest));
+    text($('res-auto-interest-sub'), '할부 원금의 ' + pct(r.installmentPrincipal > 0 ? r.totalInterest / r.installmentPrincipal : 0, 1));
+    text($('res-auto-upfront'), won(r.upfrontCost));
+    text($('res-auto-upfront-sub'), '선수금 ' + won(r.downPayment) + ' + 취득세 ' + won(r.acquisitionTax));
+
+    text($('res-auto-price'), won(r.price));
+    text($('res-auto-base'), won(r.taxBase) + ' (부가세 제외)');
+    text($('res-auto-rate'), (r.rate * 100).toFixed(0) + '%' + (r.reductionCap > 0 ? ' · 감면 한도 ' + shortWon(r.reductionCap) : ''));
+    text($('res-auto-tax-gross'), won(r.grossTax));
+    text($('res-auto-reduction'), r.reduction > 0 ? '−' + won(r.reduction) : '0원');
+    text($('res-auto-tax2'), won(r.acquisitionTax));
+    text($('res-auto-down'), won(r.downPayment));
+    text($('res-auto-principal'), won(r.installmentPrincipal));
+    text($('res-auto-monthly2'), won(r.monthlyPayment) + ' × ' + nf(r.months) + '개월');
+    text($('res-auto-interest2'), won(r.totalInterest));
+    text($('res-auto-total'), won(r.totalPayment));
+    text($('res-auto-outlay'), won(r.totalOutlay));
+
+    var alertEl = $('auto-alert');
+    if (r.price <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '차량 가격(부가세 포함 출고가)을 1원 이상 입력하세요.';
+    } else if (r.downPayment > r.price) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '선수금이 차량가보다 큽니다. 할부 원금이 0원으로 계산됩니다.';
+    } else if (r.months < 1) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '할부 기간을 1개월 이상 입력하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+  }
+
+  function initAuto() {
+    var form = $('auto-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateAuto);
+    form.addEventListener('change', updateAuto);
+    qsa('.quick-btn[data-auto-price]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-auto-price'));
+        $('auto-price').value = Number(v).toLocaleString('ko-KR');
+        updateAuto();
+      });
+    });
+    qsa('.quick-btn[data-auto-months]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('auto-months').value = btn.getAttribute('data-auto-months');
+        updateAuto();
+      });
+    });
+    updateAuto();
+  }
+
+  /* =====================================================================
+   * 9. 증여세 간이 계산기
+   * ===================================================================== */
+  function readGiftInput() {
+    return {
+      relation: $('gift-relation').value,
+      giftAmount: numVal($('gift-amount'))
+    };
+  }
+
+  function updateGift() {
+    var input = readGiftInput();
+    var r = E.calcGiftTax(input);
+
+    text($('gift-badge'), r.relationName.split(' (')[0] + ' · 공제 ' + (r.deductionLimit > 0 ? shortWon(r.deductionLimit) : '없음'));
+
+    text($('res-gift-payable'), won(r.payableTax));
+    if (r.payableTax > 0) {
+      text($('res-gift-payable-sub'), '실효세율 ' + pct(r.effectiveRate, 2) + ' · 신고세액공제 반영');
+    } else if (r.belowMinimum) {
+      text($('res-gift-payable-sub'), '과세표준 50만 원 미만 — 증여세 미부과');
+    } else if (r.giftAmount > 0) {
+      text($('res-gift-payable-sub'), '증여재산공제 한도 이내 — 증여세 0원');
+    } else {
+      text($('res-gift-payable-sub'), '증여가액을 입력하세요');
+    }
+    text($('res-gift-taxable'), won(r.taxable));
+    text($('res-gift-taxable-sub'), '증여가액 − 증여재산공제');
+    text($('res-gift-computed'), won(r.computedTax));
+    text($('res-gift-computed-sub'), '세율 ' + pct(r.appliedRate, 0) + ' − 누진공제 ' + won(r.progressiveDeduction));
+    text($('res-gift-credit'), won(r.filingCredit));
+    text($('res-gift-credit-sub'), '산출세액 × 3% (기한 내 신고)');
+
+    text($('res-gift-amount'), won(r.giftAmount));
+    text($('res-gift-deduction-limit'), shortWon(r.deductionLimit));
+    text($('res-gift-deduction'), r.deduction > 0 ? '−' + won(r.deduction) : '0원');
+    text($('res-gift-taxable2'), won(r.taxable));
+    text($('res-gift-rate'), pct(r.appliedRate, 0));
+    text($('res-gift-progressive'), r.progressiveDeduction > 0 ? '−' + won(r.progressiveDeduction) : '0원');
+    text($('res-gift-computed2'), won(r.computedTax));
+    text($('res-gift-credit2'), r.filingCredit > 0 ? '−' + won(r.filingCredit) : '0원');
+    text($('res-gift-payable2'), won(r.payableTax));
+    text($('res-gift-effective'), pct(r.effectiveRate, 2));
+
+    var alertEl = $('gift-alert');
+    if (r.giftAmount <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '증여가액을 1원 이상 입력하세요.';
+    } else if (r.belowMinimum) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '과세표준이 50만 원 미만(' + won(r.taxable) + ')이어서 증여세를 부과하지 않습니다.';
+    } else if (r.taxable <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '증여재산공제 한도(' + shortWon(r.deductionLimit) + ') 이내로 증여세가 0원입니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+  }
+
+  function initGift() {
+    var form = $('gift-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateGift);
+    form.addEventListener('change', updateGift);
+    qsa('.quick-btn[data-gift-amount]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-gift-amount'));
+        $('gift-amount').value = Number(v).toLocaleString('ko-KR');
+        updateGift();
+      });
+    });
+    updateGift();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -845,6 +1101,9 @@
     initSeverance();
     initLoan();
     initSavings();
+    initHousing();
+    initAuto();
+    initGift();
     initToTop();
   }
 
