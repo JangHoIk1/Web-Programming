@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>실업급여(구직급여) 계산기 — 2026년 상한 68,100원·소정급여일수 | 머니툴스</title>
+  <meta name="description" content="퇴직 전 3개월 일평균임금과 피보험기간·나이로 2026년 실업급여(구직급여)를 모의 계산합니다. 1일 지급액(상한 68,100원·하한 66,048원), 소정급여일수 120~270일, 총 수령액을 무료로 확인하세요.">
+  <meta name="keywords" content="실업급여 계산기, 구직급여 계산기, 실업급여 상한액 68100, 실업급여 하한액 66048, 소정급여일수, 2026 실업급여, 피보험기간">
+  <meta name="author" content="머니툴스">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://janghoik1.github.io/Web-Programming/unemployment.html">
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="머니툴스">
+  <meta property="og:title" content="실업급여(구직급여) 계산기 — 2026년 상한 68,100원·소정급여일수 | 머니툴스">
+  <meta property="og:description" content="퇴직 전 3개월 일평균임금과 피보험기간·나이로 2026년 실업급여(구직급여)를 모의 계산합니다. 1일 지급액(상한 68,100원·하한 66,048원), 소정급여일수 120~270일, 총 수령액을 무료로 확인하세요.">
+  <meta property="og:url" content="https://janghoik1.github.io/Web-Programming/unemployment.html">
+  <meta property="og:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="실업급여(구직급여) 계산기 — 2026년 상한 68,100원·소정급여일수 | 머니툴스">
+  <meta name="twitter:description" content="퇴직 전 3개월 일평균임금과 피보험기간·나이로 2026년 실업급여(구직급여)를 모의 계산합니다. 1일 지급액(상한 68,100원·하한 66,048원), 소정급여일수 120~270일, 총 수령액을 무료로 확인하세요.">
+  <meta name="twitter:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/Pretendard-subset-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Google Search Console 소유 확인 (URL 접두어 속성: https://janghoik1.github.io/Web-Programming/) -->
+  <meta name="google-site-verification" content="25PuWqYcoiH5q-2n-jmmhUEsdO1mvoq5W7V7WYEtHM0" />
+
+  <!-- Google AdSense 사이트 소유 확인·광고 로더 (게시자 ID: pub-8363592531094246).
+       광고 유닛(<ins class="adsbygoogle">)은 AdSense 승인 후 광고 슬롯 주석을 풀어 활성화 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8363592531094246" crossorigin="anonymous"></script>
+
+  <!-- 구조화 데이터: WebSite + BreadcrumbList + WebApplication + FAQPage -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://janghoik1.github.io/Web-Programming/#website",
+      "url": "https://janghoik1.github.io/Web-Programming/",
+      "name": "머니툴스",
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://janghoik1.github.io/Web-Programming/unemployment.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "머니툴스",
+          "item": "https://janghoik1.github.io/Web-Programming/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "실업급여 모의계산 계산기",
+          "item": "https://janghoik1.github.io/Web-Programming/unemployment.html"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://janghoik1.github.io/Web-Programming/unemployment.html#app",
+      "name": "머니툴스 실업급여(구직급여) 모의 계산기",
+      "url": "https://janghoik1.github.io/Web-Programming/unemployment.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All (웹 브라우저)",
+      "browserRequirements": "JavaScript 지원 브라우저",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "퇴직 전 3개월 일평균임금과 피보험기간·나이로 2026년 실업급여(구직급여)를 모의 계산합니다. 1일 지급액(상한 68,100원·하한 66,048원), 소정급여일수 120~270일, 총 수령액을 무료로 확인하세요.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "머니툴스"
+      },
+      "isPartOf": {
+        "@id": "https://janghoik1.github.io/Web-Programming/#website"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://janghoik1.github.io/Web-Programming/unemployment.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "2026년 실업급여(구직급여) 1일 지급액 상한액과 하한액은 얼마인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026년 1월 1일 이후 이직자 기준 1일 구직급여는 퇴직 전 평균임금(기초일액)의 60%이고, 상한액은 68,100원(기초일액 상한 113,500원 × 60%), 하한액은 최저임금 10,320원 × 1일 소정근로시간 × 80%로 8시간 기준 66,048원입니다. 상한과 하한 차이가 2,052원뿐이라 8시간 근무자는 대부분 66,048~68,100원 사이에서 결정됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "실업급여는 몇 일 동안 받나요? (소정급여일수)",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "고용보험법 별표 1의 소정급여일수는 이직일 당시 연령과 피보험기간에 따라 120~270일입니다. 50세 미만은 1년 미만 120일·1~3년 150일·3~5년 180일·5~10년 210일·10년 이상 240일, 50세 이상 및 장애인은 1년 미만 120일·1~3년 180일·3~5년 210일·5~10년 240일·10년 이상 270일입니다. 대기기간 7일 후에 지급이 시작됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "실업급여 수급 요건은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "이직일 이전 18개월간 피보험단위기간(보수지급의 기초가 된 날)이 180일 이상이고, 경영사정 악화·권고사직·계약만료 등 비자발적 이직이어야 합니다. 자발적 퇴사는 임금체불·최저임금 미달 등 정당한 이직 사유가 아니면 원칙적으로 받을 수 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "실업급여는 언제부터, 어떻게 받나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "대기기간 7일이 지난 뒤 4주(28일) 단위로 실업인정을 받고 지급받습니다. 수급기간은 이직일부터 12개월이고, 재취업활동을 하지 않으면 실업인정에서 지급이 정지됩니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="머니툴스 홈으로">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">머니툴스<small>MoneyTools</small></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="index.html">전체 계산기</a>
+      <a href="seller.html">셀러 마진</a>
+      <a href="yearend.html">연말정산</a>
+      <a href="salary.html">실수령액</a>
+      <a href="severance.html">퇴직금·주휴</a>
+      <a href="loan.html">대출이자</a>
+      <a href="savings.html">적금·세후</a>
+      <a href="housing.html">청약가점</a>
+      <a href="auto.html">자동차세</a>
+      <a href="gift.html">증여세</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="refinance.html">대환대출</a>
+      <a href="yearend2027.html">월세·의료비</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top" aria-hidden="true"></span>
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <div class="container">
+      <a href="index.html">머니툴스 홈</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">실업급여 모의계산 계산기</span>
+    </div>
+  </nav>
+
+  <section id="unemployment" class="section section-alt" aria-labelledby="unemployment-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">10</span>
+        <div>
+          <h1 id="unemployment-title">실업급여(구직급여) 모의 계산기 — 퇴직 전 평균임금의 60%, 2026년 상한 68,100원·하한 66,048원</h1>
+          <p>퇴직 전 3개월 <strong>일평균임금(기초일액)</strong>, 고용보험 <strong>피보험기간</strong>, 이직일 <strong>나이(50세 이상·장애인)</strong>를 입력하면 1일 구직급여, 소정급여일수(120~270일), 예상 총 수령액, 월 환산액을 계산합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="unemployment-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>퇴직 전 3개월 일평균임금 (기초일액)</legend>
+            <div class="field">
+              <label for="unemp-wage">일평균임금 (원)</label>
+              <input type="text" id="unemp-wage" class="num-input" inputmode="numeric" value="120,000">
+              <div class="quick-btns" role="group" aria-label="일평균임금 빠른 선택">
+                <button type="button" class="quick-btn" data-unemp-wage="80000">8만</button>
+                <button type="button" class="quick-btn" data-unemp-wage="95000">9.5만</button>
+                <button type="button" class="quick-btn" data-unemp-wage="113500">11.35만(상한)</button>
+                <button type="button" class="quick-btn" data-unemp-wage="120000">12만</button>
+                <button type="button" class="quick-btn" data-unemp-wage="150000">15만</button>
+              </div>
+              <small class="hint">퇴직 전 3개월 동안 지급된 임금 총액 ÷ 그 기간의 달력 일수. 예: 월급 350만 원 → 약 11.4만 원</small>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>고용보험 피보험기간 · 1일 소정근로시간</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="unemp-years">피보험기간 (년)</label>
+                <input type="number" id="unemp-years" value="5" min="0" max="50" step="0.1" inputmode="decimal">
+                <small class="hint">고용보험 가입기간 (이직 전 사업장, 3년 내 이직 시 합산)</small>
+              </div>
+              <div class="field">
+                <label for="unemp-hours">1일 소정근로시간 (시간)</label>
+                <input type="number" id="unemp-hours" value="8" min="1" max="8" step="1" inputmode="numeric">
+                <small class="hint">하한액 계산용 · 8시간이면 66,048원</small>
+              </div>
+            </div>
+            <div class="quick-btns" role="group" aria-label="피보험기간 빠른 선택">
+              <button type="button" class="quick-btn" data-unemp-years="0.5">1년 미만</button>
+              <button type="button" class="quick-btn" data-unemp-years="1">1년</button>
+              <button type="button" class="quick-btn" data-unemp-years="3">3년</button>
+              <button type="button" class="quick-btn" data-unemp-years="5">5년</button>
+              <button type="button" class="quick-btn" data-unemp-years="10">10년</button>
+              <button type="button" class="quick-btn" data-unemp-years="15">15년 이상</button>
+            </div>
+            <div class="field">
+              <span class="label">이직일 현재 나이</span>
+              <div class="seg" role="group" aria-label="나이 구분 선택">
+                <label class="seg-option"><input type="radio" name="unemp-age" value="under50" checked><span>50세 미만</span></label>
+                <label class="seg-option"><input type="radio" name="unemp-age" value="over50"><span>50세 이상 · 장애인</span></label>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="unemp-badge">피보험 5년 · 50세 미만 → 210일</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">1일 구직급여</span>
+              <strong class="kpi-value" id="res-unemp-daily">68,100원</strong>
+              <span class="kpi-sub" id="res-unemp-daily-sub">상한 68,100원 적용</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">월 환산액 (30일)</span>
+              <strong class="kpi-value" id="res-unemp-monthly">2,043,000원</strong>
+              <span class="kpi-sub" id="res-unemp-monthly-sub">4주(28일) 수령액 1,906,800원</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">소정급여일수</span>
+              <strong class="kpi-value" id="res-unemp-days">210일</strong>
+              <span class="kpi-sub" id="res-unemp-days-sub">5년 · 50세 미만</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">예상 총 수령액</span>
+              <strong class="kpi-value" id="res-unemp-total">14,301,000원</strong>
+              <span class="kpi-sub" id="res-unemp-total-sub">대기기간 7일 후 지급 개시 · 약 7개월</span>
+            </div>
+          </div>
+
+          <p class="alert" id="unemp-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>구직급여 계산 상세</h3>
+            <dl class="rows">
+              <div class="row"><dt>퇴직 전 3개월 일평균임금 (기초일액)</dt><dd id="res-unemp-wage">120,000원</dd></div>
+              <div class="row"><dt>기초일액 × 60% <span class="rate-chip">고용보험법 §46</span></dt><dd id="res-unemp-raw">72,000원</dd></div>
+              <div class="row"><dt>하한액 (최저임금 × 1일 소정근로시간 × 80%)</dt><dd id="res-unemp-floor">66,048원</dd></div>
+              <div class="row"><dt>상한액 (기초일액 상한 113,500원 × 60%)</dt><dd id="res-unemp-cap">68,100원</dd></div>
+              <div class="row row-total"><dt>적용 1일 구직급여</dt><dd id="res-unemp-daily2">68,100원 (상한 적용)</dd></div>
+              <div class="row"><dt>고용보험 피보험기간</dt><dd id="res-unemp-years2">5년 · 50세 미만</dd></div>
+              <div class="row"><dt>소정급여일수 <span class="rate-chip">별표 1</span></dt><dd id="res-unemp-days2">210일</dd></div>
+              <div class="row"><dt>예상 총 수령액</dt><dd id="res-unemp-total2">14,301,000원</dd></div>
+              <div class="row"><dt>월 환산액</dt><dd id="res-unemp-monthly2">2,043,000원 (30일 환산)</dd></div>
+            </dl>
+          </div>
+
+          <p class="fineprint">※ 고용보험법 제45조·제46조·제50조·별표 1, 같은 법 시행령 제68조(2026.1.1. 이후 이직자 기준)에 따른 참고용 모의 계산입니다. 실제 수급은 이직 전 18개월간 피보험단위기간 180일 이상, 비자발적 이직 등 수급요건과 고용센터의 실업인정(4주마다)에 따라 달라집니다. 2025.12.31. 이전 이직자는 상한액이 66,000원이었고, 2027년 최저임금은 10,700원(하한 68,480원)으로 상·하한 개편이 논의 중입니다. 퇴직 전 3개월 일평균임금에는 상여금·연차수당 등이 포함될 수 있어 고용센터 확인이 필요합니다.</p>
+        </div>
+      </div>
+
+      <div class="basis-box">
+        <h3>소정급여일수 표 — 나이 · 피보험기간 (고용보험법 별표 1)</h3>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead><tr><th>이직일 현재 연령</th><th>1년 미만</th><th>1~3년 미만</th><th>3~5년 미만</th><th>5~10년 미만</th><th>10년 이상</th></tr></thead>
+            <tbody>
+              <tr><td>50세 미만</td><td>120일</td><td>150일</td><td>180일</td><td>210일</td><td>240일</td></tr>
+              <tr><td>50세 이상 및 장애인</td><td>120일</td><td>180일</td><td>210일</td><td>240일</td><td>270일</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fineprint">장애인은 「장애인고용촉진 및 직업재활법」 제2조제1호에 따른 장애인으로, 50세 이상으로 보아 적용합니다.</p>
+      </div>
+
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기</h3>
+        <ul>
+          <li><strong>1일 구직급여</strong> = 기초일액(평균임금) × 60% → 상한 68,100원 · 하한 66,048원(최저임금 10,320원 × 8시간 × 80%)</li>
+          <li><strong>2026년 상한액</strong> = 기초일액 상한 113,500원 × 60% = 68,100원 (2026.1.1. 이후 이직자)</li>
+          <li><strong>예상 총 수령액</strong> = 1일 구직급여 × 소정급여일수 (대기기간 7일 후 지급 개시, 수급기간 12개월)</li>
+          <li><strong>월 환산액</strong> = 1일 구직급여 × 30일 · 실제 지급은 4주(28일) 단위 실업인정 후 지급</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="severance.html">퇴직금·주휴수당</a> · <a href="salary.html">연봉 실수령액</a> · <a href="yearend.html">연말정산 환급</a> · <a href="refinance.html">대환대출 갈아타기</a></p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #1 (상단) : 승인 후 주석을 풀고 data-ad-slot 을 채우세요 -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="top" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 계산기 사용법 · 해설 ================= -->
+  <section id="guide" class="section section-alt" aria-labelledby="guide-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">?</span>
+        <div>
+          <h2 id="guide-title">실업급여 모의계산 계산기 사용법 &amp; 계산 기준</h2>
+          <p>실업급여 1일 지급액은 기초일액의 60%를 상한·하한에 맞춰 정하고, 나이와 피보험기간에 따라 소정급여일수가 달라집니다. 2026년 기준을 정리했습니다.</p>
+        </div>
+      </div>
+      <article class="prose">
+        <h3>10. 실업급여(구직급여) — 2026년 상한 68,100원·하한 66,048원</h3>
+        <p>실업급여(구직급여)는 고용보험에 가입한 근로자가 비자발적으로 이직한 뒤 재취업활동을 하는 기간에 지급됩니다. 1일 구직급여는 퇴직 전 3개월 <strong>일평균임금(기초일액)의 60%</strong>이고, 2026년에는 <strong>상한 68,100원</strong>과 <strong>하한 66,048원</strong>(1일 8시간 기준) 사이에서 결정됩니다. 2026년 최저임금이 10,320원으로 오르면서 하한액(66,048원)이 기존 상한액(66,000원)을 넘게 돼, 정부가 기초일액 상한을 110,000원에서 113,500원으로 올려 상한액을 68,100원으로 인상했습니다(2025.12.16 국무회의, 2026.1.1. 이후 이직자 적용).</p>
+        <div class="table-wrap">
+          <table>
+            <caption>2026년 구직급여 기준 (고용보험법 §45·§46·§50, 시행령 §68)</caption>
+            <thead><tr><th>구분</th><th>금액·기준</th><th>산정 근거</th></tr></thead>
+            <tbody>
+              <tr><td>1일 구직급여</td><td>기초일액 × 60%</td><td>고용보험법 제46조 제1항 제1호</td></tr>
+              <tr><td>상한액</td><td>68,100원 (기초일액 상한 113,500원 × 60%)</td><td>시행령 제68조 (2026.1.1. 이후 이직자)</td></tr>
+              <tr><td>하한액</td><td>66,048원 (최저임금 10,320원 × 8시간 × 80%)</td><td>고용보험법 제45조 제4항·제46조 제1항 제2호</td></tr>
+              <tr><td>소정급여일수</td><td>120~270일 (나이·피보험기간별)</td><td>고용보험법 제50조·별표 1</td></tr>
+              <tr><td>대기기간</td><td>7일</td><td>고용보험법 제49조</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula-box">
+          <p>1일 구직급여 = min(상한 68,100원, max(하한, 기초일액 × 60%))</p>
+          <p>하한 = 최저임금 시간급 × 1일 소정근로시간 × 80% (8시간 → 10,320 × 8 × 80% = 66,048원)</p>
+          <p>예상 총 수령액 = 1일 구직급여 × 소정급여일수 · 월 환산액 = 1일 구직급여 × 30일</p>
+        </div>
+        <p><strong>예시</strong> — 퇴직 전 3개월 일평균임금이 120,000원이면 60%는 72,000원이지만 상한 68,100원이 적용됩니다. 피보험기간 5년·50세 미만이면 소정급여일수 210일로 총 <strong>14,301,000원</strong>(월 환산 2,043,000원)을 받게 됩니다. 반대로 일평균임금이 50,000원이면 60%가 30,000원으로 하한 66,048원보다 낮아 하한이 적용됩니다. 10년 이상·50세 이상이면 270일까지 받아 상한 기준 <strong>18,387,000원</strong>입니다.</p>
+        <p>수급 요건은 이직일 이전 18개월간 피보험단위기간(보수지급의 기초가 된 날)이 180일 이상이고, 경영사정 악화·권고사직·계약만료 등 <strong>비자발적 이직</strong>이어야 합니다. 자발적 퇴사는 임금체불·최저임금 미달 등 정당한 이직 사유가 아니면 원칙적으로 받을 수 없고, 재취업활동을 하지 않으면 실업인정에서 지급이 정지됩니다. 수급기간은 이직일부터 12개월이고, 지급은 4주(28일) 단위 실업인정 후 이뤄집니다. 2027년에는 최저임금 10,700원으로 하한이 68,480원이 되어 상한·지급 방식 개편이 논의 중이므로, 실제 수령액은 고용노동부 고객상담센터(1350)나 고용24 실업급여 계산기로 최종 확인하세요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">Q</span>
+        <div>
+          <h2 id="faq-title">실업급여 모의계산 자주 묻는 질문</h2>
+          <p>실업급여 모의계산 계산기 사용 중 가장 많이 나오는 질문 4가지입니다.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>2026년 실업급여(구직급여) 1일 지급액 상한액과 하한액은 얼마인가요?</summary>
+          <p>2026년 1월 1일 이후 이직자 기준 1일 구직급여는 퇴직 전 평균임금(기초일액)의 60%이고, 상한액은 68,100원(기초일액 상한 113,500원 × 60%), 하한액은 최저임금 10,320원 × 1일 소정근로시간 × 80%로 8시간 기준 66,048원입니다. 상한과 하한 차이가 2,052원뿐이라 8시간 근무자는 대부분 66,048~68,100원 사이에서 결정됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>실업급여는 몇 일 동안 받나요? (소정급여일수)</summary>
+          <p>고용보험법 별표 1의 소정급여일수는 이직일 당시 연령과 피보험기간에 따라 120~270일입니다. 50세 미만은 1년 미만 120일·1~3년 150일·3~5년 180일·5~10년 210일·10년 이상 240일, 50세 이상 및 장애인은 1년 미만 120일·1~3년 180일·3~5년 210일·5~10년 240일·10년 이상 270일입니다. 대기기간 7일 후에 지급이 시작됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>실업급여 수급 요건은 무엇인가요?</summary>
+          <p>이직일 이전 18개월간 피보험단위기간(보수지급의 기초가 된 날)이 180일 이상이고, 경영사정 악화·권고사직·계약만료 등 비자발적 이직이어야 합니다. 자발적 퇴사는 임금체불·최저임금 미달 등 정당한 이직 사유가 아니면 원칙적으로 받을 수 없습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>실업급여는 언제부터, 어떻게 받나요?</summary>
+          <p>대기기간 7일이 지난 뒤 4주(28일) 단위로 실업인정을 받고 지급받습니다. 수급기간은 이직일부터 12개월이고, 재취업활동을 하지 않으면 실업인정에서 지급이 정지됩니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 다른 계산기 ================= -->
+  <section id="more" class="section section-alt" aria-labelledby="more-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="more-title">다른 계산기도 바로 써 보세요</h2>
+          <p>머니툴스의 무료 계산기 12종입니다. 지금 보시는 계산기와 함께 쓰면 좋은 것들을 먼저 보여 드립니다. 회원가입 없이 브라우저에서 바로 계산합니다.</p>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <a class="hero-card" href="seller.html">
+          <span class="hero-card-no">01</span>
+          <strong>셀러 마진·부가세</strong>
+          <span>쿠팡·스마트스토어 순이익과 권장 판매가</span>
+        </a>
+        <a class="hero-card" href="yearend.html">
+          <span class="hero-card-no">02</span>
+          <strong>연말정산 환급</strong>
+          <span>카드 25% 문턱·연금저축·IRP·기부금</span>
+        </a>
+        <a class="hero-card" href="salary.html">
+          <span class="hero-card-no">03</span>
+          <strong>2027 실수령액</strong>
+          <span>2026년과 나란히 비교</span>
+        </a>
+        <a class="hero-card" href="severance.html">
+          <span class="hero-card-no">04</span>
+          <strong>퇴직금·주휴수당</strong>
+          <span>근속일수·3개월 평균임금 / 시급·주 근무시간</span>
+        </a>
+        <a class="hero-card" href="loan.html">
+          <span class="hero-card-no">05</span>
+          <strong>대출 이자·상환</strong>
+          <span>원리금균등·원금균등·만기일시 비교</span>
+        </a>
+        <a class="hero-card" href="savings.html">
+          <span class="hero-card-no">06</span>
+          <strong>적금·배당 세후</strong>
+          <span>일반과세 15.4% vs ISA 9.9% 비교</span>
+        </a>
+        <a class="hero-card" href="housing.html">
+          <span class="hero-card-no">07</span>
+          <strong>청약 가점</strong>
+          <span>무주택기간·부양가족·청약통장 84점 만점</span>
+        </a>
+        <a class="hero-card" href="auto.html">
+          <span class="hero-card-no">08</span>
+          <strong>자동차 취득세·할부</strong>
+          <span>차종별 취득세·감면·월 할부금·총 이자</span>
+        </a>
+        <a class="hero-card" href="gift.html">
+          <span class="hero-card-no">09</span>
+          <strong>증여세 간이</strong>
+          <span>배우자 6억·자녀 5,000만 공제, 누진세율 10~50%</span>
+        </a>
+        <a class="hero-card is-current" href="unemployment.html" aria-current="page">
+          <span class="hero-card-no">10</span>
+          <strong>실업급여 모의계산</strong>
+          <span>1일 60%·상한 68,100원·소정급여일수 120~270일</span>
+        </a>
+        <a class="hero-card" href="refinance.html">
+          <span class="hero-card-no">11</span>
+          <strong>대환대출 갈아타기</strong>
+          <span>월 상환액·총 이자 절감, 중도상환수수료 손익분기</span>
+        </a>
+        <a class="hero-card" href="yearend2027.html">
+          <span class="hero-card-no">12</span>
+          <strong>2027 연말정산 카드·월세·의료비</strong>
+          <span>25% 문턱 소득공제·월세 17/15%·의료비 15%</span>
+        </a>
+      </div>
+      <p class="related-links"><strong>바로가기</strong> <a href="index.html">머니툴스 전체 계산기 허브</a> · <a href="index.html#guide">12종 핵심 요약</a></p>
+    </div>
+  </section>
+
+  <section id="product" class="section section-dark" aria-labelledby="product-title">
+    <div class="container">
+      <div class="product-layout">
+        <div class="product-copy">
+          <p class="eyebrow light">셀러를 위한 유료 엑셀 · ₩29,000</p>
+          <h2 id="product-title">셀러 정산·마진 자동 대시보드 2027</h2>
+          <p class="product-lead">매 건마다 계산기를 두드리는 대신, <strong>주문 5칸(주문일·상품코드·채널·판매단가·수량)</strong>만 입력하면 정산예정액·예상 부가세·순이익·순마진율·정산예정일이 300행까지 자동으로 채워집니다. 위 무료 계산기 12종 중 셀러 마진·부가세 계산기와 같은 로직을 300건 주문 장부로 확장했습니다.</p>
+          <ul class="check-list">
+            <li><strong>5개 시트</strong> — 대시보드 · 채널설정 · 상품원가(50종) · 주문매출(300행) · 3분 사용가이드</li>
+            <li><strong>간이·일반과세 자동</strong> — 채널별 수수료율·정산 소요일, 간이과세율(기본 1.5%) 직접 수정</li>
+            <li><strong>상품 원가 마스터 &amp; 권장 판매가 역산</strong> — 목표 마진율을 넣으면 쿠팡 권장가 자동 계산</li>
+            <li><strong>정산 예정일 자동 계산</strong> — 주문일 + 채널별 정산 소요일</li>
+            <li><strong>매크로(VBA) 0 · 보안 경고 없음 · 구글 스프레드시트 100% 호환</strong> (PC·스마트폰)</li>
+            <li><strong>샘플 데이터 12건 포함</strong> — 받자마자 예시로 결과를 확인하고 내 데이터로 교체</li>
+          </ul>
+          <div class="product-cta">
+            <a class="btn btn-primary" href="#" data-cta="kmong">크몽에서 구매하기 · ₩29,000</a>
+            <a class="btn btn-ghost" href="#" data-cta="gumroad">Gumroad에서 구매하기</a>
+          </div>
+          <p class="product-note" id="product-link-note">※ 판매 링크는 출시와 함께 연결됩니다. <!-- 운영자: js/app.js CONFIG.productLinks 에 크몽·Gumroad URL을 넣으면 이 문구가 바뀝니다. --></p>
+        </div>
+        <div class="product-mock" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">셀러_정산_마진_자동대시보드_2027.xlsx</span></div>
+            <div class="mock-body">
+              <div class="mock-kpis">
+                <div><span>총 판매매출</span><b>₩12,480,000</b></div>
+                <div><span>정산 예정 합계</span><b>₩11,010,400</b></div>
+                <div><span>최종 순이익</span><b class="pos">₩3,214,900</b></div>
+                <div><span>평균 순마진율</span><b class="pos">25.8%</b></div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-bar" style="--h:64%"><i>쿠팡</i></div>
+                <div class="mock-bar" style="--h:88%"><i>스마트스토어</i></div>
+                <div class="mock-bar" style="--h:41%"><i>11번가</i></div>
+                <div class="mock-bar" style="--h:27%"><i>G마켓</i></div>
+                <div class="mock-bar" style="--h:73%"><i>자사몰</i></div>
+              </div>
+              <div class="mock-rows">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="affiliate" class="section" aria-labelledby="affiliate-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="affiliate-title">함께 쓰면 좋은 서비스</h2>
+          <p>이 섹션의 링크를 통해 예약·구매가 이뤄지면 운영자가 일정액의 수수료를 제공받을 수 있습니다. 이용자에게 추가 비용은 없습니다.</p>
+        </div>
+      </div>
+      <div class="aff-grid">
+        <article class="aff-card">
+          <span class="aff-tag">여행 · 액티비티</span>
+          <h3>클룩 (Klook)</h3>
+          <p>해외여행 입장권·투어·교통패스·렌터카. 제휴 링크로 예약하면 추가 비용 없이 운영자에게 수수료가 적립됩니다.</p>
+          <a class="btn btn-outline" href="https://www.klook.com/ko/" target="_blank" rel="noopener sponsored" data-aff="klook">클룩 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">호텔 · 항공</span>
+          <h3>트립닷컴 (Trip.com)</h3>
+          <p>국내외 호텔과 항공권을 한 번에. 여행 일정이 잡혔다면 가격을 비교해 보세요.</p>
+          <a class="btn btn-outline" href="https://kr.trip.com/" target="_blank" rel="noopener sponsored" data-aff="trip">트립닷컴 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">셀러 용품 · 생활</span>
+          <h3>쿠팡 파트너스</h3>
+          <p>포장 자재, 배송 용품, 사무용품 등 셀러에게 필요한 물건을 로켓배송으로 찾아보세요.</p>
+          <a class="btn btn-outline" href="https://www.coupang.com/" target="_blank" rel="noopener sponsored" data-aff="coupang">쿠팡 둘러보기 →</a>
+        </article>
+      </div>
+      <p class="disclosure">공정거래위원회 고지: 이 페이지의 일부 링크는 클룩·트립닷컴·쿠팡파트너스 제휴 활동의 일환으로, 이용자가 구매·예약을 완료하면 운영자가 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #3 (하단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <section id="about" class="section section-alt" aria-labelledby="about-title">
+    <div class="container narrow prose">
+      <h2 id="about-title">사이트 소개</h2>
+      <p><strong>머니툴스(MoneyTools)</strong>는 셀러와 직장인이 돈 계산을 3초 안에 끝낼 수 있도록 만든 무료 계산기 사이트입니다. 쿠팡·스마트스토어 셀러의 정산·마진·부가세, 연말정산 환급, 연봉 실수령액, 퇴직금·주휴수당, 대출 이자·원리금 상환, 적금·복리·배당 세후 수익, 주택 청약 가점, 자동차 취득세·할부, 증여세까지 12종의 계산기를 계산기별 전용 페이지에서 제공합니다. 실업급여(구직급여) 모의 계산, 대환대출 갈아타기·중도상환수수료 손익 계산, 2027 연말정산 카드·월세·의료비 공제 간이 계산기를 함께 제공합니다.</p>
+      <p>모든 계산은 외부 서버가 아닌 이용자의 브라우저에서 자바스크립트로 처리되며, 회원가입·로그인이 필요 없습니다. 세율·보험료율·공제 한도는 국세청 연말정산 안내, 조세특례제한법·소득세법, 보건복지부·국민연금공단 고시, 「주택공급에 관한 규칙」, 지방세법·지방세특례제한법, 상속세 및 증여세법, 고용보험법·같은 법 시행령 등 공개 자료를 기준으로 <strong>2026년 12월 25일</strong>에 마지막으로 정리했습니다. 제도가 바뀌면 이 날짜와 함께 수치를 갱신합니다.</p>
+      <p>운영 방식: 페이지의 일부 광고(Google AdSense)와 제휴 링크(클룩·트립닷컴·쿠팡파트너스)를 통해 사이트 운영 비용을 충당하며, 유료 엑셀 상품은 별도로 판매합니다. 광고·제휴는 계산 결과에 영향을 주지 않습니다.</p>
+      <p>문의: <a id="contact-email" href="#">bluesky2915@gmail.com</a></p>
+
+      <h2 id="privacy">개인정보처리방침</h2>
+      <p>시행일: 2026년 12월 24일</p>
+      <p><strong>1. 수집하는 개인정보</strong> — 머니툴스는 회원가입·로그인 기능이 없으며, 계산기에 입력한 값(연봉, 카드 사용액 등)은 이용자의 기기 브라우저 안에서만 처리되고 서버로 전송되거나 저장되지 않습니다.</p>
+      <p><strong>2. 쿠키 및 제3자 광고</strong> — 이 사이트에는 Google AdSense 등 제3자 광고 사업자의 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 해제하거나, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 제3자 광고 쿠키를 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google의 광고 쿠키 안내</a>를 확인하세요.</p>
+      <p><strong>3. 제휴 링크</strong> — 클룩·트립닷컴·쿠팡파트너스 등 외부 제휴 링크를 통해 이동하면 해당 서비스의 개인정보처리방침이 적용됩니다.</p>
+      <p><strong>4. 이용자의 권리</strong> — 광고 쿠키 사용을 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있으며, 이 경우 계산 기능은 그대로 이용할 수 있습니다.</p>
+      <p><strong>5. 문의처</strong> — 개인정보 관련 문의는 <a id="contact-email-2" href="#">bluesky2915@gmail.com</a>로 연락 주세요.</p>
+
+      <h2 id="disclaimer">면책조항</h2>
+      <p>이 사이트의 계산 결과는 공개된 세법·요율을 바탕으로 한 <strong>참고용 추정치</strong>이며, 세무·법률·투자 자문이 아닙니다. 실제 세금, 보험료, 마켓 수수료, 정산액은 개인의 소득·공제·사업 형태와 각 사업자의 정책에 따라 달라질 수 있습니다. 세금 신고나 의사결정 시에는 국세청 홈택스, 관할 세무서, 세무사 등 전문가의 확인을 받으시기 바랍니다.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <div>
+        <strong>머니툴스</strong>
+        <p>돈이 새는 곳, 3초면 보입니다.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="seller.html">셀러 마진 계산기</a>
+      <a href="yearend.html">연말정산 계산기</a>
+      <a href="salary.html">실수령액 계산기</a>
+      <a href="severance.html">퇴직금·주휴수당 계산기</a>
+      <a href="loan.html">대출 이자 계산기</a>
+      <a href="savings.html">적금·배당 세후 계산기</a>
+      <a href="housing.html">청약 가점 계산기</a>
+      <a href="auto.html">자동차 취득세·할부 계산기</a>
+      <a href="gift.html">증여세 간이 계산기</a>
+      <a href="unemployment.html">실업급여 모의 계산기</a>
+      <a href="refinance.html">대환대출 갈아타기 계산기</a>
+      <a href="yearend2027.html">연말정산 카드·월세·의료비 계산기</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">사이트 소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+      <a href="#disclaimer">면책조항</a>
+    </nav>
+    <p class="footer-copy">기준일 2026-12-25 · 근거: 국세청 연말정산 안내, 조세특례제한법 제126조의2, 소득세법 제55조·제59조의3·제59조의4, 근로자퇴직급여보장법 제8조, 근로기준법 제55조·시행령 제30조, 고용노동부 고시 제2025-47호(2026년 최저임금), 보건복지부·국민연금공단 공표 자료, 「주택공급에 관한 규칙」 제2조·별표 1, 지방세법 제12조, 지방세특례제한법 제66조·제67조, 상속세 및 증여세법 제53조·제55조·제56조·제69조, 고용보험법 제45조·제46조·제50조·별표 1·시행령 제68조, 조세특례제한법 제95조의2, 소득세법 제59조의4<br>© 2026 머니툴스 (MoneyTools). 모든 계산은 브라우저에서만 처리됩니다.</p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
