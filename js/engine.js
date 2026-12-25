@@ -1561,6 +1561,536 @@
   }
 
   /* =====================================================================
+   * 13. 종합소득세 간이 계산기 (2026·2027년 귀속)
+   *    - 기본세율: 소득세법 §55① 8단계 초과누진세율 6~45% (2023년 귀속 이후 동일, 2027년 시행판도 변경 없음)
+   *    - 근로소득공제(§47)·근로소득세액공제(§59의2)·기본공제 1명당 150만원(§50)
+   *    - 국민연금보험료 소득공제(§51의3), 표준세액공제 13만원(근로소득 있는 경우)/7만원(사업소득만)
+   *      (소득세법 §59의4⑨ — 사업소득만 있는 경우 7만원, 성실사업자 12만원)
+   *    - 인적용역 사업소득 원천징수(기납부세액): 2026년 지급분 3.3%(3%+0.3%)
+   *      → 2027년 1월 1일 지급분부터 2.2%(2%+0.2%) [소득세법 §129①3, 법률 제22151호(2026.12.22 공포), 부칙 §16]
+   *      (의료보건 용역·보험모집인·방문판매원·음료품 계약배달원은 3.3% 유지 → 입력에서 직접 조정)
+   *    - 기본공제 대상 부양가족 소득요건: 2026년 귀속 소득금액 100만원(근로만 총급여 500만원)
+   *      → 2027년 귀속부터 300만원(총급여 750만원) [소득세법 §50①, 법률 제22151호]
+   *    - 지방소득세: 결정세액의 10% (지방세법 §92)
+   * ===================================================================== */
+
+  var INCOME_TAX = {
+    basicDeductionPerPerson: 1500000,   // 기본공제 1명당 150만원
+    standardCreditWithWork: 130000,     // 표준세액공제 — 근로소득 있는 경우 13만원
+    standardCreditBusiness: 70000,      // 표준세액공제 — 사업소득만 있는 경우 7만원
+    localTaxRate: 0.10,                 // 개인지방소득세 10%
+    dependentIncomeLimit: {
+      '2026': 1000000,                  // 2026년 귀속: 소득금액 100만원 이하 (근로만 총급여 500만원)
+      '2027': 3000000                   // 2027년 귀속: 소득금액 300만원 이하 (근로만 총급여 750만원)
+    },
+    // 인적용역 원천징수 세율 (소득세 + 지방소득세)
+    withholding: {
+      '2026': { income: 0.03, local: 0.003, total: 0.033, label: '3.3% (소득세 3% + 지방소득세 0.3%)' },
+      '2027': { income: 0.02, local: 0.002, total: 0.022, label: '2.2% (소득세 2% + 지방소득세 0.2%) · 2027.1.1 지급분부터' }
+    },
+    pensionRate: { '2026': 0.0475, '2027': 0.0500 }, // 근로자 국민연금 부담률 (연금보험료 소득공제 자동 반영)
+    pensionCap: 6590000,                // 기준소득월액 상한 (2026.7~2027.6)
+    pensionFloor: 410000                // 기준소득월액 하한 (2026.7~2027.6)
+  };
+
+  // 과세표준 구간 이름표 (UI 표시용)
+  function bracketLabel(taxable) {
+    var t = Math.max(0, num(taxable, 0));
+    var names = [
+      '6% 구간 (1,400만 원 이하)',
+      '15% 구간 (1,400만~5,000만 원)',
+      '24% 구간 (5,000만~8,800만 원)',
+      '35% 구간 (8,800만~1억 5,000만 원)',
+      '38% 구간 (1억 5,000만~3억 원)',
+      '40% 구간 (3억~5억 원)',
+      '42% 구간 (5억~10억 원)',
+      '45% 구간 (10억 원 초과)'
+    ];
+    for (var i = 0; i < TAX_BRACKETS.length; i++) {
+      if (t <= TAX_BRACKETS[i].limit) { return names[i]; }
+    }
+    return names[names.length - 1];
+  }
+
+  /**
+   * calcIncomeTax(input)
+   * input: {
+   *   year: '2026' | '2027',              // 귀속 연도 (2026년 귀속 = 2027년 5월 신고)
+   *   incomeType: 'employee' | 'business' | 'freelance',
+   *   gross: 50000000,                    // employee: 총급여 / business·freelance: 연간 총수입(매출)
+   *   businessExpense: 20000000,          // business·freelance: 필요경비 (연간)
+   *   dependents: 0,                      // 부양가족 수 (본인 제외)
+   *   nationalPension: undefined,         // 국민연금 보험료 (연간). employee는 미입력 시 급여 기준 자동 계산
+   *   healthInsurance: 0,                 // 건강보험료 (연간, 특별소득공제)
+   *   otherDeductions: 0,                 // 기타 소득공제 (노란우산공제 등)
+   *   prepaidTax: null                    // 기납부세액 (지방소득세 포함, 연간). null이면 자동 추정
+   * }
+   * 계산 규칙:
+   *   employee: 소득금액 = 총급여 − 근로소득공제
+   *   business/freelance: 소득금액 = max(0, 총수입 − 필요경비)
+   *   과세표준 = max(0, 소득금액 − 기본공제(150만×(1+부양가족)) − 국민연금 − 건강보험료 − 기타)
+   *   산출세액 = 과세표준 × 세율 − 누진공제
+   *   세액공제 = 표준세액공제(근로 13만 / 사업 7만) + 근로소득세액공제(employee)
+   *   결정세액 = max(0, 산출세액 − 세액공제) · 지방소득세 = 결정세액 × 10%
+   *   기납부세액: freelance = 총수입 × 원천징수율(2026년 3.3% / 2027년 2.2%)
+   *               employee = 연말정산 원천징수 추정액 (calcSalary의 소득세 + 지방소득세)
+   *   정산액 = 기납부세액 − (결정세액 + 지방소득세)  → 양수 환급 / 음수 추가납부
+   */
+  function calcIncomeTax(input) {
+    input = input || {};
+    var year = input.year === '2027' ? '2027' : '2026';
+    var incomeType = (input.incomeType === 'business' || input.incomeType === 'freelance') ? input.incomeType : 'employee';
+    var isEmployee = incomeType === 'employee';
+
+    var gross = nonNeg(input.gross);
+    var dependents = Math.floor(nonNeg(input.dependents));
+    var healthInsurance = nonNeg(input.healthInsurance);
+    var otherDeductions = nonNeg(input.otherDeductions);
+
+    // 1) 소득금액
+    var earnedDeduction = 0;
+    var businessExpense = 0;
+    var incomeAmount = 0;
+    if (isEmployee) {
+      earnedDeduction = earnedIncomeDeduction(gross);
+      incomeAmount = Math.max(0, gross - earnedDeduction);
+      businessExpense = earnedDeduction;
+    } else {
+      businessExpense = Math.min(gross, nonNeg(input.businessExpense));
+      incomeAmount = Math.max(0, gross - businessExpense);
+    }
+
+    // 2) 국민연금 보험료 소득공제 — 근로자는 미입력 시 급여로 자동 추정 (calcSalary와 동일 기준)
+    var pensionAuto = false;
+    var nationalPension;
+    if (input.nationalPension === undefined || input.nationalPension === null || input.nationalPension === '') {
+      if (isEmployee) {
+        pensionAuto = true;
+        var monthlyTaxable = Math.min(gross / 12, INCOME_TAX.pensionCap);
+        if (monthlyTaxable < INCOME_TAX.pensionFloor) { monthlyTaxable = INCOME_TAX.pensionFloor; }
+        nationalPension = gross > 0 ? floor10(monthlyTaxable * INCOME_TAX.pensionRate[year]) * 12 : 0;
+      } else {
+        nationalPension = 0;
+      }
+    } else {
+      nationalPension = nonNeg(input.nationalPension);
+    }
+
+    // 3) 종합소득공제 → 과세표준
+    var basicDeduction = INCOME_TAX.basicDeductionPerPerson * (1 + dependents);
+    var totalDeduction = basicDeduction + nationalPension + healthInsurance + otherDeductions;
+    var taxableBase = Math.max(0, incomeAmount - totalDeduction);
+
+    // 4) 산출세액
+    var computedTax = roundWon(bracketTax(taxableBase));
+    var marginalRate = bracketRate(taxableBase);
+
+    // 5) 세액공제
+    var standardCredit = isEmployee ? INCOME_TAX.standardCreditWithWork : INCOME_TAX.standardCreditBusiness;
+    var workCredit = 0;
+    if (isEmployee && computedTax > 0) {
+      workCredit = roundWon(Math.min(calcWorkTaxCredit(computedTax), workTaxCreditLimit(gross)));
+    }
+    var totalCredit = Math.min(computedTax, standardCredit + workCredit);
+    var decisionTax = Math.max(0, computedTax - totalCredit);            // 결정세액 (국세)
+    var localTax = roundWon(decisionTax * INCOME_TAX.localTaxRate);       // 개인지방소득세
+    var totalDecision = decisionTax + localTax;
+
+    // 6) 기납부세액
+    var withholdingRate = INCOME_TAX.withholding[year].total;
+    var prepaidSource = 'manual';
+    var prepaid;
+    if (input.prepaidTax !== undefined && input.prepaidTax !== null && input.prepaidTax !== '') {
+      prepaid = nonNeg(input.prepaidTax);
+    } else if (incomeType === 'freelance') {
+      prepaid = roundWon(gross * withholdingRate);
+      prepaidSource = 'withholding';
+    } else if (isEmployee) {
+      var sal = calcSalary({ year: year, annualSalary: gross, nontaxable: 0, dependents: dependents });
+      prepaid = sal.incomeTax + sal.localTax;
+      prepaidSource = 'salary';
+    } else {
+      prepaid = 0;
+      prepaidSource = 'none';
+    }
+
+    var settlement = prepaid - totalDecision; // 양수 = 환급, 음수 = 추가납부
+    var refund = settlement > 0 ? settlement : 0;
+    var additional = settlement < 0 ? -settlement : 0;
+
+    return {
+      year: year,
+      incomeType: incomeType,
+      gross: roundWon(gross),
+      dependents: dependents,
+      // 소득금액 산정
+      earnedDeduction: roundWon(earnedDeduction),
+      businessExpense: roundWon(businessExpense),
+      incomeAmount: roundWon(incomeAmount),
+      // 소득공제
+      basicDeduction: roundWon(basicDeduction),
+      nationalPension: roundWon(nationalPension),
+      pensionAuto: pensionAuto,
+      healthInsurance: roundWon(healthInsurance),
+      otherDeductions: roundWon(otherDeductions),
+      totalDeduction: roundWon(totalDeduction),
+      taxableBase: roundWon(taxableBase),
+      // 세액
+      computedTax: computedTax,
+      marginalRate: marginalRate,
+      bracketLabel: bracketLabel(taxableBase),
+      standardCredit: standardCredit,
+      workCredit: workCredit,
+      totalCredit: roundWon(totalCredit),
+      decisionTax: decisionTax,
+      localTax: localTax,
+      totalDecision: totalDecision,
+      // 기납부·정산
+      withholdingRate: withholdingRate,
+      prepaid: roundWon(prepaid),
+      prepaidSource: prepaidSource,
+      settlement: roundWon(settlement),
+      refund: roundWon(refund),
+      additional: roundWon(additional),
+      effectiveRate: gross > 0 ? totalDecision / gross : 0,
+      dependentIncomeLimit: INCOME_TAX.dependentIncomeLimit[year]
+    };
+  }
+
+  /* =====================================================================
+   * 14. 전월세 전환율·적정 보증금 계산기
+   *    - 근거: 주택임대차보호법 §7의2, 같은 법 시행령 §9
+   *      월세 전환 상한 = min(연 10%, 한국은행 기준금리 + 연 2%p)
+   *    - 한국은행 기준금리 2026.11.26~ 연 3.25% → 법정 상한 연 5.25%
+   *    - 전월세 전환율(%) = 월세 × 12 ÷ (전세보증금 − 월세보증금) × 100
+   *    - 월세 상한 = (전세보증금 − 남길 보증금) × 상한 전환율 ÷ 12
+   * ===================================================================== */
+
+  var JEONSE = {
+    baseRate: 0.0325,        // 한국은행 기준금리 (2026.11.26 인상, 연 3.25%)
+    legalAddRate: 0.02,      // 시행령 §9 제2항: 기준금리 + 연 2%p
+    legalMaxRate: 0.10,      // 시행령 §9 제1항: 연 10%
+    defaultLoanRate: 0.0477, // HF 보증 전세대출 평균 금리 (2026년 11월 취급분, 은행연합회 공시)
+    defaultLoanRatio: 0.80   // HF 일반전세자금보증 보증비율 (수도권·규제지역 80%)
+  };
+
+  // 법정 월차임 전환율 상한 = min(10%, 기준금리 + 2%p)
+  function jeonseLegalCap(baseRate) {
+    var base = baseRate === undefined || baseRate === null || baseRate === '' ? JEONSE.baseRate : nonNeg(baseRate);
+    if (base > 1) { base = base / 100; }
+    var cap = base + JEONSE.legalAddRate;
+    return cap < JEONSE.legalMaxRate ? cap : JEONSE.legalMaxRate;
+  }
+
+  /**
+   * calcJeonse(input)
+   * input: {
+   *   mode: 'evaluate' | 'toMonthly' | 'toDeposit',
+   *   jeonseDeposit: 300000000,   // 전세보증금 (전세 시세)
+   *   deposit: 50000000,          // 월세(반전세) 보증금
+   *   monthlyRent: 1000000,       // 월세 (evaluate 모드에서 입력)
+   *   conversionRate: 0.0525,     // 적용 전환율 (소수). 0/미입력이면 법정 상한
+   *   baseRate: 0.0325,           // 계약일 한국은행 기준금리 (소수)
+   *   loanRate: 0.0477,           // 전세대출 금리 (소수)
+   *   loanRatio: 0.8              // 전세대출 비율 (추가 보증금 대비)
+   * }
+   * 계산 규칙:
+   *   evaluate: 전환율 = 월세 × 12 ÷ (전세 − 보증금) → 법정 상한 초과 여부 판정
+   *   toMonthly: 월세 = (전세 − 보증금) × 적용 전환율 ÷ 12
+   *   toDeposit: 보증금 = 전세 − 월세 × 12 ÷ 적용 전환율
+   *   대출이자 비교: 전세대출 = (전세 − 보증금) × 대출비율 × 대출금리 ÷ 12 vs 월세
+   */
+  function calcJeonse(input) {
+    input = input || {};
+    var mode = (input.mode === 'toMonthly' || input.mode === 'toDeposit') ? input.mode : 'evaluate';
+    var jeonseDeposit = nonNeg(input.jeonseDeposit);
+    var depositIn = nonNeg(input.deposit);
+    var monthlyIn = nonNeg(input.monthlyRent);
+
+    var baseRate = nonNeg(input.baseRate);
+    if (input.baseRate === undefined || input.baseRate === null || input.baseRate === '') { baseRate = JEONSE.baseRate; }
+    if (baseRate > 1) { baseRate = baseRate / 100; }
+    var legalCap = jeonseLegalCap(baseRate);
+
+    var conversionRate = nonNeg(input.conversionRate);
+    if (conversionRate > 1) { conversionRate = conversionRate / 100; }
+    var rateUsed = conversionRate > 0 ? conversionRate : legalCap;
+
+    var loanRate = nonNeg(input.loanRate);
+    if (input.loanRate === undefined || input.loanRate === null || input.loanRate === '') { loanRate = JEONSE.defaultLoanRate; }
+    if (loanRate > 1) { loanRate = loanRate / 100; }
+    var loanRatio = nonNeg(input.loanRatio);
+    if (input.loanRatio === undefined || input.loanRatio === null || input.loanRatio === '') { loanRatio = JEONSE.defaultLoanRatio; }
+    if (loanRatio > 1) { loanRatio = loanRatio / 100; }
+    if (loanRatio > 1) { loanRatio = 1; }
+
+    var validBase = jeonseDeposit > 0;
+    var deposit = depositIn;
+    var monthlyRent = monthlyIn;
+    var diffDeposit = Math.max(0, jeonseDeposit - depositIn);
+
+    if (mode === 'toMonthly') {
+      // 보증금 → 월세
+      monthlyRent = diffDeposit * rateUsed / 12;
+    } else if (mode === 'toDeposit') {
+      // 월세 → 보증금 (전환율 0이면 계산 불가)
+      if (rateUsed > 0) {
+        deposit = jeonseDeposit - (monthlyIn * 12) / rateUsed;
+        if (deposit < 0) { deposit = 0; }
+      } else {
+        deposit = jeonseDeposit;
+      }
+      monthlyRent = monthlyIn;
+    }
+    diffDeposit = Math.max(0, jeonseDeposit - deposit);
+
+    // 적용 조건의 전환율
+    var computedRate = (diffDeposit > 0 && monthlyRent > 0) ? (monthlyRent * 12) / diffDeposit : 0;
+    var rateShown = mode === 'evaluate' ? computedRate : rateUsed;
+    var overCap = rateShown > legalCap + 1e-9;
+    var capGapPp = (rateShown - legalCap) * 100;
+
+    // 법정 상한 기준 적정 월세·적정 보증금
+    var monthlyAtCap = diffDeposit * legalCap / 12;
+    var depositAtCap = (monthlyRent > 0 && legalCap > 0) ? Math.max(0, jeonseDeposit - (monthlyRent * 12) / legalCap) : jeonseDeposit;
+    var excessMonthly = monthlyRent > monthlyAtCap ? monthlyRent - monthlyAtCap : 0;
+
+    // 전세대출 이자 비교 (월세보증금 → 전세보증금으로 올리기 위해 추가로 빌리는 금액 기준)
+    var incrementalDeposit = diffDeposit;
+    var loanAmount = incrementalDeposit * loanRatio;
+    var ownMoney = incrementalDeposit - loanAmount;
+    var loanInterestMonthly = loanAmount * loanRate / 12;
+    var loanInterestAnnual = loanAmount * loanRate;
+    var monthlyRentAnnual = monthlyRent * 12;
+    var monthlyDifference = monthlyRent - loanInterestMonthly; // 양수 = 전세대출 이자가 월세보다 적음(전세 유리)
+    var annualDifference = monthlyRentAnnual - loanInterestAnnual;
+    var verdict = 'same';
+    if (monthlyDifference > 0.5) { verdict = 'jeonse'; }
+    else if (monthlyDifference < -0.5) { verdict = 'monthly'; }
+
+    return {
+      mode: mode,
+      valid: validBase && (mode !== 'evaluate' || (diffDeposit > 0 && monthlyIn > 0)),
+      jeonseDeposit: roundWon(jeonseDeposit),
+      deposit: roundWon(deposit),
+      monthlyRent: roundWon(monthlyRent),
+      diffDeposit: roundWon(diffDeposit),
+      baseRate: baseRate,
+      legalCap: legalCap,
+      conversionRate: rateUsed,
+      computedRate: computedRate,
+      rateShown: rateShown,
+      overCap: overCap,
+      capGapPp: capGapPp,
+      monthlyAtCap: roundWon(monthlyAtCap),
+      depositAtCap: roundWon(depositAtCap),
+      excessMonthly: roundWon(excessMonthly),
+      // 대출이자 비교
+      loanRate: loanRate,
+      loanRatio: loanRatio,
+      loanAmount: roundWon(loanAmount),
+      ownMoney: roundWon(ownMoney),
+      loanInterestMonthly: roundWon(loanInterestMonthly),
+      loanInterestAnnual: roundWon(loanInterestAnnual),
+      monthlyRentAnnual: roundWon(monthlyRentAnnual),
+      monthlyDifference: roundWon(monthlyDifference),
+      annualDifference: roundWon(annualDifference),
+      verdict: verdict
+    };
+  }
+
+  /* =====================================================================
+   * 15. 4대보험(국민연금·건강·장기요양·고용·산재) 부담금 계산기 (2026 / 2027)
+   *    - 국민연금: 2026년 9.5%(각 4.75%) → 2027년 10.0%(각 5.0%) [국민연금법 부칙 제4조]
+   *      기준소득월액 상한 659만 원·하한 41만 원 (2026.7~2027.6)
+   *    - 건강보험: 7.19%(각 3.595%) 2026·2027 동결 [건정심 2026.9.8]
+   *    - 장기요양: 2026년 0.9448%(건보료의 13.14%) → 2027년 0.9994%(건보료의 13.90%)
+   *      [노인장기요양보험법 시행령 §4, 2026.12.22 국무회의 의결]
+   *    - 고용보험(실업급여): 2026년 1.8%(각 0.9%) → 2027년 2.0%(각 1.0%) 인상안 [시행령 공포 전]
+   *    - 고용안정·직업능력개발: 사업주만 0.25% / 0.45% / 0.65% / 0.85% [보험료징수법 시행령 §12]
+   *    - 산재보험: 사업주 전액, 업종별 요율 + 출퇴근재해 0.6‰ [고용노동부고시 제2025-91호, 2026년]
+   * ===================================================================== */
+
+  var INSURANCE_PROFILES = {
+    '2026': {
+      year: '2026',
+      pension: 0.0475,
+      health: 0.03595,
+      ltc: 0.004724,
+      ltcRatioOfHealth: 0.1314,
+      employment: 0.0090,
+      employmentLabel: '2026년 1.8%의 절반'
+    },
+    '2027': {
+      year: '2027',
+      pension: 0.0500,
+      health: 0.03595,
+      ltc: 0.004997,
+      ltcRatioOfHealth: 0.1390,
+      employment: 0.0100,
+      employmentLabel: '인상안(2.0%) 반영 · 시행령 공포 전'
+    }
+  };
+
+  var INSURANCE = {
+    pensionCap: 6590000,
+    pensionFloor: 410000,
+    stabilityRates: {
+      under150: 0.0025,
+      priority150: 0.0045,
+      under1000: 0.0065,
+      over1000: 0.0085
+    },
+    stabilityNames: {
+      under150: '상시근로자 150인 미만',
+      priority150: '150인 이상 우선지원대상기업',
+      under1000: '150인 이상 ~ 1,000인 미만',
+      over1000: '1,000인 이상·국가·지방자치단체'
+    },
+    commutePermille: 0.6, // 출퇴근재해 요율 (전 업종 공통, 2026년 고시)
+    industries: [
+      { key: 'average',       name: '전체 평균',                    permille: 14.1, commute: true },
+      { key: 'finance',       name: '금융 및 보험업',                permille: 5 },
+      { key: 'prof',          name: '전문·보건·교육·여가 서비스업',  permille: 6 },
+      { key: 'electronics',   name: '전기기계·전자제품 제조업',      permille: 6 },
+      { key: 'realty',        name: '부동산 및 임대업',              permille: 7 },
+      { key: 'retail',        name: '도소매·음식·숙박업',            permille: 8 },
+      { key: 'facility',      name: '시설관리 및 사업지원 서비스업', permille: 8 },
+      { key: 'other',         name: '기타의 각종사업',               permille: 8 },
+      { key: 'publish',       name: '출판·인쇄·제본업',              permille: 9 },
+      { key: 'telecom',       name: '통신업',                       permille: 9 },
+      { key: 'food',          name: '식료품 제조업',                 permille: 16 },
+      { key: 'transport',     name: '육상 및 수상운수업',            permille: 18 },
+      { key: 'construction',  name: '건설업',                       permille: 35 },
+      { key: 'custom',        name: '직접 입력 (%)',                 permille: 0 }
+    ]
+  };
+
+  function getIndustry(key) {
+    for (var i = 0; i < INSURANCE.industries.length; i++) {
+      if (INSURANCE.industries[i].key === key) { return INSURANCE.industries[i]; }
+    }
+    return INSURANCE.industries[0];
+  }
+
+  /**
+   * calcInsurance(input)
+   * input: {
+   *   year: '2026' | '2027',
+   *   monthlySalary: 3000000,   // 세전 월 급여 (비과세 포함)
+   *   nontaxable: 0,            // 월 비과세액 (예: 식대 20만)
+   *   companySize: 'under150' | 'priority150' | 'under1000' | 'over1000',
+   *   industry: 'prof' | ... | 'custom' | 'average',
+   *   industryRate: 0.0147      // custom일 때 연 산재보험료율 (소수)
+   * }
+   * 계산 규칙:
+   *   보수월액 = 월 급여 − 월 비과세액
+   *   국민연금 = floor10( clamp(보수월액, 41만, 659만) × 요율 ) [근로자·사업주 각각]
+   *   건강보험 = floor10( 보수월액 × 3.595% )
+   *   장기요양 = floor10( 건강보험료 × (0.9448/7.19 또는 0.9994/7.19) )
+   *   고용보험(실업급여) = floor10( 보수월액 × 0.9% / 1.0% )
+   *   고용안정·직업능력개발 = floor10( 보수월액 × 규모별 0.25~0.85% ) [사업주만]
+   *   산재보험 = floor10( 보수월액 × (업종 ‰ + 출퇴근 0.6‰) ÷ 1000 ) [사업주만]
+   */
+  function calcInsurance(input) {
+    input = input || {};
+    var year = input.year === '2027' ? '2027' : '2026';
+    var p = INSURANCE_PROFILES[year];
+
+    var monthlySalary = nonNeg(input.monthlySalary);
+    var nontaxable = Math.min(nonNeg(input.nontaxable), monthlySalary);
+    var monthlyBase = Math.max(0, monthlySalary - nontaxable);
+
+    var companySize = INSURANCE.stabilityRates[input.companySize] ? input.companySize : 'under150';
+    var stabilityRate = INSURANCE.stabilityRates[companySize];
+
+    var industry = getIndustry(input.industry || 'average');
+    var industryRate;
+    if (industry.key === 'custom') {
+      industryRate = nonNeg(input.industryRate);
+      if (industryRate > 1) { industryRate = industryRate / 100; }
+    } else {
+      var permille = industry.permille + (industry.commute === false ? 0 : INSURANCE.commutePermille);
+      industryRate = permille / 1000;
+    }
+
+    var hasSalary = monthlyBase > 0;
+    var pensionBase = monthlyBase;
+    if (pensionBase > 0) {
+      if (pensionBase < INSURANCE.pensionFloor) { pensionBase = INSURANCE.pensionFloor; }
+      if (pensionBase > INSURANCE.pensionCap) { pensionBase = INSURANCE.pensionCap; }
+    }
+
+    var wPension = hasSalary ? floor10(pensionBase * p.pension) : 0;
+    var wHealth = hasSalary ? floor10(monthlyBase * p.health) : 0;
+    var wLtc = hasSalary ? floor10(wHealth * p.ltcRatioOfHealth) : 0;
+    var wEmployment = hasSalary ? floor10(monthlyBase * p.employment) : 0;
+    var workerTotal = wPension + wHealth + wLtc + wEmployment;
+
+    var ePension = wPension;
+    var eHealth = wHealth;
+    var eLtc = wLtc;
+    var eEmployment = wEmployment;
+    var eStability = hasSalary ? floor10(monthlyBase * stabilityRate) : 0;
+    var eIndustrial = hasSalary ? floor10(monthlyBase * industryRate) : 0;
+    var employerTotal = ePension + eHealth + eLtc + eEmployment + eStability + eIndustrial;
+
+    var monthlyTotalCost = monthlySalary + employerTotal;
+    var netAfterInsurance = monthlySalary - workerTotal;
+
+    return {
+      year: year,
+      monthlySalary: roundWon(monthlySalary),
+      nontaxable: roundWon(nontaxable),
+      monthlyBase: roundWon(monthlyBase),
+      pensionBase: roundWon(pensionBase),
+      companySize: companySize,
+      companySizeName: INSURANCE.stabilityNames[companySize],
+      stabilityRate: stabilityRate,
+      industry: industry.key,
+      industryName: industry.name,
+      industryRate: industryRate,
+      rates: {
+        pension: p.pension,
+        health: p.health,
+        ltc: p.ltc,
+        ltcRatioOfHealth: p.ltcRatioOfHealth,
+        employment: p.employment,
+        employmentLabel: p.employmentLabel
+      },
+      // 근로자 부담 (월)
+      worker: {
+        pension: wPension,
+        health: wHealth,
+        ltc: wLtc,
+        employment: wEmployment,
+        total: workerTotal
+      },
+      // 사업주 부담 (월)
+      employer: {
+        pension: ePension,
+        health: eHealth,
+        ltc: eLtc,
+        employment: eEmployment,
+        stability: eStability,
+        industrial: eIndustrial,
+        total: employerTotal
+      },
+      totalBoth: workerTotal + employerTotal,
+      monthlyTotalCost: roundWon(monthlyTotalCost),   // 급여 + 사업주 부담
+      netAfterInsurance: roundWon(netAfterInsurance), // 급여 − 근로자 부담 (세금 제외)
+      // 연간 환산
+      annual: {
+        workerTotal: workerTotal * 12,
+        employerTotal: employerTotal * 12,
+        totalBoth: (workerTotal + employerTotal) * 12,
+        totalCost: roundWon(monthlyTotalCost) * 12
+      },
+      employerBurdenRate: monthlySalary > 0 ? employerTotal / monthlySalary : 0
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -1581,6 +2111,10 @@
     UNEMPLOYMENT: UNEMPLOYMENT,
     REFINANCE: REFINANCE,
     YEAREND2027: YEAREND2027,
+    INCOME_TAX: INCOME_TAX,
+    JEONSE: JEONSE,
+    INSURANCE: INSURANCE,
+    INSURANCE_PROFILES: INSURANCE_PROFILES,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -1598,6 +2132,9 @@
     calcUnemployment: calcUnemployment,
     calcRefinance: calcRefinance,
     calcYearEnd2027: calcYearEnd2027,
+    calcIncomeTax: calcIncomeTax,
+    calcJeonse: calcJeonse,
+    calcInsurance: calcInsurance,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -1605,6 +2142,9 @@
     housingDependentsScore: housingDependentsScore,
     housingAccountScore: housingAccountScore,
     giftBracket: giftBracket,
+    bracketLabel: bracketLabel,
+    jeonseLegalCap: jeonseLegalCap,
+    getIndustry: getIndustry,
     earnedIncomeDeduction: earnedIncomeDeduction,
     bracketTax: bracketTax,
     bracketRate: bracketRate,

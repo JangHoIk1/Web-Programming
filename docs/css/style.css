@@ -167,11 +167,11 @@ ul, ol { margin: 0; padding: 0; }
   white-space: nowrap;
   flex-shrink: 0;
   scroll-snap-align: start;
-  padding: 8px 10px;
+  padding: 8px 4px;
   border-radius: 9px;
   color: var(--ink-2);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12.5px;
 }
 .main-nav a:hover { background: var(--primary-soft); color: var(--primary-dark); text-decoration: none; }
 
@@ -598,6 +598,7 @@ input:focus, select:focus {
 .rows .row:last-child { border-bottom: 0; }
 .rows dt { color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .rows dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.rows dd.wrap { white-space: normal; text-align: right; max-width: 62%; }
 .rows .row-minus dd { color: var(--ink-2); }
 .rows .row-total { border-top: 2px solid var(--line-strong); border-bottom: 0; margin-top: 2px; padding-top: 9px; font-weight: 800; }
 .rows .row-total dt, .rows .row-total dd { color: var(--ink); font-weight: 800; font-size: 14.5px; }

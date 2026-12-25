@@ -1371,6 +1371,431 @@
   }
 
   /* =====================================================================
+   * 13. 종합소득세 간이 계산기 (2026·2027년 귀속)
+   * ===================================================================== */
+  var IT_TYPE_LABEL = { employee: '근로', business: '사업', freelance: '프리랜서' };
+
+  function readIncomeTaxInput() {
+    var yEl = qs('input[name="it-year"]:checked');
+    var tEl = qs('input[name="it-type"]:checked');
+    var pensionRaw = $('it-pension') ? $('it-pension').value : '';
+    var prepaidRaw = $('it-prepaid') ? $('it-prepaid').value : '';
+    return {
+      year: yEl ? yEl.value : '2026',
+      incomeType: tEl ? tEl.value : 'employee',
+      gross: numVal($('it-gross')),
+      businessExpense: numVal($('it-expense')),
+      dependents: Math.max(0, Math.floor(numVal($('it-dependents')) || 0)),
+      nationalPension: String(pensionRaw).replace(/[^0-9]/g, '') === '' ? undefined : numVal($('it-pension')),
+      healthInsurance: numVal($('it-health')),
+      otherDeductions: numVal($('it-other')),
+      prepaidTax: String(prepaidRaw).replace(/[^0-9]/g, '') === '' ? null : numVal($('it-prepaid'))
+    };
+  }
+
+  function updateIncomeTax() {
+    var input = readIncomeTaxInput();
+    var r = E.calcIncomeTax(input);
+    var isEmp = r.incomeType === 'employee';
+
+    // 유형별 입력칸 표시
+    if ($('it-expense-wrap')) { $('it-expense-wrap').hidden = isEmp; }
+    if ($('it-expense-quick')) { $('it-expense-quick').hidden = isEmp; }
+    if ($('it-gross-label')) {
+      text($('it-gross-label'), isEmp ? '총급여 (연간, 원)' : (r.incomeType === 'freelance' ? '연간 수입금액 (3.3% 원처징수 전, 원)' : '연간 총수입금액 (원)'));
+    }
+    if ($('it-expense-dt')) {
+      text($('it-expense-dt'), isEmp ? '근로소득공제' : '필요경비');
+    }
+    if ($('it-pension-hint')) {
+      text($('it-pension-hint'), isEmp
+        ? '비워 두면 총급여 기준으로 근로자 국민연금 보험료를 자동 반영합니다'
+        : '지역가입자·사업장가입자로 본인이 납부한 국민연금 보험료 (전액 소득공제)');
+    }
+    if ($('it-prepaid-hint')) {
+      text($('it-prepaid-hint'), r.incomeType === 'freelance'
+        ? ('비워 두면 수입금액 × ' + (r.withholdingRate * 100).toFixed(1) + '% 원처징수 자동 반영 · 의료보건·보험모집인 등은 3.3% 직접 입력')
+        : (isEmp ? '비워 두면 연말정산 원천징수(소득세+지방소득세) 추정액을 자동 반영' : '비워 두면 0원 (중간예납했다면 납부한 세액 입력)'));
+    }
+
+    text($('it-badge'), IT_TYPE_LABEL[r.incomeType] + ' · ' + r.year + '년 귀속 · ' + r.bracketLabel);
+
+    // 안내/경고
+    var alertEl = $('it-alert');
+    if (r.gross <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = isEmp ? '총급여를 1원 이상 입력하세요.' : '연간 총수입금액을 1원 이상 입력하세요.';
+    } else if (r.settlement > 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = '환급 예상 — 미리 낸 세금 ' + won(r.prepaid) + '이(가) 총 결정세액 ' + won(r.totalDecision) + '보다 많아 약 ' + won(r.refund) + '을(를) 돌려받습니다.';
+    } else if (r.settlement < 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '추가납부 예상 — 미리 낸 세금 ' + won(r.prepaid) + '보다 총 결정세액이 ' + won(r.additional) + ' 더 많습니다. 5월 신고 기한 안에 납부하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // KPI
+    var settleEl = $('res-it-settlement');
+    if (r.gross <= 0) {
+      settleEl.textContent = '—';
+      settleEl.className = 'kpi-value';
+      text($('res-it-settlement-sub'), '금액을 입력하세요');
+    } else if (r.settlement > 0) {
+      settleEl.textContent = wonSigned(r.refund);
+      settleEl.className = 'kpi-value pos';
+      text($('res-it-settlement-sub'), '예상 환급액 (기납부세액 − 총 결정세액)');
+    } else if (r.settlement < 0) {
+      settleEl.textContent = '−' + won(r.additional);
+      settleEl.className = 'kpi-value negative';
+      text($('res-it-settlement-sub'), '예상 추가납부액 (총 결정세액 − 기납부세액)');
+    } else {
+      settleEl.textContent = '0원';
+      settleEl.className = 'kpi-value';
+      text($('res-it-settlement-sub'), '낼 세금도 돌려받을 세금도 없습니다');
+    }
+    text($('res-it-total-decision'), won(r.totalDecision));
+    text($('res-it-total-decision-sub'), '결정세액 ' + won(r.decisionTax) + ' + 지방소득세 ' + won(r.localTax));
+    text($('res-it-computed'), won(r.computedTax));
+    text($('res-it-computed-sub'), '과세표준 ' + won(r.taxableBase) + ' × ' + pct(r.marginalRate, 0) + ' − 누진공제');
+    text($('res-it-prepaid'), won(r.prepaid));
+    if (r.prepaidSource === 'withholding') {
+      text($('res-it-prepaid-sub'), '원처징수 ' + pct(r.withholdingRate, 1) + ' 자동 추정');
+    } else if (r.prepaidSource === 'salary') {
+      text($('res-it-prepaid-sub'), '근로소득 원처징수(연말정산) 추정액');
+    } else if (r.prepaidSource === 'manual') {
+      text($('res-it-prepaid-sub'), '직접 입력한 기납부세액');
+    } else {
+      text($('res-it-prepaid-sub'), '기납부세액 없음');
+    }
+
+    // 상세
+    text($('res-it-gross'), won(r.gross));
+    text($('res-it-earned'), '−' + won(r.businessExpense));
+    text($('res-it-income'), won(r.incomeAmount));
+    text($('res-it-basic'), '−' + won(r.basicDeduction) + ' (1명당 150만 원 × ' + (1 + r.dependents) + '명)');
+    text($('res-it-pension'), '−' + won(r.nationalPension) + (r.pensionAuto ? ' (자동 추정)' : ''));
+    text($('res-it-health'), '−' + won(r.healthInsurance));
+    text($('res-it-other'), '−' + won(r.otherDeductions));
+    text($('res-it-total-ded'), won(r.totalDeduction));
+    text($('res-it-taxable'), won(r.taxableBase));
+    text($('res-it-rate'), r.bracketLabel + ' · 한계세율 ' + pct(r.marginalRate, 0));
+    text($('res-it-computed2'), won(r.computedTax));
+    text($('res-it-std'), '−' + won(r.standardCredit));
+    text($('res-it-work'), isEmp ? ('−' + won(r.workCredit)) : '0원 (근로소득 없음)');
+    text($('res-it-credit-total'), won(r.totalCredit));
+    text($('res-it-decision'), won(r.decisionTax));
+    text($('res-it-local'), won(r.localTax));
+    text($('res-it-total2'), won(r.totalDecision));
+    text($('res-it-prepaid2'), won(r.prepaid));
+    text($('res-it-settlement2'), r.settlement > 0 ? ('환급 ' + won(r.refund)) : (r.settlement < 0 ? ('추가납부 ' + won(r.additional)) : '0원'));
+    text($('res-it-effective'), pct(r.effectiveRate, 2) + ' (총 결정세액 ÷ 총수입)');
+  }
+
+  function initIncomeTax() {
+    var form = $('tax2027-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateIncomeTax);
+    form.addEventListener('change', updateIncomeTax);
+    qsa('.quick-btn[data-it-gross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-it-gross'));
+        $('it-gross').value = Number(v).toLocaleString('ko-KR');
+        updateIncomeTax();
+      });
+    });
+    qsa('.quick-btn[data-it-exp-pct]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pctv = parseFloat(btn.getAttribute('data-it-exp-pct'));
+        var gross = numVal($('it-gross'));
+        $('it-expense').value = Math.round(gross * pctv / 100).toLocaleString('ko-KR');
+        updateIncomeTax();
+      });
+    });
+    updateIncomeTax();
+  }
+
+  /* =====================================================================
+   * 14. 전월세 전환율·적정 보증금 계산기
+   * ===================================================================== */
+  function readJeonseInput() {
+    var mEl = qs('input[name="je-mode"]:checked');
+    var rateRaw = $('je-rate') ? $('je-rate').value : '';
+    var baseRaw = $('je-base') ? $('je-base').value : '';
+    return {
+      mode: mEl ? mEl.value : 'evaluate',
+      jeonseDeposit: numVal($('je-jeonse')),
+      deposit: numVal($('je-deposit')),
+      monthlyRent: numVal($('je-rent')),
+      conversionRate: String(rateRaw).replace(/[^0-9.]/g, '') === '' ? 0 : numVal($('je-rate')) / 100,
+      baseRate: String(baseRaw).replace(/[^0-9.]/g, '') === '' ? undefined : numVal($('je-base')) / 100,
+      loanRate: numVal($('je-loan-rate')) / 100,
+      loanRatio: numVal($('je-loan-ratio')) / 100
+    };
+  }
+
+  function updateJeonse() {
+    var input = readJeonseInput();
+    var r = E.calcJeonse(input);
+    var modeLabel = r.mode === 'toMonthly' ? '보증금 → 월세' : (r.mode === 'toDeposit' ? '월세 → 보증금' : '전환율 평가');
+
+    // 모드별 입력칸 표시
+    if ($('je-deposit-wrap')) { $('je-deposit-wrap').hidden = r.mode === 'toDeposit'; }
+    if ($('je-rent-wrap')) { $('je-rent-wrap').hidden = r.mode === 'toMonthly'; }
+    if ($('je-rate-wrap')) { $('je-rate-wrap').hidden = r.mode === 'evaluate'; }
+
+    text($('je-badge'), modeLabel + ' · ' + pct(r.rateShown, 2) + (r.overCap ? ' (법정 상한 초과)' : ' (상한 이내)'));
+
+    var alertEl = $('je-alert');
+    if (r.jeonseDeposit <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '전세보증금을 1원 이상 입력하세요.';
+    } else if (r.mode === 'evaluate' && (r.diffDeposit <= 0 || r.monthlyRent <= 0)) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '전세보증금보다 낮은 월세 보증금과 월세를 입력해야 전환율을 계산할 수 있습니다.';
+    } else if (r.overCap) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '법정 전월세 전환율 상한(' + pct(r.legalCap, 2) + ') 초과 — 적용 전환율이 ' + pct(r.rateShown, 2) + '로 ' + (Math.round(r.capGapPp * 100) / 100) + '%p 높습니다. 법정 상한 기준 월세는 ' + won(r.monthlyAtCap) + '이며, 현재 월세는 ' + won(r.excessMonthly) + ' 초과합니다.';
+    } else if (r.mode === 'toMonthly') {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = '적용 전환율 ' + pct(r.rateShown, 2) + ' 기준 월세는 ' + won(r.monthlyRent) + '입니다. (법정 상한 ' + pct(r.legalCap, 2) + ' 기준 ' + won(r.monthlyAtCap) + ')';
+    } else if (r.mode === 'toDeposit') {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = '적용 전환율 ' + pct(r.rateShown, 2) + ' 기준 적정 보증금은 ' + won(r.deposit) + '입니다. (법정 상한 ' + pct(r.legalCap, 2) + ' 기준 ' + won(r.depositAtCap) + ')';
+    } else {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = '법정 전월세 전환율 상한(' + pct(r.legalCap, 2) + ') 이내입니다. 이 조건의 전환율은 ' + pct(r.rateShown, 2) + '로, 상한까지 ' + won(r.monthlyAtCap - r.monthlyRent > 0 ? r.monthlyAtCap - r.monthlyRent : 0) + '/월 여지가 있습니다.';
+    }
+
+    // KPI
+    var rateEl = $('res-je-rate');
+    rateEl.textContent = pct(r.rateShown, 2);
+    rateEl.className = 'kpi-value' + (r.overCap ? ' negative' : '');
+    text($('res-je-rate-sub'), '법정 상한 ' + pct(r.legalCap, 2) + ' (기준금리 ' + pct(r.baseRate, 2) + ' + 2%p)' + (r.overCap ? ' · ' + (Math.round(r.capGapPp * 100) / 100) + '%p 초과' : ' · 상한 이내'));
+
+    if ($('res-je-monthly-name')) { text($('res-je-monthly-name'), r.mode === 'toMonthly' ? '전환 월세 (적용 전환율)' : '법정 상한 기준 최대 월세'); }
+    if ($('res-je-deposit-name')) { text($('res-je-deposit-name'), r.mode === 'toDeposit' ? '전환 보증금 (적용 전환율)' : '법정 상한 기준 적정 보증금'); }
+
+    text($('res-je-monthly'), won(r.mode === 'toMonthly' ? r.monthlyRent : r.monthlyAtCap));
+    if (r.mode === 'toMonthly') {
+      text($('res-je-monthly-sub'), '적용 전환율 ' + pct(r.rateShown, 2) + ' · 법정 상한 기준 ' + won(r.monthlyAtCap));
+    } else if (r.excessMonthly > 0) {
+      text($('res-je-monthly-sub'), '현재 월세 ' + won(r.monthlyRent) + ' · ' + won(r.excessMonthly) + ' 초과');
+    } else {
+      text($('res-je-monthly-sub'), '현재 월세 ' + won(r.monthlyRent) + ' · 초과 없음');
+    }
+
+    text($('res-je-deposit'), won(r.mode === 'toDeposit' ? r.deposit : r.depositAtCap));
+    if (r.mode === 'toDeposit') {
+      text($('res-je-deposit-sub'), '적용 전환율 ' + pct(r.rateShown, 2) + ' 기준 · 법정 상한 기준 ' + won(r.depositAtCap));
+    } else {
+      text($('res-je-deposit-sub'), '법정 상한 기준 · 현재 보증금 ' + won(r.deposit));
+    }
+
+    text($('res-je-loan'), won(r.loanInterestMonthly));
+    var loanSub;
+    if (r.monthlyDifference > 0.5) {
+      loanSub = '전세대출 ' + shortWon(r.loanAmount) + ' × ' + pct(r.loanRate, 2) + ' ÷ 12 · 월세보다 ' + won(r.monthlyDifference) + ' 적음';
+    } else if (r.monthlyDifference < -0.5) {
+      loanSub = '전세대출 ' + shortWon(r.loanAmount) + ' × ' + pct(r.loanRate, 2) + ' ÷ 12 · 월세보다 ' + won(-r.monthlyDifference) + ' 많음';
+    } else {
+      loanSub = '전세대출 ' + shortWon(r.loanAmount) + ' × ' + pct(r.loanRate, 2) + ' ÷ 12';
+    }
+    text($('res-je-loan-sub'), loanSub);
+
+    // 상세
+    text($('res-je-jeonse'), won(r.jeonseDeposit));
+    text($('res-je-dep2'), won(r.deposit));
+    text($('res-je-diff'), won(r.diffDeposit));
+    text($('res-je-rent2'), won(r.monthlyRent));
+    text($('res-je-computed-rate'), pct(r.computedRate, 2));
+    text($('res-je-cap'), pct(r.legalCap, 2));
+    text($('res-je-base'), pct(r.baseRate, 2));
+    text($('res-je-monthly-cap'), won(r.monthlyAtCap));
+    text($('res-je-excess'), r.excessMonthly > 0 ? won(r.excessMonthly) : '0원');
+    text($('res-je-deposit-cap'), won(r.depositAtCap));
+    text($('res-je-loan-amount'), won(r.loanAmount) + ' (' + pct(r.loanRatio, 0) + ')');
+    text($('res-je-own'), won(r.ownMoney));
+    text($('res-je-loan-interest-m'), won(r.loanInterestMonthly));
+    text($('res-je-loan-interest-y'), won(r.loanInterestAnnual));
+    text($('res-je-rent-annual'), won(r.monthlyRentAnnual));
+    text($('res-je-diff-m'), (r.monthlyDifference >= 0 ? '월세 − 이자 = ' : '이자 − 월세 = ') + won(Math.abs(r.monthlyDifference)));
+    text($('res-je-diff-y'), (r.annualDifference >= 0 ? '월세 − 이자 = ' : '이자 − 월세 = ') + won(Math.abs(r.annualDifference)));
+    var vEl = $('res-je-verdict');
+    if (r.verdict === 'jeonse') {
+      vEl.textContent = '전세가 유리 — 전세대출 이자가 월세보다 월 ' + won(r.monthlyDifference) + ' (연 ' + won(r.annualDifference) + ') 적습니다.';
+    } else if (r.verdict === 'monthly') {
+      vEl.textContent = '월세가 유리 — 전세대출 이자가 월세보다 월 ' + won(-r.monthlyDifference) + ' (연 ' + won(-r.annualDifference) + ') 많습니다.';
+    } else {
+      vEl.textContent = '전세대출 이자와 월세가 거의 같습니다.';
+    }
+  }
+
+  function initJeonse() {
+    var form = $('jeonse-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateJeonse);
+    form.addEventListener('change', updateJeonse);
+    qsa('.quick-btn[data-je-jeonse]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-je-jeonse'));
+        $('je-jeonse').value = Number(v).toLocaleString('ko-KR');
+        updateJeonse();
+      });
+    });
+    qsa('.quick-btn[data-je-deposit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-je-deposit'));
+        $('je-deposit').value = Number(v).toLocaleString('ko-KR');
+        updateJeonse();
+      });
+    });
+    qsa('.quick-btn[data-je-rate]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('je-rate').value = btn.getAttribute('data-je-rate');
+        updateJeonse();
+      });
+    });
+    qsa('.quick-btn[data-je-rent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-je-rent'));
+        $('je-rent').value = Number(v).toLocaleString('ko-KR');
+        updateJeonse();
+      });
+    });
+    updateJeonse();
+  }
+
+  /* =====================================================================
+   * 15. 4대보험 부담금 계산기 (2026 / 2027)
+   * ===================================================================== */
+  function readInsuranceInput() {
+    var yEl = qs('input[name="ins-year"]:checked');
+    return {
+      year: yEl ? yEl.value : '2026',
+      monthlySalary: numVal($('ins-salary')),
+      nontaxable: numVal($('ins-nontaxable')),
+      companySize: $('ins-size') ? $('ins-size').value : 'under150',
+      industry: $('ins-industry') ? $('ins-industry').value : 'average',
+      industryRate: $('ins-industry-rate') ? numVal($('ins-industry-rate')) / 100 : 0
+    };
+  }
+
+  function updateInsurance() {
+    var input = readInsuranceInput();
+    var r = E.calcInsurance(input);
+    var otherYear = r.year === '2027' ? '2026' : '2027';
+    var cmpInput = {};
+    for (var k in input) { if (Object.prototype.hasOwnProperty.call(input, k)) { cmpInput[k] = input[k]; } }
+    cmpInput.year = otherYear;
+    var cmp = E.calcInsurance(cmpInput);
+
+    if ($('ins-industry-rate-wrap')) { $('ins-industry-rate-wrap').hidden = r.industry !== 'custom'; }
+
+    text($('ins-badge'), r.year + '년 · 보수월액 ' + won(r.monthlyBase) + ' · ' + (r.monthlyBase > 0 ? ('국민연금 ' + (r.rates.pension * 100).toFixed(2).replace(/\.?0+$/, '') + '%') : '금액 입력 필요'));
+
+    var alertEl = $('ins-alert');
+    if (r.monthlySalary <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '월 급여(세전)를 1원 이상 입력하세요.';
+    } else if (r.monthlyBase <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '비과세액이 월 급여보다 커서 보험료가 0원으로 계산됩니다.';
+    } else if (r.year === '2027' && r.rates.employment === 0.01) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '2027년 고용보험료율(실업급여 2.0%)은 2026.9 고용보험 개편방안(인상안) 기준입니다. 2026.12 기준 시행령 공포 전이므로 공포 시 1.8%로 스위치가 됩니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // KPI
+    text($('res-ins-worker'), won(r.worker.total));
+    text($('res-ins-worker-sub'), '급여의 ' + pct(r.monthlySalary > 0 ? r.worker.total / r.monthlySalary : 0, 2) + ' · 연 ' + won(r.annual.workerTotal));
+    text($('res-ins-employer'), won(r.employer.total));
+    text($('res-ins-employer-sub'), '급여의 ' + pct(r.employerBurdenRate, 2) + ' · 연 ' + won(r.annual.employerTotal));
+    text($('res-ins-cost'), won(r.monthlyTotalCost));
+    text($('res-ins-cost-sub'), '월 급여 ' + won(r.monthlySalary) + ' + 사업주 부담 · 연 ' + won(r.annual.totalCost));
+
+    // 2026 vs 2027 비교 (동일 급여·조건)
+    var diffEl = $('res-ins-diff');
+    var label = otherYear + '년 대비';
+    var wDiff = r.worker.total - cmp.worker.total;
+    var eDiff = r.employer.total - cmp.employer.total;
+    var wSigned = (wDiff > 0 ? '+' : (wDiff < 0 ? '−' : '')) + won(Math.abs(wDiff));
+    var eSigned = (eDiff > 0 ? '+' : (eDiff < 0 ? '−' : '')) + won(Math.abs(eDiff));
+    diffEl.textContent = (wDiff === 0 && eDiff === 0) ? '동일' : (wSigned + ' / ' + eSigned);
+    diffEl.className = 'kpi-value' + (wDiff > 0 ? ' negative' : '');
+    text($('res-ins-diff-sub'), otherYear + '년 대비 같은 급여 — 근로자 / 사업주 월 부담 차이 (' + (r.year === '2027' ? '2027년이 ' : '2026년이 ') + (wDiff + eDiff >= 0 ? '부담 큼' : '부담 적음') + ')');
+
+    // 급여명세서 내역 — 근로자
+    text($('res-ins-w-pension'), '−' + won(r.worker.pension));
+    text($('res-ins-w-health'), '−' + won(r.worker.health));
+    text($('res-ins-w-ltc'), '−' + won(r.worker.ltc));
+    text($('res-ins-w-emp'), '−' + won(r.worker.employment));
+    text($('res-ins-w-total'), '−' + won(r.worker.total));
+    text($('res-ins-w-annual'), '연 ' + won(r.annual.workerTotal));
+    text($('res-ins-net'), won(r.netAfterInsurance) + ' (세전 급여 − 근로자 보험료, 소득세 제외)');
+
+    // 요율 칩
+    text($('res-ins-rate-pension'), (r.rates.pension * 100).toFixed(2).replace(/\.?0+$/, '') + '%');
+    text($('res-ins-rate-health'), (r.rates.health * 100).toFixed(3).replace(/\.?0+$/, '') + '%');
+    text($('res-ins-rate-ltc'), (r.rates.ltc * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%');
+    text($('res-ins-rate-emp'), (r.rates.employment * 100).toFixed(1).replace(/\.0$/, '') + '%');
+
+    // 사업주 부담
+    text($('res-ins-e-pension'), won(r.employer.pension));
+    text($('res-ins-e-health'), won(r.employer.health));
+    text($('res-ins-e-ltc'), won(r.employer.ltc));
+    text($('res-ins-e-emp'), won(r.employer.employment));
+    text($('res-ins-e-stab'), won(r.employer.stability));
+    text($('res-ins-e-ind'), won(r.employer.industrial));
+    text($('res-ins-e-total'), won(r.employer.total));
+    text($('res-ins-e-annual'), '연 ' + won(r.annual.employerTotal));
+    text($('res-ins-stab-label'), r.companySizeName + ' · ' + pct(r.stabilityRate, 2));
+    text($('res-ins-ind-label'), r.industryName + ' · ' + pct(r.industryRate, 2));
+
+    // 공통
+    text($('res-ins-base'), won(r.monthlyBase));
+    text($('res-ins-pension-base'), won(r.pensionBase));
+    text($('res-ins-total-both'), won(r.totalBoth) + ' (연 ' + won(r.annual.totalBoth) + ')');
+    text($('res-ins-totalcost-annual'), won(r.annual.totalCost));
+    text($('res-ins-emp-label'), r.rates.employmentLabel);
+  }
+
+  function initInsurance() {
+    var form = $('insurance-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateInsurance);
+    form.addEventListener('change', updateInsurance);
+    qsa('.quick-btn[data-ins-salary]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-ins-salary'));
+        $('ins-salary').value = Number(v).toLocaleString('ko-KR');
+        updateInsurance();
+      });
+    });
+    qsa('.quick-btn[data-ins-nontaxable]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ins-nontaxable').value = Number(parseFloat(btn.getAttribute('data-ins-nontaxable'))).toLocaleString('ko-KR');
+        updateInsurance();
+      });
+    });
+    updateInsurance();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -1410,6 +1835,9 @@
     initUnemployment();
     initRefinance();
     initYearEnd2027();
+    initIncomeTax();
+    initJeonse();
+    initInsurance();
     initToTop();
   }
 
