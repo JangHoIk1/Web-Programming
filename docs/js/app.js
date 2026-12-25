@@ -2182,6 +2182,360 @@
     updateDSR();
   }
 
+
+  /* =====================================================================
+   * 19. 해외주식 양도소득세 · 손익통산 · 절세 매도 시뮬레이션 계산기
+   * ===================================================================== */
+  function fmtUsd(x) {
+    if (!isFinite(x)) { return '$0'; }
+    return '$' + Number(x).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  function readCapitalGainsInput() {
+    return {
+      taxType: $('cg-tax-type') ? $('cg-tax-type').value : 'general',
+      buyPrice: $('cg-buy-price') ? (parseFloat($('cg-buy-price').value) || 0) : 0,
+      sellPrice: $('cg-sell-price') ? (parseFloat($('cg-sell-price').value) || 0) : 0,
+      shares: $('cg-shares') ? (parseFloat($('cg-shares').value) || 0) : 0,
+      buyRate: $('cg-buy-rate') ? (parseFloat($('cg-buy-rate').value) || 0) : 0,
+      sellRate: $('cg-sell-rate') ? (parseFloat($('cg-sell-rate').value) || 0) : 0,
+      fee: numVal($('cg-fee')),
+      otherGain: $('cg-other') ? (parseFloat($('cg-other').value) || 0) : 0,
+      foreignTaxCredit: numVal($('cg-foreign-tax'))
+    };
+  }
+
+  function updateCapitalGains() {
+    var input = readCapitalGainsInput();
+    var r = E.calcCapitalGains(input);
+    var sim = E.simulateCapitalGains(input, numVal($('cg-extra-gain')), numVal($('cg-extra-loss')));
+
+    text($('cg-badge'), (r.taxType === 'sme' ? '해외 상장 중소내국법인주식' : '해외주식 일반') + ' · 세율 ' + pct(r.incomeRate, 0) + ' + 지방세 ' + pct(r.incomeRate * 0.1, 0) + ' = ' + pct(r.incomeRate * 1.1, 0) + ' · 기본공제 ' + won(r.basicDeduction));
+
+    text($('res-cg-gain'), won(r.tradeGain));
+    text($('res-cg-gain-sub'), '매도 ' + won(r.sellAmountKRW) + ' − 취득 ' + won(r.buyAmountKRW) + ' − 양도비용 ' + won(r.fee));
+    text($('res-cg-total'), won(r.totalGain));
+    text($('res-cg-total-sub'), '이 건 양도차익 ' + won(r.tradeGain) + ' + 다른 실현 손익 ' + wonSigned(r.otherGain));
+    text($('res-cg-base'), won(r.taxBase));
+    text($('res-cg-base-sub'), '양도소득금액 − 기본공제 ' + won(r.appliedDeduction) + ' (남은 여력 ' + won(r.deductionHeadroom) + ')');
+    text($('res-cg-tax'), won(r.taxPayable));
+    text($('res-cg-tax-sub'), '국세 ' + won(r.nationalTax) + ' + 지방소득세 ' + won(r.localTax) + (r.foreignTaxCredit > 0 ? ' − 외국납부세액 ' + won(r.foreignTaxCredit) : ''));
+
+    var alertEl = $('cg-alert');
+    if (alertEl) {
+      if (r.totalGain <= 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '손익통산 후 양도소득금액이 ' + won(r.totalGain) + ' — 낼 양도소득세가 없습니다. 손실은 다음 해로 이월되지 않으니 같은 해 차익과 통산해야 합니다.';
+      } else if (r.status === 'exempt') {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '양도소득금액 ' + won(r.totalGain) + '이(가) 기본공제 250만 원 이하 — 세금은 0원이지만 확정신고 대상입니다(다음 해 5월 1~31일).';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '예상 세금 ' + won(r.taxPayable) + ' = 과세표준 ' + won(r.taxBase) + ' × ' + pct(r.incomeRate * 1.1, 0) + ' (국세 ' + pct(r.incomeRate, 0) + ' + 지방소득세 ' + pct(r.incomeRate * 0.1, 0) + ')'
+          + (r.installmentEligible ? ' · 세액 1,000만 원 초과로 2개월 이내 분납 신청이 가능합니다.' : ' · 신고·납부는 다음 해 5월 1~31일(지방소득세는 국세 기한 + 2개월).');
+      }
+    }
+
+    text($('res-cg-buyusd'), fmtUsd(r.buyPrice) + ' × ' + nf(r.shares) + '주 = ' + fmtUsd(r.buyAmountUSD));
+    text($('res-cg-sellusd'), fmtUsd(r.sellPrice) + ' × ' + nf(r.shares) + '주 = ' + fmtUsd(r.sellAmountUSD));
+    text($('res-cg-buykrw'), won(r.buyAmountKRW) + ' (환율 ' + nf(r.buyRate) + '원)');
+    text($('res-cg-sellkrw'), won(r.sellAmountKRW) + ' (환율 ' + nf(r.sellRate) + '원)');
+    text($('res-cg-fee'), won(r.fee));
+    text($('res-cg-usdgain'), wonSigned(r.gainUSD * r.sellRate));
+    text($('res-cg-fx'), wonSigned(r.fxEffect) + ' (매도금액 × 환율차)');
+    text($('res-cg-priceeffect'), wonSigned(r.priceEffect) + ' (주가차 × 매수환율)');
+    text($('res-cg-other'), wonSigned(r.otherGain));
+    text($('res-cg-deduction'), won(r.appliedDeduction) + ' (남은 기본공제 여력 ' + won(r.deductionHeadroom) + ')');
+    text($('res-cg-rate'), pct(r.incomeRate, 0) + ' + 지방소득세 10%(' + pct(r.incomeRate * 0.1, 0) + ') = ' + pct(r.incomeRate * 1.1, 0));
+    text($('res-cg-national'), won(r.nationalTax));
+    text($('res-cg-local'), won(r.localTax));
+    text($('res-cg-foreign'), won(r.foreignTaxCredit));
+    text($('res-cg-effective'), pct(r.effectiveRate, 1) + ' (양도소득금액 대비)');
+
+    // 절세 매도 시뮬레이션
+    text($('res-cg-sim-base'), won(sim.baseTax));
+    text($('res-cg-sim-loss'), won(sim.loss.tax) + ' (통산 후 ' + won(sim.loss.total) + ')');
+    text($('res-cg-sim-loss-delta'), sim.loss.saved > 0 ? '−' + won(sim.loss.saved) + ' 절세' : (sim.loss.saved < 0 ? '+' + won(-sim.loss.saved) + ' 증가' : '0원'));
+    text($('res-cg-sim-gain'), won(sim.gain.tax) + ' (통산 후 ' + won(sim.gain.total) + ')');
+    text($('res-cg-sim-gain-delta'), sim.gain.added > 0 ? '+' + won(sim.gain.added) + ' 증가' : (sim.gain.added < 0 ? '−' + won(-sim.gain.added) + ' 절세' : '0원'));
+    text($('res-cg-sim-split'), won(sim.split.totalTax) + ' (올해 ' + won(sim.split.thisYearTax) + ' + 내년 ' + won(sim.split.nextYearTax) + ')');
+    text($('res-cg-sim-split-delta'), sim.split.saved > 0 ? '−' + won(sim.split.saved) + ' 절세' : (sim.split.saved < 0 ? '+' + won(-sim.split.saved) + ' 증가' : '0원'));
+
+    var noteEl = $('cg-sim-note');
+    if (noteEl) {
+      var notes = [];
+      if (sim.taxFreeHeadroom > 0) {
+        notes.push('올해 기본공제 여력 ' + won(sim.taxFreeHeadroom) + ' — 이 금액까지는 추가로 차익을 실현해도 세금이 늘지 않습니다.');
+      }
+      if (sim.loss.amount > 0) {
+        if (sim.loss.saved > 0) { notes.push('손실 ' + won(sim.loss.amount) + '을 연말에 확정해 손익통산하면 세금이 ' + won(sim.loss.saved) + ' 줄어듭니다.'); }
+        else { notes.push('손실 ' + won(sim.loss.amount) + '을 확정해도 이미 세금이 0원이라 줄어드는 세금이 없습니다.'); }
+      }
+      if (sim.gain.amount > 0) {
+        if (sim.split.saved > 0) { notes.push('추가 차익 ' + won(sim.gain.amount) + '을 올해·내년에 절반씩 매도하면 한 해에 몰아 팔 때보다 ' + won(sim.split.saved) + ' 절약됩니다(두 해 모두 기본공제 250만 원 적용 가정).'); }
+        else { notes.push('추가 차익 ' + won(sim.gain.amount) + '을 실현하면 세금이 ' + won(sim.gain.added) + ' 늘어납니다.'); }
+      }
+      if (!notes.length) { notes.push('추가 차익·손실 금액을 입력하면 손익통산·분할 매도 절세 효과를 비교해 드립니다.'); }
+      noteEl.textContent = notes.join(' ');
+    }
+  }
+
+  function initCapitalGains() {
+    var form = $('capital-gains-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateCapitalGains);
+    form.addEventListener('change', updateCapitalGains);
+    qsa('.quick-btn[data-cg-shares]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cg-shares').value = btn.getAttribute('data-cg-shares');
+        updateCapitalGains();
+      });
+    });
+    qsa('.quick-btn[data-cg-extra-gain]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cg-extra-gain').value = Number(parseFloat(btn.getAttribute('data-cg-extra-gain'))).toLocaleString('ko-KR');
+        updateCapitalGains();
+      });
+    });
+    updateCapitalGains();
+  }
+
+  /* =====================================================================
+   * 20. 상속세 계산기 — 일괄공제 · 배우자공제 · 금융재산 상속공제
+   * ===================================================================== */
+  function readInheritanceInput() {
+    var sEl = qs('input[name="inh-spouse"]:checked');
+    var mEl = qs('input[name="inh-spouse-mode"]:checked');
+    return {
+      estateOther: numVal($('inh-estate-other')),
+      financial: numVal($('inh-financial')),
+      debt: numVal($('inh-debt')),
+      financialDebt: numVal($('inh-fin-debt')),
+      priorGift: numVal($('inh-prior-gift')),
+      priorGiftDeduction: numVal($('inh-prior-gift-deduction')),
+      priorGiftTax: numVal($('inh-prior-gift-tax')),
+      spouse: sEl ? sEl.value === 'yes' : true,
+      spouseMode: mEl ? mEl.value : 'auto',
+      spouseActual: numVal($('inh-spouse-actual')),
+      spousePriorGift: numVal($('inh-spouse-prior')),
+      children: $('inh-children') ? (parseInt($('inh-children').value, 10) || 0) : 0,
+      minorYears: $('inh-minor-years') ? (parseFloat($('inh-minor-years').value) || 0) : 0,
+      elderly: $('inh-elderly') ? (parseInt($('inh-elderly').value, 10) || 0) : 0
+    };
+  }
+
+  function updateInheritance() {
+    var input = readInheritanceInput();
+    var r = E.calcInheritance(input);
+
+    var sp = input.spouse;
+    var manual = sp && input.spouseMode === 'manual';
+    var actualEl = $('inh-spouse-actual');
+    if (actualEl) { actualEl.disabled = !manual; }
+    var modeAuto = document.querySelector('input[name="inh-spouse-mode"][value="auto"]');
+    var modeManual = document.querySelector('input[name="inh-spouse-mode"][value="manual"]');
+    if (modeAuto) { modeAuto.disabled = !sp; }
+    if (modeManual) { modeManual.disabled = !sp; }
+
+    text($('inh-badge'), (r.useLumpSum ? '일괄공제 5억 적용' : (r.spouseOnly ? '배우자 단독상속 · 일괄공제 불가' : '기초+인적공제 적용')) + ' · 배우자 지분 ' + pct(r.spouseRatio, 1) + ' · 금융재산 공제 ' + won(r.financialDeduction));
+
+    text($('res-inh-tax'), won(r.payableTax));
+    text($('res-inh-tax-sub'), '산출세액 ' + won(r.computedTax) + ' − 증여세액공제 ' + won(r.giftTaxCredit) + ' − 신고세액공제 ' + won(r.filingCredit));
+    text($('res-inh-base'), won(r.taxableBase));
+    text($('res-inh-base-sub'), '상속세 과세가액 ' + won(r.taxableEstateValue) + ' − 상속공제 ' + won(r.totalDeduction));
+    text($('res-inh-deduction'), won(r.totalDeduction));
+    text($('res-inh-deduction-sub'), '기초·인적/일괄 ' + won(r.lumpSumDeduction) + ' + 배우자 ' + won(r.spouseDeduction) + ' + 금융재산 ' + won(r.financialDeduction));
+    text($('res-inh-estate'), won(r.taxableEstateValue));
+    text($('res-inh-estate-sub'), '부동산·기타 ' + won(r.estateOther) + ' + 금융재산 ' + won(r.financial) + ' − 채무·공과금 ' + won(r.debt) + ' + 사전증여 ' + won(r.priorGift));
+
+    var alertEl = $('inh-alert');
+    if (alertEl) {
+      if (r.taxableBase === 0 || r.belowMinimum) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '상속공제 한도 내입니다 — 낼 상속세가 없습니다. (과세표준 ' + won(r.taxableBase) + (r.belowMinimum ? ', 50만 원 미만은 부과하지 않음' : '') + ')';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '과세표준 ' + won(r.taxableBase) + ' × ' + pct(r.appliedRate, 0) + ' − 누진공제 ' + won(r.progressiveDeduction) + ' = 산출세액 ' + won(r.computedTax) + (r.capApplied ? ' · 공제한도 ' + won(r.deductionCap) + ' 적용' : '') + ' · 기한 내 신고 시 3% 공제 후 ' + won(r.payableTax);
+      }
+    }
+
+    text($('res-inh-gross'), won(r.grossEstate));
+    text($('res-inh-debt'), won(r.debt) + (r.financialDebt > 0 ? ' (금융채무 ' + won(r.financialDebt) + ')' : ''));
+    text($('res-inh-prior-gift'), won(r.priorGift) + (r.priorGift > 0 ? ' (과세표준 ' + won(r.giftTaxable) + ')' : ''));
+    text($('res-inh-personal'), won(r.basePersonal) + ' (기초 2억 + 자녀 ' + r.children + '명 × 5,000만' + (r.minorYears > 0 ? ' + 미성년 연수 ' + r.minorYears + '년' : '') + (r.elderly > 0 ? ' + 65세 이상 ' + r.elderly + '명' : '') + ')');
+    text($('res-inh-lump'), won(r.lumpSumDeduction) + (r.useLumpSum ? ' (일괄공제 5억 적용)' : (r.spouseOnly ? ' (배우자 단독상속 — 일괄공제 불가)' : ' (기초+인적공제가 5억보다 큼)')));
+    text($('res-inh-spouse'), won(r.spouseDeduction) + (r.hasSpouse ? (r.spouseMinApplied ? ' (최소 5억 적용)' : (r.spouseDeduction < Math.min(r.spouseActual, r.spouseLimit) ? '' : '')) : ' (배우자 없음)'));
+    text($('res-inh-spouse-actual'), r.hasSpouse ? won(r.spouseActual) + ' (' + (r.spouseMode === 'manual' ? '직접 입력' : '법정상속분 ' + pct(r.spouseRatio, 1) + ' 자동') + ')' : '—');
+    text($('res-inh-spouse-limit'), r.hasSpouse ? won(r.spouseLimit) + ' (30억 한도)' : '—');
+    text($('res-inh-netfin'), won(r.netFinancial));
+    text($('res-inh-financial'), won(r.financialDeduction) + (r.netFinancial > 0 ? ' (순금융재산의 최대 20%·2억 한도)' : ''));
+    text($('res-inh-cap'), won(r.deductionCap) + (r.giftTaxable > 0 ? ' (과세가액 − 가산 증여재산 과세표준 ' + won(r.giftTaxable) + ')' : ' (상속세 과세가액)'));
+    text($('res-inh-total-ded'), won(r.totalDeduction) + (r.capApplied ? ' (한도 적용 · 요청 공제 ' + won(r.deductionBeforeCap) + ')' : ''));
+    text($('res-inh-base-row'), won(r.taxableBase));
+    text($('res-inh-bracket'), pct(r.appliedRate, 0) + (r.appliedRate > 0 ? ' · 누진공제 ' + won(r.progressiveDeduction) : ''));
+    text($('res-inh-computed'), won(r.computedTax));
+    text($('res-inh-gift-credit'), won(r.giftTaxCredit) + ' (한도 ' + won(r.giftCreditLimit) + ')');
+    text($('res-inh-filing'), won(r.filingCredit));
+    text($('res-inh-payable'), won(r.payableTax));
+    text($('res-inh-effective'), pct(r.effectiveRate, 2) + ' (총 상속재산 대비)');
+
+    var gc = r.giftCompare;
+    if (gc) {
+      text($('res-inh-gift-perchild'), won(gc.perChild));
+      text($('res-inh-gift-tax'), won(gc.totalGiftTax) + ' (자녀 1인당 ' + won(gc.perChildTax) + ')');
+      text($('res-inh-compare-tax'), won(r.payableTax));
+      text($('res-inh-compare-diff'), gc.difference < 0 ? '상속이 ' + won(-gc.difference) + ' 적음' : (gc.difference > 0 ? '증여가 ' + won(gc.difference) + ' 적음' : '같음'));
+    } else {
+      text($('res-inh-gift-perchild'), '—');
+      text($('res-inh-gift-tax'), '자녀가 없으면 비교하지 않습니다.');
+      text($('res-inh-compare-tax'), won(r.payableTax));
+      text($('res-inh-compare-diff'), '—');
+    }
+  }
+
+  function initInheritance() {
+    var form = $('inheritance-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateInheritance);
+    form.addEventListener('change', updateInheritance);
+    qsa('.quick-btn[data-inh-estate-other]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('inh-estate-other').value = Number(parseFloat(btn.getAttribute('data-inh-estate-other'))).toLocaleString('ko-KR');
+        updateInheritance();
+      });
+    });
+    qsa('.quick-btn[data-inh-financial]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('inh-financial').value = Number(parseFloat(btn.getAttribute('data-inh-financial'))).toLocaleString('ko-KR');
+        updateInheritance();
+      });
+    });
+    updateInheritance();
+  }
+
+  /* =====================================================================
+   * 21. 연말정산 신용카드·체크카드·현금영수증 소득공제 최적화 계산기
+   * ===================================================================== */
+  function readCardDeductionInput() {
+    var yEl = qs('input[name="cd-year"]:checked');
+    var tEl = qs('input[name="cd-transit-method"]:checked');
+    return {
+      year: yEl ? yEl.value : '2026',
+      gross: numVal($('cd-gross')),
+      credit: numVal($('cd-credit')),
+      checkCard: numVal($('cd-check')),
+      market: numVal($('cd-market')),
+      transit: numVal($('cd-transit')),
+      culture: numVal($('cd-culture')),
+      children: $('cd-children') ? (parseInt($('cd-children').value, 10) || 0) : 0,
+      transitMethod: tEl ? tEl.value : 'credit'
+    };
+  }
+
+  var CD_LABELS = { credit: '신용카드', check: '체크·현금', market: '전통시장', transit: '대중교통', culture: '문화체육' };
+
+  function updateCardDeduction() {
+    var input = readCardDeductionInput();
+    var r = E.calcCardDeduction(input);
+    var sim = E.simulateCardSpend(input, numVal($('cd-extra')));
+    var is2027 = r.year === '2027';
+
+    text($('cd-badge'), r.year + '년 귀속(' + r.settle + ') · 문턱 ' + won(r.threshold) + ' · 기본한도 ' + won(r.baseLimit) + (is2027 ? ' · 2027년 개정 반영' : ''));
+
+    text($('res-cd-deduction'), won(r.deduction));
+    text($('res-cd-deduction-sub'), '기본 ' + won(r.basePart) + ' + 추가 ' + won(r.extraPart) + ' (현재 구성 최대 ' + won(r.maxDeduction) + ')');
+    text($('res-cd-saving'), won(r.saving));
+    text($('res-cd-saving-sub'), '추정 한계세율 ' + pct(r.marginalRate, 0) + ' + 지방세 → ' + pct(r.marginalRateLocal, 1) + ' (부양가족 없는 근로자 가정)');
+    text($('res-cd-threshold'), won(r.threshold));
+    text($('res-cd-threshold-sub'), r.passed ? '초과 ' + won(r.exceeded) + ' (사용 ' + won(r.totalSpend) + ')' : '부족 ' + won(r.shortfall) + ' (사용 ' + won(r.totalSpend) + ')');
+    text($('res-cd-headroom'), won(r.remainingHeadroom));
+    text($('res-cd-headroom-sub'), r.limitReached ? '한도 도달 — 추가 지출로 공제 증가 없음' : '체크·현금 30% · 전통시장 40%가 신용 15%보다 유리');
+
+    var alertEl = $('cd-alert');
+    if (alertEl) {
+      if (!r.passed) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '총급여 25% 문턱(' + won(r.threshold) + ')에 ' + won(r.shortfall) + ' 부족해 지금은 소득공제가 0원입니다. 문턱까지는 신용카드로 채우고, 문턱을 넘는 금액부터 체크·현금(30%)·전통시장(40%)을 쓰는 것이 유리합니다.';
+      } else if (r.limitReached) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '소득공제 한도(' + won(r.maxDeduction) + ')에 도달했습니다 — 추가 사용은 공제에 영향을 주지 않습니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '문턱 통과 — 남은 공제 여유 ' + won(r.remainingHeadroom) + '. 추가 지출은 체크·현금(30%)·전통시장(40%)이 신용(15%)보다 유리합니다.';
+      }
+    }
+
+    text($('res-cd-total'), won(r.totalSpend));
+    text($('res-cd-exceed'), won(r.exceeded));
+    text($('res-cd-raw'), won(r.rawDeduction));
+    text($('res-cd-take'), '−' + won(r.thresholdDeduction));
+    text($('res-cd-after'), won(r.afterThreshold));
+    text($('res-cd-baselimit'), won(r.baseLimit) + (r.childBonus > 0 ? ' (자녀 가산 ' + won(r.childBonus) + ')' : ''));
+    text($('res-cd-basepart'), won(r.basePart));
+    text($('res-cd-extralimit'), won(r.extraLimit) + (is2027 ? ' (2027년 개정)' : ''));
+    text($('res-cd-extracat'), won(r.extraCategoryDeduction) + (is2027 ? ' (전통시장 + 문화체육)' : ' (전통시장 + 대중교통 + 문화체육)'));
+    text($('res-cd-extra'), won(r.extraPart));
+    text($('res-cd-max'), won(r.maxDeduction));
+    text($('res-cd-rate'), pct(r.marginalRate, 0) + ' + 지방세 = ' + pct(r.marginalRateLocal, 1));
+
+    ['credit', 'check', 'market', 'transit', 'culture'].forEach(function (m) {
+      var o = sim.options[m];
+      var el = $('res-cd-sim-' + m);
+      if (!el) { return; }
+      if (o.deltaDeduction > 0) {
+        el.textContent = '+' + won(o.deltaDeduction) + ' (절세 +' + won(o.deltaSaving) + ')';
+      } else {
+        el.textContent = '0원 (문턱·한도 흡수)';
+      }
+    });
+
+    var noteEl = $('cd-sim-note');
+    if (noteEl) {
+      if (sim.amount <= 0) {
+        noteEl.textContent = '추가 지출 금액을 입력하면 결제수단별 소득공제 증가분을 비교해 드립니다.';
+      } else if (r.limitReached) {
+        noteEl.textContent = '이미 공제 한도에 도달해 추가 ' + won(sim.amount) + '을 어느 수단으로 써도 소득공제는 늘지 않습니다.';
+      } else if (!r.passed) {
+        var gap = r.shortfall;
+        if (sim.amount <= gap) {
+          noteEl.textContent = '아직 문턱까지 ' + won(gap) + ' 남았습니다. 추가 ' + won(sim.amount) + '은 어느 카드로 써도 이번엔 공제 0원 — 문턱까지 남은 ' + won(gap) + '은 신용카드로 채우고, 문턱을 넘는 지출부터 체크·현금(30%)·전통시장(40%)이 유리합니다.';
+        } else {
+          noteEl.textContent = '추가 ' + won(sim.amount) + '으로 문턱을 넘으면 ' + CD_LABELS[sim.bestMethod] + ' 결제가 가장 유리합니다(공제 +' + won(sim.bestDelta) + ', 절세 +' + won(sim.options[sim.bestMethod].deltaSaving) + '). 문턱 통과 전 ' + won(gap) + '은 신용카드로 채우세요.';
+        }
+      } else {
+        noteEl.textContent = '추가 ' + won(sim.amount) + '은 ' + CD_LABELS[sim.bestMethod] + ' 결제가 가장 유리합니다(공제 +' + won(sim.bestDelta) + ', 절세 +' + won(sim.options[sim.bestMethod].deltaSaving) + ') — 신용카드는 +' + won(sim.options.credit.deltaDeduction) + ', 체크·현금은 +' + won(sim.options.check.deltaDeduction) + '입니다.';
+      }
+    }
+  }
+
+  function initCardDeduction() {
+    var form = $('card-deduction-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateCardDeduction);
+    form.addEventListener('change', updateCardDeduction);
+    qsa('.quick-btn[data-cd-gross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cd-gross').value = Number(parseFloat(btn.getAttribute('data-cd-gross'))).toLocaleString('ko-KR');
+        updateCardDeduction();
+      });
+    });
+    qsa('.quick-btn[data-cd-extra]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cd-extra').value = Number(parseFloat(btn.getAttribute('data-cd-extra'))).toLocaleString('ko-KR');
+        updateCardDeduction();
+      });
+    });
+    updateCardDeduction();
+  }
+
   /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
@@ -2228,6 +2582,9 @@
     initPension();
     initPartTime();
     initDSR();
+    initCapitalGains();
+    initInheritance();
+    initCardDeduction();
     initToTop();
   }
 

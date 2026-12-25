@@ -2587,6 +2587,614 @@
     };
   }
 
+
+  /* =====================================================================
+   * 19. 해외주식 양도소득세·손익통산 계산기 (2026·2027년 귀속)
+   *    - 소득세법 §94①3다목(해외주식은 대주주 구분 없이 과세), §102(손익통산),
+   *      §103(양도소득기본공제 연 250만 원 — 국내·국외 주식 합산 1회),
+   *      §104①12(세율 20%, 해외 상장 중소내국법인주식 10%),
+   *      지방세법 §103조의3(소득세의 10% = 2% / 1%) → 합계 22% / 11%
+   *    - 외화환산: 소득세법 시행령 §178조의5 — 양도가액·필요경비를 수령·지출한 날
+   *      (결제일)의 기준환율·재정환율로 각각 환산 → 환율 변동분(환차익)도 원화 양도차익에 포함
+   *    - 2026.12.22. 공포 소득세법(법률 제22151호)에 해외주식 세율·공제 변경 없음(2027년 동일)
+   * ===================================================================== */
+
+  var CAPITAL_GAINS = {
+    basicDeduction: 2500000,       // 양도소득기본공제 — 국내·국외 주식 합산 연 250만 원, 1인 1회
+    rateGeneral: 0.20,             // 해외주식 소득세율 20%
+    rateSme: 0.10,                 // 해외 상장 중소내국법인주식 10%
+    localRate: 0.10,               // 지방소득세 = 소득세의 10%
+    installmentThreshold: 10000000 // 낼 세액 1,000만 원 초과 시 2개월 이내 분납 신청 가능(§112)
+  };
+
+  // 양도소득금액(통산 후) → 과세표준·세액
+  function capitalGainsTaxOf(totalGain, taxType) {
+    var taxBase = Math.max(0, num(totalGain, 0) - CAPITAL_GAINS.basicDeduction);
+    var incomeRate = taxType === 'sme' ? CAPITAL_GAINS.rateSme : CAPITAL_GAINS.rateGeneral;
+    var nationalTax = roundWon(taxBase * incomeRate);
+    var localTax = roundWon(nationalTax * CAPITAL_GAINS.localRate);
+    return {
+      taxBase: roundWon(taxBase),
+      incomeRate: incomeRate,
+      nationalTax: nationalTax,
+      localTax: localTax,
+      totalTax: nationalTax + localTax
+    };
+  }
+
+  /**
+   * calcCapitalGains(input)
+   * input: {
+   *   taxType: 'general' | 'sme',  // 일반 해외주식(20%+2%) | 해외 상장 중소내국법인주식(10%+1%)
+   *   buyPrice: 150, sellPrice: 180, shares: 100,   // USD 단가 · 수량
+   *   buyRate: 1350, sellRate: 1430,                // 매수·매도 결제일 환율(원/USD)
+   *   fee: 50000,                                   // 양도비용(수수료 등, 원)
+   *   otherGain: 0,                                 // 같은 해 다른 실현 손익 (이익 + / 손실 −, 원)
+   *   foreignTaxCredit: 0                           // 외국납부세액 (원, 세액공제 선택 시)
+   * }
+   */
+  function calcCapitalGains(input) {
+    input = input || {};
+    var taxType = input.taxType === 'sme' ? 'sme' : 'general';
+    var shares = nonNeg(input.shares);
+    var buyPrice = nonNeg(input.buyPrice);
+    var sellPrice = nonNeg(input.sellPrice);
+    var buyRate = nonNeg(input.buyRate);
+    var sellRate = nonNeg(input.sellRate);
+    var fee = nonNeg(input.fee);
+    var otherGain = num(input.otherGain, 0);
+    var foreignTax = nonNeg(input.foreignTaxCredit);
+
+    var buyUSD = buyPrice * shares;
+    var sellUSD = sellPrice * shares;
+    var buyKRW = buyUSD * buyRate;
+    var sellKRW = sellUSD * sellRate;
+    var tradeGain = sellKRW - buyKRW - fee;
+    var fxEffect = sellPrice * shares * (sellRate - buyRate);
+    var priceEffect = (sellPrice - buyPrice) * shares * buyRate;
+    var totalGain = tradeGain + otherGain;
+    var taxInfo = capitalGainsTaxOf(totalGain, taxType);
+    var foreignCredit = Math.min(foreignTax, taxInfo.totalTax);
+    var taxPayable = taxInfo.totalTax - foreignCredit;
+
+    var status = totalGain <= 0 ? 'loss' : (totalGain <= CAPITAL_GAINS.basicDeduction ? 'exempt' : 'taxable');
+    var deductionHeadroom = Math.max(0, CAPITAL_GAINS.basicDeduction - Math.max(totalGain, 0));
+
+    return {
+      taxType: taxType,
+      shares: shares,
+      buyPrice: buyPrice,
+      sellPrice: sellPrice,
+      buyRate: buyRate,
+      sellRate: sellRate,
+      fee: roundWon(fee),
+      buyAmountUSD: roundWon(buyUSD),
+      sellAmountUSD: roundWon(sellUSD),
+      buyAmountKRW: roundWon(buyKRW),
+      sellAmountKRW: roundWon(sellKRW),
+      gainUSD: roundWon(sellUSD - buyUSD),
+      tradeGain: roundWon(tradeGain),
+      fxEffect: roundWon(fxEffect),
+      priceEffect: roundWon(priceEffect),
+      otherGain: roundWon(otherGain),
+      totalGain: roundWon(totalGain),
+      basicDeduction: CAPITAL_GAINS.basicDeduction,
+      appliedDeduction: roundWon(Math.min(Math.max(totalGain, 0), CAPITAL_GAINS.basicDeduction)),
+      deductionHeadroom: roundWon(deductionHeadroom),
+      taxBase: taxInfo.taxBase,
+      incomeRate: taxInfo.incomeRate,
+      nationalTax: taxInfo.nationalTax,
+      localTax: taxInfo.localTax,
+      taxBeforeCredit: taxInfo.totalTax,
+      foreignTaxCredit: foreignCredit,
+      taxPayable: taxPayable,
+      effectiveRate: totalGain > 0 ? taxPayable / totalGain : 0,
+      status: status,
+      installmentEligible: taxPayable > CAPITAL_GAINS.installmentThreshold
+    };
+  }
+
+  /**
+   * simulateCapitalGains(input, extraGain, extraLoss) — 연말 절세 매도 시뮬레이션
+   *  - loss: loss 금액만큼 손실 종목을 매도해 손익통산하면 세금이 얼마나 줄어드는지
+   *  - gain: extraGain을 올해 모두 실현할 때 늘어나는 세금
+   *  - split: extraGain을 올해·내년에 절반씩 나눠 실현할 때(기본공제 250만 원을 두 해에 각각 적용)
+   *  ※ 세액은 외국납부세액 공제 전 기준
+   */
+  function simulateCapitalGains(input, extraGain, extraLoss) {
+    var base = calcCapitalGains(input);
+    var g = nonNeg(extraGain);
+    var l = nonNeg(extraLoss);
+    var taxType = base.taxType;
+    var baseTotal = base.totalGain;
+    var baseInfo = capitalGainsTaxOf(baseTotal, taxType);
+    var baseTax = baseInfo.totalTax;
+
+    var lossTotal = baseTotal - l;
+    var lossInfo = capitalGainsTaxOf(lossTotal, taxType);
+
+    var gainTotal = baseTotal + g;
+    var gainInfo = capitalGainsTaxOf(gainTotal, taxType);
+
+    var half = g / 2;
+    var splitThisInfo = capitalGainsTaxOf(baseTotal + half, taxType);
+    var splitNextInfo = capitalGainsTaxOf(half, taxType);
+    var splitTotalTax = splitThisInfo.totalTax + splitNextInfo.totalTax;
+
+    var headroom = Math.max(0, CAPITAL_GAINS.basicDeduction - Math.max(baseTotal, 0));
+    var headroomInfo = capitalGainsTaxOf(baseTotal + headroom, taxType);
+
+    return {
+      baseTotal: roundWon(baseTotal),
+      baseTaxBase: baseInfo.taxBase,
+      baseTax: baseTax,
+      loss: {
+        amount: roundWon(l),
+        total: roundWon(lossTotal),
+        taxBase: lossInfo.taxBase,
+        tax: lossInfo.totalTax,
+        saved: baseTax - lossInfo.totalTax
+      },
+      gain: {
+        amount: roundWon(g),
+        total: roundWon(gainTotal),
+        taxBase: gainInfo.taxBase,
+        tax: gainInfo.totalTax,
+        added: gainInfo.totalTax - baseTax
+      },
+      split: {
+        amount: roundWon(g),
+        half: roundWon(half),
+        thisYearTotal: roundWon(baseTotal + half),
+        thisYearTax: splitThisInfo.totalTax,
+        nextYearGain: roundWon(half),
+        nextYearTax: splitNextInfo.totalTax,
+        totalTax: splitTotalTax,
+        allThisYearTax: gainInfo.totalTax,
+        saved: gainInfo.totalTax - splitTotalTax
+      },
+      taxFreeHeadroom: roundWon(headroom),
+      headroomTax: headroomInfo.totalTax
+    };
+  }
+
+  /* =====================================================================
+   * 20. 상속세 계산기 — 일괄공제·배우자공제·금융재산 상속공제·기증여 합산
+   *    - 상속세 및 증여세법 §13(사전증여 합산: 상속인 10년·비상속인 5년),
+   *      §18(기초공제 2억), §19(배우자 상속공제 5억~30억), §20(인적공제),
+   *      §21(일괄공제 5억), §22(금융재산 상속공제), §24(공제한도),
+   *      §25(과세최저한 50만), §26(세율 10~50%), §28(증여세액 공제), §69(신고세액공제 3%)
+   *    - 2026.12.22. 공포 상증세법(법률 제22150호)에서도 일괄공제 5억·배우자공제 5~30억·
+   *      세율 10~50%·증여재산공제는 그대로 유지(가업상속공제 개편은 2027.7.1. 이후 상속개시분)
+   * ===================================================================== */
+
+  var INHERITANCE = {
+    basicDeduction: 200000000,    // 기초공제 2억 원
+    lumpSumDeduction: 500000000,  // 일괄공제 5억 원 (기초+인적공제 합계와 큰 금액)
+    childDeduction: 50000000,     // 자녀 1명당 5천만 원
+    minorPerYear: 10000000,       // 미성년자: 1천만 원 × 19세까지 남은 연수
+    elderlyDeduction: 50000000,   // 65세 이상 5천만 원
+    spouseMin: 500000000,         // 배우자 상속공제 최소 5억 원
+    spouseMax: 3000000000,        // 배우자 상속공제 한도 30억 원
+    financial: {
+      baseAmount: 20000000,       // 순금융재산 2천만 원 이하 전액 · 2천만~1억 구간 2천만 원
+      rate: 0.20,                 // 순금융재산 1억 원 초과분 20%
+      cap: 200000000              // 최대 2억 원
+    },
+    filingCreditRate: 0.03,       // 신고세액공제 3%
+    minimumTaxable: 500000,       // 과세표준 50만 원 미만 → 부과하지 않음
+    brackets: [
+      { limit: 100000000,  rate: 0.10, deduction: 0 },
+      { limit: 500000000,  rate: 0.20, deduction: 10000000 },
+      { limit: 1000000000, rate: 0.30, deduction: 60000000 },
+      { limit: 3000000000, rate: 0.40, deduction: 160000000 },
+      { limit: Infinity,   rate: 0.50, deduction: 460000000 }
+    ]
+  };
+
+  function inheritanceBracket(taxable) {
+    for (var i = 0; i < INHERITANCE.brackets.length; i++) {
+      if (taxable <= INHERITANCE.brackets[i].limit) { return INHERITANCE.brackets[i]; }
+    }
+    return INHERITANCE.brackets[INHERITANCE.brackets.length - 1];
+  }
+
+  /**
+   * calcInheritance(input)
+   * input: {
+   *   estateOther: 1200000000,      // 부동산·기타 재산
+   *   financial: 300000000,         // 금융재산 (예금·주식 등)
+   *   debt: 0,                      // 채무·공과금·장례비 합계
+   *   financialDebt: 0,             // 그중 금융채무 (순금융재산 계산용)
+   *   priorGift: 0,                 // 상속세 과세가액에 가산하는 사전증여 (상속인 10년·비상속인 5년 내)
+   *   priorGiftDeduction: 0,        // 사전증여에 적용된 증여재산공제 (자녀 5천만·배우자 6억 등)
+   *   priorGiftTax: 0,              // 사전증여에 대해 낸 증여세 산출세액 (증여세액 공제용)
+   *   spouse: true,                 // 배우자 생존 여부
+   *   spouseActual: 0,              // 배우자가 실제 상속받은 금액 (spouseMode 'manual'일 때)
+   *   spousePriorGift: 0,           // 배우자 사전증여재산의 증여세 과세표준 (배우자공제 한도 차감)
+   *   children: 1,                  // 자녀 수
+   *   minorYears: 0,                // 미성년 자녀의 19세까지 남은 연수 합계
+   *   elderly: 0                    // 65세 이상 부양가족 수
+   * }
+   */
+  function calcInheritance(input) {
+    input = input || {};
+    var estateOther = nonNeg(input.estateOther);
+    var financial = nonNeg(input.financial);
+    var debt = nonNeg(input.debt);
+    var financialDebt = Math.min(nonNeg(input.financialDebt), debt);
+    var priorGift = nonNeg(input.priorGift);
+    var priorGiftDeduction = nonNeg(input.priorGiftDeduction);
+    var priorGiftTax = nonNeg(input.priorGiftTax);
+    var hasSpouse = !!input.spouse;
+    var children = Math.floor(nonNeg(input.children));
+    var minorYears = nonNeg(input.minorYears);
+    var elderly = Math.floor(nonNeg(input.elderly));
+    var spousePriorGift = nonNeg(input.spousePriorGift);
+
+    var grossEstate = estateOther + financial;
+    var taxableEstateValue = Math.max(0, grossEstate - debt + priorGift);
+
+    // 기초공제 + 인적공제 (§18·§20)
+    var basePersonal = INHERITANCE.basicDeduction
+      + children * INHERITANCE.childDeduction
+      + minorYears * INHERITANCE.minorPerYear
+      + elderly * INHERITANCE.elderlyDeduction;
+    var spouseOnly = hasSpouse && children === 0 && elderly === 0;   // 배우자 단독상속 → 일괄공제 불가
+    var useLumpSum = !spouseOnly && INHERITANCE.lumpSumDeduction >= basePersonal;
+    var lumpDeduction = spouseOnly ? basePersonal : Math.max(basePersonal, INHERITANCE.lumpSumDeduction);
+
+    // 배우자 상속공제 (§19)
+    var spouseRatio = 0;
+    if (hasSpouse) { spouseRatio = children > 0 ? 1.5 / (1.5 + children) : 1; }
+    var spouseLimitByShare = Math.max(0, taxableEstateValue * spouseRatio - spousePriorGift);
+    var spouseLimit = Math.min(spouseLimitByShare, INHERITANCE.spouseMax);
+    var spouseMode = input.spouseMode === 'manual' ? 'manual' : 'auto';
+    var spouseActual = 0;
+    if (hasSpouse) {
+      spouseActual = spouseMode === 'manual'
+        ? nonNeg(input.spouseActual)
+        : Math.max(0, (grossEstate - debt) * spouseRatio);   // 법정상속분대로 상속받는 것으로 가정
+    }
+    var spouseMinApplied = false;
+    var spouseDeduction = 0;
+    if (hasSpouse) {
+      if (spouseActual < INHERITANCE.spouseMin) {
+        spouseDeduction = INHERITANCE.spouseMin;
+        spouseMinApplied = true;
+      } else {
+        spouseDeduction = Math.min(spouseActual, spouseLimit);
+      }
+    }
+
+    // 금융재산 상속공제 (§22)
+    var netFinancial = Math.max(0, financial - financialDebt);
+    var financialDeduction;
+    if (netFinancial <= INHERITANCE.financial.baseAmount) {
+      financialDeduction = netFinancial;
+    } else if (netFinancial <= 100000000) {
+      financialDeduction = INHERITANCE.financial.baseAmount;
+    } else {
+      financialDeduction = Math.min(INHERITANCE.financial.cap, netFinancial * INHERITANCE.financial.rate);
+    }
+    financialDeduction = roundWon(financialDeduction);
+
+    // 공제 합계와 공제한도 (§24)
+    var deductionBeforeCap = lumpDeduction + spouseDeduction + financialDeduction;
+    var giftTaxable = Math.max(0, priorGift - priorGiftDeduction);
+    var deductionCap = Math.max(0, taxableEstateValue - giftTaxable);
+    var totalDeduction = Math.min(deductionBeforeCap, deductionCap);
+    var capApplied = deductionBeforeCap > deductionCap;
+
+    // 과세표준·산출세액 (§25·§26)
+    var taxableBase = Math.max(0, taxableEstateValue - totalDeduction);
+    var belowMinimum = taxableBase > 0 && taxableBase < INHERITANCE.minimumTaxable;
+    var br = inheritanceBracket(taxableBase);
+    var computedTax = (taxableBase === 0 || belowMinimum)
+      ? 0
+      : Math.max(0, roundWon(taxableBase * br.rate - br.deduction));
+
+    // 증여세액 공제 (§28): 상속세 과세가액 5억 원 초과일 때만
+    var giftCreditLimit = 0;
+    if (computedTax > 0 && taxableEstateValue > 500000000 && giftTaxable > 0 && taxableBase > 0) {
+      giftCreditLimit = roundWon(computedTax * Math.min(1, giftTaxable / taxableBase));
+    }
+    var giftTaxCredit = Math.min(priorGiftTax, giftCreditLimit);
+    var afterGiftCredit = computedTax - giftTaxCredit;
+    var filingCredit = roundWon(afterGiftCredit * INHERITANCE.filingCreditRate);
+    var payableTax = afterGiftCredit - filingCredit;
+
+    // 증여세 비교 (gift.html 로직 재사용 — 자녀 1인당 같은 금액을 생전 1회 증여 가정)
+    var netEstate = Math.max(0, grossEstate - debt);
+    var giftCompare = null;
+    if (children > 0) {
+      var perChild = netEstate / children;
+      var eachGift = calcGiftTax({ relation: 'childAdult', giftAmount: perChild });
+      giftCompare = {
+        perChild: roundWon(perChild),
+        perChildTax: eachGift.payableTax,
+        totalGiftTax: eachGift.payableTax * children,
+        inheritanceTax: payableTax,
+        difference: payableTax - eachGift.payableTax * children
+      };
+    }
+
+    return {
+      estateOther: roundWon(estateOther),
+      financial: roundWon(financial),
+      debt: roundWon(debt),
+      financialDebt: roundWon(financialDebt),
+      grossEstate: roundWon(grossEstate),
+      priorGift: roundWon(priorGift),
+      priorGiftDeduction: roundWon(priorGiftDeduction),
+      priorGiftTax: roundWon(priorGiftTax),
+      taxableEstateValue: roundWon(taxableEstateValue),
+      hasSpouse: hasSpouse,
+      children: children,
+      minorYears: minorYears,
+      elderly: elderly,
+      spouseOnly: spouseOnly,
+      basePersonal: roundWon(basePersonal),
+      lumpSumDeduction: roundWon(lumpDeduction),
+      useLumpSum: useLumpSum,
+      spouseRatio: spouseRatio,
+      spouseMode: spouseMode,
+      spouseActual: roundWon(spouseActual),
+      spouseLimit: roundWon(spouseLimit),
+      spouseDeduction: roundWon(spouseDeduction),
+      spouseMinApplied: spouseMinApplied,
+      netFinancial: roundWon(netFinancial),
+      financialDeduction: financialDeduction,
+      deductionBeforeCap: roundWon(deductionBeforeCap),
+      deductionCap: roundWon(deductionCap),
+      totalDeduction: roundWon(totalDeduction),
+      capApplied: capApplied,
+      taxableBase: roundWon(taxableBase),
+      belowMinimum: belowMinimum,
+      appliedRate: taxableBase > 0 && !belowMinimum ? br.rate : 0,
+      progressiveDeduction: taxableBase > 0 && !belowMinimum ? br.deduction : 0,
+      computedTax: computedTax,
+      giftTaxable: roundWon(giftTaxable),
+      giftCreditLimit: giftCreditLimit,
+      giftTaxCredit: giftTaxCredit,
+      filingCredit: filingCredit,
+      payableTax: payableTax,
+      effectiveRate: grossEstate > 0 ? payableTax / grossEstate : 0,
+      giftCompare: giftCompare
+    };
+  }
+
+  /* =====================================================================
+   * 21. 연말정산 신용카드·체크카드·현금영수증 소득공제 최적화 계산기
+   *    - 조세특례제한법 §126의2
+   *      2026년 귀속(종전): 신용 15% · 체크·현금 30% · 전통시장 40% · 대중교통 40%
+   *        · 문화체육 30%(총급여 7천만 원 이하) · 추가공제 한도 300만(이하)/200만(초과)
+   *      2027년 귀속(2026.12.22. 공포 법률 제22152호, 2027.1.1. 시행):
+   *        대중교통 별도 40% 폐지(결제수단 공제율 15%/30%) · 문화체육 30% 총급여 제한 폐지
+   *        · 추가공제 한도 200만(이하)/100만(초과), 대상은 전통시장+문화체육
+   *    - 기본한도: 7천만 이하 300만(자녀 1명 350·2명 이상 400) / 초과 250만(275·300)
+   *    - 최저사용금액(총급여 25%) 초과분부터 공제, 문턱은 공제율 낮은 순으로 차감
+   * ===================================================================== */
+
+  var CARD_DEDUCTION = {
+    '2026': {
+      year: '2026',
+      settle: '2027년 1~2월 연말정산',
+      thresholdRate: 0.25,
+      grossSplit: 70000000,
+      rateCredit: 0.15,
+      rateCheck: 0.30,
+      rateMarket: 0.40,
+      rateTransit: 0.40,
+      rateCulture: 0.30,
+      transitSeparate: true,      // 대중교통 별도 40% 구분
+      cultureLowOnly: true,       // 문화체육 30%는 총급여 7천만 원 이하만
+      baseLimitLow: 3000000,
+      baseLimitHigh: 2500000,
+      childBonusLow: 500000,      // 자녀 1명당 +50만(2명 이상 +100만)
+      childBonusHigh: 250000,     // 총급여 7천만 초과: 자녀 1명당 +25만
+      extraLimitLow: 3000000,     // 추가공제 한도: 전통시장+대중교통+문화체육
+      extraLimitHigh: 2000000
+    },
+    '2027': {
+      year: '2027',
+      settle: '2028년 1~2월 연말정산',
+      thresholdRate: 0.25,
+      grossSplit: 70000000,
+      rateCredit: 0.15,
+      rateCheck: 0.30,
+      rateMarket: 0.40,
+      rateTransit: 0,
+      rateCulture: 0.30,
+      transitSeparate: false,     // 2027.1.1. 이후 사용분: 대중교통 별도 우대 폐지
+      cultureLowOnly: false,      // 2027년부터 총급여 제한 없음
+      baseLimitLow: 3000000,
+      baseLimitHigh: 2500000,
+      childBonusLow: 500000,
+      childBonusHigh: 250000,
+      extraLimitLow: 2000000,     // 300만 → 200만
+      extraLimitHigh: 1000000     // 200만 → 100만
+    }
+  };
+
+  function cardProfile(year) {
+    return CARD_DEDUCTION[String(year)] ? CARD_DEDUCTION[String(year)] : CARD_DEDUCTION['2026'];
+  }
+
+  /**
+   * calcCardDeduction(input)
+   * input: {
+   *   year: '2026' | '2027',      // 귀속 연도(사용 연도)
+   *   gross: 60000000,            // 총급여
+   *   credit: 15000000,           // 신용카드 사용액
+   *   checkCard: 5000000,         // 체크카드·현금영수증 사용액
+   *   market: 1000000,            // 전통시장 사용액
+   *   transit: 1200000,           // 대중교통 사용액
+   *   culture: 600000,            // 문화체육(도서·공연·영화·체육시설) 사용액
+   *   children: 0,                // 자녀등 수 (0·1·2 → 2는 2명 이상)
+   *   transitMethod: 'credit' | 'check'  // 2027년 대중교통 결제수단
+   * }
+   */
+  function calcCardDeduction(input) {
+    input = input || {};
+    var P = cardProfile(input.year);
+    var gross = nonNeg(input.gross);
+    var over70 = gross > P.grossSplit;
+    var credit = nonNeg(input.credit);
+    var checkCard = nonNeg(input.checkCard);
+    var market = nonNeg(input.market);
+    var transit = nonNeg(input.transit);
+    var culture = nonNeg(input.culture);
+    var children = Math.min(2, Math.floor(nonNeg(input.children)));
+    var transitMethod = input.transitMethod === 'check' ? 'check' : 'credit';
+
+    var creditBucket, checkBucket, cultureBucket, marketBucket, transitBucket;
+    if (P.transitSeparate) {
+      transitBucket = transit;
+      if (P.cultureLowOnly && over70) {
+        creditBucket = credit + culture;
+        cultureBucket = 0;
+      } else {
+        creditBucket = credit;
+        cultureBucket = culture;
+      }
+      checkBucket = checkCard;
+    } else {
+      creditBucket = credit + (transitMethod === 'credit' ? transit : 0);
+      checkBucket = checkCard + (transitMethod === 'check' ? transit : 0);
+      transitBucket = 0;
+      cultureBucket = culture;
+    }
+    marketBucket = market;
+
+    var totalSpend = credit + checkCard + market + transit + culture;
+    var threshold = roundWon(gross * P.thresholdRate);
+
+    var rawDeduction = creditBucket * P.rateCredit
+      + checkBucket * P.rateCheck
+      + transitBucket * P.rateTransit
+      + cultureBucket * P.rateCulture
+      + marketBucket * P.rateMarket;
+
+    // 최저사용금액 차감 순서: 신용(15%) → 체크·현금+문화체육(30%) → 전통시장·대중교통(40%)
+    var remain = threshold;
+    var takeCredit = Math.min(creditBucket, remain); remain -= takeCredit;
+    var bucket30 = checkBucket + cultureBucket;
+    var take30 = Math.min(bucket30, remain); remain -= take30;
+    var bucket40 = marketBucket + transitBucket;
+    var take40 = Math.min(bucket40, remain); remain -= take40;
+    var thresholdDeduction = takeCredit * P.rateCredit + take30 * P.rateCheck + take40 * P.rateMarket;
+    var afterThreshold = Math.max(0, rawDeduction - thresholdDeduction);
+
+    var childBonus = children * (over70 ? P.childBonusHigh : P.childBonusLow);
+    var baseLimit = (over70 ? P.baseLimitHigh : P.baseLimitLow) + childBonus;
+    var extraLimit = over70 ? P.extraLimitHigh : P.extraLimitLow;
+
+    var extraCategoryDeduction = marketBucket * P.rateMarket
+      + transitBucket * P.rateTransit
+      + cultureBucket * P.rateCulture;
+
+    var basePart = Math.min(afterThreshold, baseLimit);
+    var excessOverBase = Math.max(afterThreshold - baseLimit, 0);
+    var extraPart = Math.min(excessOverBase, extraCategoryDeduction, extraLimit);
+    var deduction = roundWon(basePart + extraPart);
+
+    var maxDeduction = roundWon(baseLimit + Math.min(extraLimit, extraCategoryDeduction));
+    var remainingHeadroom = Math.max(0, maxDeduction - deduction);
+    var passed = totalSpend > threshold;
+    var shortfall = Math.max(threshold - totalSpend, 0);
+
+    var marginalRate = estimateMarginalRate(gross, 0);
+    var marginalRateLocal = marginalRate * 1.1;
+    var saving = roundWon(deduction * marginalRateLocal);
+
+    return {
+      year: P.year,
+      settle: P.settle,
+      gross: gross,
+      over70: over70,
+      children: children,
+      transitMethod: transitMethod,
+      threshold: threshold,
+      totalSpend: roundWon(totalSpend),
+      passed: passed,
+      shortfall: roundWon(shortfall),
+      exceeded: roundWon(Math.max(totalSpend - threshold, 0)),
+      rawDeduction: roundWon(rawDeduction),
+      thresholdDeduction: roundWon(thresholdDeduction),
+      afterThreshold: roundWon(afterThreshold),
+      baseLimit: baseLimit,
+      childBonus: childBonus,
+      extraLimit: extraLimit,
+      extraCategoryDeduction: roundWon(extraCategoryDeduction),
+      basePart: roundWon(basePart),
+      extraPart: roundWon(extraPart),
+      deduction: deduction,
+      maxDeduction: maxDeduction,
+      remainingHeadroom: roundWon(remainingHeadroom),
+      limitReached: deduction >= maxDeduction && maxDeduction > 0,
+      marginalRate: marginalRate,
+      marginalRateLocal: marginalRateLocal,
+      saving: saving
+    };
+  }
+
+  /**
+   * simulateCardSpend(input, amount) — 추가 지출 amount를 결제수단별로 썼을 때
+   * 소득공제 증가분·절세액 비교 (credit · check · market · transit · culture)
+   */
+  function simulateCardSpend(input, amount) {
+    input = input || {};
+    var amt = nonNeg(amount);
+    var base = calcCardDeduction(input);
+    var P = cardProfile(base.year);
+    var methods = ['credit', 'check', 'market', 'transit', 'culture'];
+    var options = {};
+    var bestMethod = null;
+    var bestDelta = -1;
+
+    for (var i = 0; i < methods.length; i++) {
+      var m = methods[i];
+      var next = {};
+      for (var k in input) {
+        if (Object.prototype.hasOwnProperty.call(input, k)) { next[k] = input[k]; }
+      }
+      if (m === 'credit') { next.credit = nonNeg(input.credit) + amt; }
+      else if (m === 'check') { next.checkCard = nonNeg(input.checkCard) + amt; }
+      else if (m === 'market') { next.market = nonNeg(input.market) + amt; }
+      else if (m === 'transit') {
+        if (P.transitSeparate) { next.transit = nonNeg(input.transit) + amt; }
+        else if (base.transitMethod === 'check') { next.checkCard = nonNeg(input.checkCard) + amt; }
+        else { next.credit = nonNeg(input.credit) + amt; }
+      } else { next.culture = nonNeg(input.culture) + amt; }
+
+      var after = calcCardDeduction(next);
+      var delta = after.deduction - base.deduction;
+      options[m] = {
+        method: m,
+        afterDeduction: after.deduction,
+        deltaDeduction: roundWon(delta),
+        deltaSaving: roundWon(delta * base.marginalRateLocal)
+      };
+      if (delta > bestDelta) { bestDelta = delta; bestMethod = m; }
+    }
+
+    return {
+      amount: roundWon(amt),
+      baseDeduction: base.deduction,
+      baseSaving: base.saving,
+      threshold: base.threshold,
+      totalSpend: base.totalSpend,
+      shortfall: base.shortfall,
+      passed: base.passed,
+      limitReached: base.limitReached,
+      remainingHeadroom: base.remainingHeadroom,
+      options: options,
+      bestMethod: bestMethod,
+      bestDelta: roundWon(bestDelta < 0 ? 0 : bestDelta)
+    };
+  }
+
   /* =====================================================================
    * 공개 API
    * ===================================================================== */
@@ -2615,6 +3223,9 @@
     PENSION_SAVING: PENSION_SAVING,
     PARTTIME: PARTTIME,
     DSR: DSR,
+    CAPITAL_GAINS: CAPITAL_GAINS,
+    INHERITANCE: INHERITANCE,
+    CARD_DEDUCTION: CARD_DEDUCTION,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -2638,6 +3249,11 @@
     calcPension: calcPension,
     calcPartTime: calcPartTime,
     calcDSR: calcDSR,
+    calcCapitalGains: calcCapitalGains,
+    simulateCapitalGains: simulateCapitalGains,
+    calcInheritance: calcInheritance,
+    calcCardDeduction: calcCardDeduction,
+    simulateCardSpend: simulateCardSpend,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -2653,7 +3269,10 @@
     bracketRate: bracketRate,
     estimateMarginalRate: estimateMarginalRate,
     workTaxCreditLimit: workTaxCreditLimit,
-    calcWorkTaxCredit: calcWorkTaxCredit
+    calcWorkTaxCredit: calcWorkTaxCredit,
+    inheritanceBracket: inheritanceBracket,
+    capitalGainsTaxOf: capitalGainsTaxOf,
+    cardProfile: cardProfile
   };
 
   root.MoneyEngine = api;
