@@ -2090,6 +2090,503 @@
     };
   }
 
+
+  /* =====================================================================
+   * 16. 연금저축·IRP 세액공제 & 수령액 시뮬레이터 (2026·2027년 귀속)
+   *    - 세액공제 대상 한도: 연금저축 600만 원, 연금저축+IRP 합산 900만 원
+   *      (IRP 단독 900만 원) [소득세법 §59의3①, §59조의3 단서]
+   *    - 연간 납입 한도 1,800만 원(세액공제 한도와 별개)
+   *    - ISA 만기자금을 연금계좌로 전환: 전환금액의 10%, 최대 300만 원 추가 공제 [§59의3③④]
+   *    - 공제율: 종합소득금액 4,500만 원 이하(근로소득만 있으면 총급여 5,500만 원 이하) 15%,
+   *      초과 12% (지방소득세 포함 16.5% / 13.2%)
+   *    - 2027.1.1. 시행 소득세법 개정(법률 제22151호, 2026.12.22.): 청년의 퇴직연금계좌(IRP)
+   *      납입액은 소득 수준과 무관하게 15%(지방세 포함 16.5%) — 청년 범위는 시행령으로 정함(시행령 전)
+   *    - 연금소득세(지방소득세 포함): 70세 미만 5.5%, 70~79세 4.4%, 80세 이상 3.3%,
+   *      종신계약 연금 3.3% [소득세법 §129①5호의2, 2026.1.1. 이후 수령분]
+   *    - 사적연금 분리과세 기준: 연 1,500만 원 [소득세법 §14③9호 다목] — 초과 시 그해 연금 전액에
+   *      16.5% 분리과세 또는 종합과세 중 선택
+   *    - 연금 외 수령(중도해지 등): 세액공제 받은 납입금+운용수익에 기타소득세 16.5%
+   *    - 일반과세(연금계좌 미이용): 이자·배당소득세 15.4%
+   * ===================================================================== */
+
+  var PENSION_SAVING = {
+    savingLimit: 6000000,
+    combinedLimit: 9000000,
+    contributionLimit: 18000000,
+    isaTransferRate: 0.10,
+    isaTransferCap: 3000000,
+    grossThreshold: 55000000,
+    lowRate: 0.165,
+    highRate: 0.132,
+    lowRateNational: 0.15,
+    highRateNational: 0.12,
+    separateLimit: 15000000,
+    ageRates: {
+      under70: 0.055,
+      age70: 0.044,
+      age80: 0.033,
+      lifelong: 0.033
+    },
+    ageNames: {
+      under70: '70세 미만 · 5.5%',
+      age70: '70~79세 · 4.4%',
+      age80: '80세 이상 · 3.3%',
+      lifelong: '종신계약 연금 · 3.3%'
+    },
+    earlyRate: 0.165,
+    generalTaxRate: 0.154
+  };
+
+  /**
+   * calcPension(input)
+   * input: {
+   *   grossSalary: 55000000,     // 총급여 (근로소득만 있으면 총급여, 아니면 종합소득금액 기준 4,500만)
+   *   pensionSaving: 6000000,    // 연금저축 연 납입액
+   *   irp: 3000000,              // IRP 연 납입액 (본인 추가 납입분)
+   *   isaTransfer: 0,            // ISA 만기자금 → 연금계좌 전환액 (1회)
+   *   returnRate: 0.05,          // 연 투자수익률 (소수)
+   *   contributeYears: 20,       // 납입 기간 (년)
+   *   receiveYears: 20,          // 연금 수령 기간 (년)
+   *   ageGroup: 'under70' | 'age70' | 'age80' | 'lifelong'
+   * }
+   * 계산 규칙:
+   *   연금저축 공제대상 = min(연금저축, 600만)
+   *   합산 공제대상 = min(연금저축 공제대상 + IRP, 900만)
+   *   ISA 추가 공제 = min(전환액 × 10%, 300만)
+   *   세액공제 = (합산 공제대상 + ISA 추가) × 16.5% (총급여 5,500만 이하) 또는 13.2%
+   *   적립금 = 매년 연말 납입 연금의 미래가치 + ISA 전환액의 미래가치 (연 복리)
+   *   과세대상 연금 = 세액공제 받은 원금 + 운용수익
+   *   연금소득세 = 과세대상 연금 × 나이별 세율(3.3~5.5%) — 연 과세대상 연금이 1,500만 원을
+   *     넘으면 그해 연금 전액에 16.5% 분리과세(종합과세 선택 가능)로 계산
+   *   연금 외 수령 = 과세대상 연금 × 16.5% 기타소득세
+   *   일반과세 = 운용수익 × 15.4% (세액공제 없음)
+   */
+  function calcPension(input) {
+    input = input || {};
+    var grossSalary = nonNeg(input.grossSalary);
+    var pensionSaving = nonNeg(input.pensionSaving);
+    var irp = nonNeg(input.irp);
+    var isaTransfer = nonNeg(input.isaTransfer);
+    var returnRate = nonNeg(input.returnRate);
+    if (returnRate > 1) { returnRate = returnRate / 100; }
+    var contributeYears = Math.max(1, Math.min(60, Math.floor(num(input.contributeYears, 20))));
+    var receiveYears = Math.max(1, Math.min(60, Math.floor(num(input.receiveYears, 20))));
+    var ageGroup = PENSION_SAVING.ageRates[input.ageGroup] !== undefined ? input.ageGroup : 'under70';
+
+    var savingDeductible = Math.min(pensionSaving, PENSION_SAVING.savingLimit);
+    var combinedBase = savingDeductible + irp;
+    var combinedDeductible = Math.min(combinedBase, PENSION_SAVING.combinedLimit);
+    var isaDeductible = Math.min(isaTransfer * PENSION_SAVING.isaTransferRate, PENSION_SAVING.isaTransferCap);
+    var deductibleTotal = combinedDeductible + isaDeductible;
+    var annualContribution = pensionSaving + irp;
+    var excess = Math.max(0, annualContribution - combinedDeductible);
+
+    var lowBracket = grossSalary > 0 && grossSalary <= PENSION_SAVING.grossThreshold;
+    var rate = lowBracket ? PENSION_SAVING.lowRate : PENSION_SAVING.highRate;
+    var nationalRate = lowBracket ? PENSION_SAVING.lowRateNational : PENSION_SAVING.highRateNational;
+    var taxCredit = roundWon(deductibleTotal * rate);
+    var taxCreditNational = roundWon(deductibleTotal * nationalRate);
+    var taxCreditLocal = taxCredit - taxCreditNational;
+
+    // 적립금: 매년 연말 납입하는 연금의 미래가치(연 복리) + ISA 전환액(0년차 일시납) 미래가치
+    var fvAnnuity;
+    if (returnRate === 0) {
+      fvAnnuity = annualContribution * contributeYears;
+    } else {
+      fvAnnuity = annualContribution * (Math.pow(1 + returnRate, contributeYears) - 1) / returnRate;
+    }
+    var fvIsa = isaTransfer * Math.pow(1 + returnRate, contributeYears);
+    var totalBalance = roundWon(fvAnnuity + fvIsa);
+    var totalPrincipal = roundWon(annualContribution * contributeYears + isaTransfer);
+    var investmentGain = Math.max(0, totalBalance - totalPrincipal);
+
+    var deductedPrincipal = Math.min(totalPrincipal, combinedDeductible * contributeYears + isaDeductible);
+    var nonDeductedPrincipal = Math.max(0, totalPrincipal - deductedPrincipal);
+    var taxablePension = deductedPrincipal + investmentGain;
+    var annualTaxablePension = taxablePension / receiveYears;
+    var overSeparateLimit = annualTaxablePension > PENSION_SAVING.separateLimit;
+    var ageRate = PENSION_SAVING.ageRates[ageGroup];
+    var pensionTaxRate = overSeparateLimit ? PENSION_SAVING.earlyRate : ageRate;
+    var pensionTax = roundWon(taxablePension * pensionTaxRate);
+    var netPensionTotal = totalBalance - pensionTax;
+    var totalBenefit = netPensionTotal + taxCredit;
+
+    var generalTax = roundWon(investmentGain * PENSION_SAVING.generalTaxRate);
+    var netGeneral = totalBalance - generalTax;
+    var advantage = totalBenefit - netGeneral;
+
+    var earlyTax = roundWon(taxablePension * PENSION_SAVING.earlyRate);
+    var netEarly = totalBalance - earlyTax + taxCredit;
+    var earlyVsGeneral = netEarly - netGeneral;
+
+    var valid = grossSalary > 0 && (annualContribution + isaTransfer) > 0;
+
+    return {
+      valid: valid,
+      grossSalary: roundWon(grossSalary),
+      lowBracket: lowBracket,
+      rate: rate,
+      nationalRate: nationalRate,
+      threshold: PENSION_SAVING.grossThreshold,
+      pensionSaving: roundWon(pensionSaving),
+      irp: roundWon(irp),
+      isaTransfer: roundWon(isaTransfer),
+      annualContribution: roundWon(annualContribution),
+      returnRate: returnRate,
+      contributeYears: contributeYears,
+      receiveYears: receiveYears,
+      ageGroup: ageGroup,
+      ageName: PENSION_SAVING.ageNames[ageGroup],
+      ageRate: ageRate,
+      deductible: {
+        saving: roundWon(savingDeductible),
+        combined: roundWon(combinedDeductible),
+        isaExtra: roundWon(isaDeductible),
+        total: roundWon(deductibleTotal)
+      },
+      excess: roundWon(excess),
+      overContributionLimit: annualContribution > PENSION_SAVING.contributionLimit,
+      contributionLimit: PENSION_SAVING.contributionLimit,
+      taxCredit: taxCredit,
+      taxCreditNational: taxCreditNational,
+      taxCreditLocal: taxCreditLocal,
+      totalPrincipal: totalPrincipal,
+      investmentGain: investmentGain,
+      totalBalance: totalBalance,
+      deductedPrincipal: roundWon(deductedPrincipal),
+      nonDeductedPrincipal: roundWon(nonDeductedPrincipal),
+      taxablePension: roundWon(taxablePension),
+      annualTaxablePension: roundWon(annualTaxablePension),
+      separateLimit: PENSION_SAVING.separateLimit,
+      overSeparateLimit: overSeparateLimit,
+      pensionTaxRate: pensionTaxRate,
+      pensionTax: pensionTax,
+      netPensionTotal: netPensionTotal,
+      totalBenefit: totalBenefit,
+      annualPensionBeforeTax: roundWon(totalBalance / receiveYears),
+      annualPensionAfterTax: roundWon(netPensionTotal / receiveYears),
+      generalTax: generalTax,
+      netGeneral: netGeneral,
+      advantage: advantage,
+      generalTaxRate: PENSION_SAVING.generalTaxRate,
+      earlyRate: PENSION_SAVING.earlyRate,
+      earlyTax: earlyTax,
+      netEarly: netEarly,
+      earlyVsGeneral: earlyVsGeneral
+    };
+  }
+
+  /* =====================================================================
+   * 17. 주휴수당·알바 급여·최저임금 계산기 (2026 / 2027)
+   *    - 2026년 최저임금: 시간급 10,320원, 월 환산 2,156,880원(209시간)
+   *      [고용노동부고시 제2025-47호]
+   *    - 2027년 최저임금: 시간급 10,700원, 월 환산 2,236,300원(209시간)
+   *      [고용노동부고시 제2026-60호, 2026.8.5. 고시, 2026.7.14. 의결]
+   *    - 주휴수당: 4주 평균 1주 소정근로시간 15시간 이상 + 소정근로일 개근
+   *      [근로기준법 §55①, 시행령 §30①]
+   *      주휴수당(1주) = min(주 소정근로시간, 40) ÷ 40 × 8시간 × 시급
+   *      월 환산 = 1주 주휴수당 × 365 ÷ 84 (평균 4.345주), 연 환산 = × 12개월
+   *    - 4대보험(근로자 부담, 2026·2027): 국민연금 4.75%/5.0%, 건강보험 3.595%,
+   *      장기요양 건강보험료의 13.14%/13.90%, 고용보험 0.9%/1.0%
+   *      · 1개월 소정근로시간 60시간 미만(주 15시간 미만)이면 국민연금·건강보험 제외
+   *      · 고용보험은 월 60시간 미만이어도 3개월 이상 계속 근로 시 가입
+   *      · 산재보험은 근로시간과 무관하게 사업주 전액 부담
+   *    - 3.3% 사업소득(프리랜서): 근로자가 아니어서 주휴수당·최저임금 대상 아님
+   *      소득세 3% + 지방소득세 0.3% = 3.3% 원천징수
+   * ===================================================================== */
+
+  var PARTTIME = {
+    years: {
+      '2026': { minWage: 10320, monthlyMinWage: 2156880, order: '고용노동부고시 제2025-47호' },
+      '2027': { minWage: 10700, monthlyMinWage: 2236300, order: '고용노동부고시 제2026-60호' }
+    },
+    weeklyAllowanceMinHours: 15,
+    weeklyAllowanceCapHours: 40,
+    weeksPerMonth: 365 / 84,
+    insuranceMinMonthlyHours: 60,
+    pensionFloor: 410000,
+    pensionCap: 6590000,
+    insurance: {
+      '2026': { pension: 0.0475, health: 0.03595, ltcRatio: 0.1314, employment: 0.0090 },
+      '2027': { pension: 0.0500, health: 0.03595, ltcRatio: 0.1390, employment: 0.0100 }
+    },
+    freelance: { incomeTax: 0.03, localTax: 0.003, total: 0.033 }
+  };
+
+  /**
+   * calcPartTime(input)
+   * input: {
+   *   year: '2026' | '2027',
+   *   hourlyWage: 10320,      // 시급 (원)
+   *   hoursPerDay: 8,         // 1일 소정근로시간
+   *   daysPerWeek: 5,         // 주 근무일수
+   *   payType: 'employee' | 'freelance'
+   * }
+   * 계산 규칙:
+   *   주 소정근로시간 = 1일 시간 × 주 근무일수
+   *   주휴수당 = 주 15시간 이상(근로자) → min(주 소정근로시간, 40) ÷ 40 × 8 × 시급
+   *   주급(세전) = 시급 × 주 소정근로시간 + 주휴수당
+   *   월급(세전) = (시급 × 주 소정근로시간 + 주휴수당) × 365 ÷ 84
+   *   근로자 4대보험(월 60시간 이상): 국민연금·건강보험·장기요양·고용보험 근로자 부담
+   *   프리랜서(3.3%): 월급 × 3.3% 원천징수 (주휴수당 없음)
+   */
+  function calcPartTime(input) {
+    input = input || {};
+    var year = input.year === '2027' ? '2027' : '2026';
+    var yp = PARTTIME.years[year];
+    var ins = PARTTIME.insurance[year];
+    var hourlyWage = nonNeg(input.hourlyWage);
+    var hoursPerDay = Math.min(24, nonNeg(input.hoursPerDay));
+    var daysPerWeek = Math.min(7, nonNeg(input.daysPerWeek));
+    var payType = input.payType === 'freelance' ? 'freelance' : 'employee';
+    var isEmployee = payType === 'employee';
+
+    var weeklyHours = hoursPerDay * daysPerWeek;
+    var monthlyHours = weeklyHours * PARTTIME.weeksPerMonth;
+    var weeklyHolidayEligible = isEmployee && hourlyWage > 0 && weeklyHours >= PARTTIME.weeklyAllowanceMinHours;
+    var cappedWeeklyHours = Math.min(weeklyHours, PARTTIME.weeklyAllowanceCapHours);
+    var weeklyHolidayHours = weeklyHolidayEligible ? (cappedWeeklyHours / 40) * 8 : 0;
+    var weeklyHolidayPay = roundWon(weeklyHolidayHours * hourlyWage);
+    var weeklyBasePay = roundWon(hourlyWage * weeklyHours);
+    var weeklyTotal = weeklyBasePay + weeklyHolidayPay;
+    var monthlyBasePay = roundWon(hourlyWage * weeklyHours * PARTTIME.weeksPerMonth);
+    var monthlyHolidayPay = roundWon(weeklyHolidayHours * hourlyWage * PARTTIME.weeksPerMonth);
+    var monthlyGross = monthlyBasePay + monthlyHolidayPay;
+    var annualGross = monthlyGross * 12;
+
+    var belowMin = hourlyWage > 0 && hourlyWage < yp.minWage;
+    var wageGap = belowMin ? yp.minWage - hourlyWage : 0;
+    var wageRatio = yp.minWage > 0 ? hourlyWage / yp.minWage : 0;
+
+    // 월 60시간(4주 기준 = 주 15시간) 이상이면 4대보험 가입 대상 [국민연금법 시행령 §2, 국민건강보험법 시행령 §9]
+    var insuranceApplicable = isEmployee && weeklyHours * 4 >= PARTTIME.insuranceMinMonthlyHours && weeklyHours > 0 && monthlyGross > 0;
+    var deduction = { pension: 0, health: 0, ltc: 0, employment: 0, incomeTax: 0, localTax: 0, total: 0 };
+    var deductionType;
+    if (isEmployee) {
+      if (insuranceApplicable) {
+        var base = monthlyGross;
+        var pensionBase = Math.min(Math.max(base, PARTTIME.pensionFloor), PARTTIME.pensionCap);
+        deduction.pension = floor10(pensionBase * ins.pension);
+        deduction.health = floor10(base * ins.health);
+        deduction.ltc = floor10(deduction.health * ins.ltcRatio);
+        deduction.employment = floor10(base * ins.employment);
+        deduction.total = deduction.pension + deduction.health + deduction.ltc + deduction.employment;
+        deductionType = 'insurance';
+      } else {
+        deductionType = 'none';
+      }
+    } else {
+      deduction.incomeTax = roundWon(monthlyGross * PARTTIME.freelance.incomeTax);
+      deduction.localTax = roundWon(monthlyGross * PARTTIME.freelance.localTax);
+      deduction.total = deduction.incomeTax + deduction.localTax;
+      deductionType = 'freelance';
+    }
+
+    var netMonthly = monthlyGross - deduction.total;
+    var netAnnual = netMonthly * 12;
+    var valid = hourlyWage > 0 && weeklyHours > 0;
+
+    return {
+      valid: valid,
+      year: year,
+      minWage: yp.minWage,
+      monthlyMinWage: yp.monthlyMinWage,
+      minWageOrder: yp.order,
+      hourlyWage: roundWon(hourlyWage),
+      hoursPerDay: hoursPerDay,
+      daysPerWeek: daysPerWeek,
+      payType: payType,
+      payTypeName: isEmployee ? '근로자 (4대보험)' : '프리랜서 (3.3% 사업소득)',
+      weeklyHours: weeklyHours,
+      monthlyHours: roundWon(monthlyHours),
+      weeklyHolidayEligible: weeklyHolidayEligible,
+      weeklyHolidayHours: weeklyHolidayHours,
+      weeklyHolidayPay: weeklyHolidayPay,
+      weeklyBasePay: weeklyBasePay,
+      weeklyTotal: weeklyTotal,
+      monthlyBasePay: monthlyBasePay,
+      monthlyHolidayPay: monthlyHolidayPay,
+      monthlyGross: monthlyGross,
+      annualGross: annualGross,
+      belowMin: belowMin,
+      wageGap: roundWon(wageGap),
+      wageRatio: wageRatio,
+      overtimeHours: weeklyHours > 40 ? weeklyHours - 40 : 0,
+      insuranceApplicable: insuranceApplicable,
+      deductionType: deductionType,
+      deduction: {
+        pension: deduction.pension,
+        health: deduction.health,
+        ltc: deduction.ltc,
+        employment: deduction.employment,
+        incomeTax: deduction.incomeTax,
+        localTax: deduction.localTax,
+        total: deduction.total
+      },
+      netMonthly: netMonthly,
+      netAnnual: netAnnual,
+      netWeeklyShare: roundWon(netMonthly / PARTTIME.weeksPerMonth)
+    };
+  }
+
+  /* =====================================================================
+   * 18. 주택담보대출 · 스트레스 DSR 한도 계산기 (2026 하반기 ~ 2027 상반기)
+   *    - 차주단위 DSR: 총대출액 1억 원 초과 시 은행권 40%, 2금융권 50%
+   *      [은행업감독규정 별표 6 제4호 가목]
+   *    - 3단계 스트레스 DSR: 2025.7.1. 시행 — 모든 가계대출, 스트레스 금리 기본 1.5%
+   *    - 수도권·규제지역 주담대: 스트레스 금리 3.0%, 3단계 적용비율 100%
+   *      [2025.10.15. 주택시장 안정화 대책, 2025.10.16. 시행]
+   *    - 지방(규제지역 외) 주담대: 스트레스 금리 1.5% × 2단계 기본 적용비율 50% = 0.75%p
+   *      · 2027.1.1. ~ 2027.6.30. 2단계 유지 [금융위 2026.12.10. 가계부채 점검회의,
+   *        2026.12.18. 행정지도 변경 예고(공고 제2026-848호)]
+   *    - 대출유형별 적용비율(주담대)
+   *      · 변동형(고정 5년 미만 포함): 100%
+   *      · 혼합형: 고정비중 30% 미만 80%(지방 60%) / 30~50% 60%(40%) / 50~70% 40%(20%)
+   *      · 주기형: 30% 미만 40%(30%) / 30~50% 30%(20%) / 50~70% 20%(10%)
+   *      · 순수 고정금리·고정 70% 이상: 0%
+   *    - 신용대출(총잔액 1억 초과)·기타대출: 스트레스 금리 1.5% × 100%
+   *    - DSR 부채 산정: 원리금균등·원금균등은 실제 상환액, 주담대 만기일시 상환은
+   *      대출총액 ÷ 대출기간(최대 10년) + 이자 [은행업감독업무시행세칙 별표18 표3]
+   * ===================================================================== */
+
+  var DSR = {
+    caps: { bank: 0.40, nonbank: 0.50 },
+    capNames: { bank: '은행권 · 40%', nonbank: '2금융권 · 50%' },
+    stressBase: { metro: 0.030, local: 0.015 },
+    regionNames: { metro: '수도권·규제지역', local: '지방 (규제지역 외)' },
+    localBaseRatio: 0.50,
+    productRatios: {
+      variable:     { metro: 1.00, local: 1.00, name: '변동금리 (고정 5년 미만 포함)' },
+      mixedUnder30: { metro: 0.80, local: 0.60, name: '혼합형 · 고정기간 30% 미만' },
+      mixed30to50:  { metro: 0.60, local: 0.40, name: '혼합형 · 고정기간 30~50%' },
+      periodic:     { metro: 0.40, local: 0.30, name: '주기형 · 변동주기 30~50%' },
+      fixed:        { metro: 0.00, local: 0.00, name: '순수 고정금리 · 고정 70% 이상' }
+    },
+    methods: { equalPayment: '원리금균등', equalPrincipal: '원금균등', bullet: '만기일시' }
+  };
+
+  // 산정금리(실제 금리 + 스트레스 가산금리) 기준 연간 DSR 원리금 산정액
+  function dsrAnnualRepayment(principal, annualRate, years, method) {
+    if (principal <= 0) { return 0; }
+    var months = Math.max(1, Math.round(years * 12));
+    var mr = annualRate / 12;
+    if (method === 'bullet') {
+      // 주택담보대출 원금 일시상환: 대출총액 ÷ 대출기간(최대 10년) + 연 이자
+      var amortYears = Math.min(years, 10);
+      return principal / Math.max(1, amortYears) + principal * annualRate;
+    }
+    if (method === 'equalPrincipal') {
+      var monthlyPrincipal = principal / months;
+      var firstYearInterest = 0;
+      var k;
+      for (k = 1; k <= Math.min(12, months); k++) {
+        firstYearInterest += (principal - monthlyPrincipal * (k - 1)) * mr;
+      }
+      return monthlyPrincipal * Math.min(12, months) + firstYearInterest;
+    }
+    // 원리금균등 (연 0%면 원금 균등 분할)
+    if (mr === 0) { return principal / months * Math.min(12, months); }
+    var growth = Math.pow(1 + mr, months);
+    var payment = principal * mr * growth / (growth - 1);
+    return payment * Math.min(12, months);
+  }
+
+  // 선택한 상환방식의 대표 월 상환액 (원리금균등=매월, 원금균등=첫 달, 만기일시=월 이자)
+  function dsrMonthlyPayment(principal, annualRate, years, method) {
+    if (principal <= 0) { return 0; }
+    var months = Math.max(1, Math.round(years * 12));
+    var mr = annualRate / 12;
+    if (method === 'bullet') { return principal * mr; }
+    if (method === 'equalPrincipal') { return principal / months + principal * mr; }
+    if (mr === 0) { return principal / months; }
+    var growth = Math.pow(1 + mr, months);
+    return principal * mr * growth / (growth - 1);
+  }
+
+  /**
+   * calcDSR(input)
+   * input: {
+   *   annualIncome: 60000000,        // 연소득 (세전)
+   *   existingAnnualRepayment: 0,    // 기존 대출 연간 원리금 합계
+   *   desiredLoan: 300000000,        // 희망 주담대 금액
+   *   loanRate: 0.045,               // 주담대 금리 (연, 소수)
+   *   termYears: 30,                 // 만기 (년)
+   *   method: 'equalPayment' | 'equalPrincipal' | 'bullet',
+   *   region: 'metro' | 'local',
+   *   productType: 'variable' | 'mixedUnder30' | 'mixed30to50' | 'periodic' | 'fixed',
+   *   lender: 'bank' | 'nonbank'
+   * }
+   */
+  function calcDSR(input) {
+    input = input || {};
+    var annualIncome = nonNeg(input.annualIncome);
+    var existingAnnual = nonNeg(input.existingAnnualRepayment);
+    var desiredLoan = nonNeg(input.desiredLoan);
+    var loanRate = nonNeg(input.loanRate);
+    if (loanRate > 1) { loanRate = loanRate / 100; }
+    var years = Math.max(1, Math.min(50, num(input.termYears, 30)));
+    var method = DSR.methods[input.method] !== undefined ? input.method : 'equalPayment';
+    var region = input.region === 'local' ? 'local' : 'metro';
+    var product = DSR.productRatios[input.productType] ? input.productType : 'variable';
+    var lender = input.lender === 'nonbank' ? 'nonbank' : 'bank';
+
+    var cap = DSR.caps[lender];
+    var stressBase = DSR.stressBase[region];
+    var baseRatio = region === 'metro' ? 1.0 : DSR.localBaseRatio;
+    var productRatio = DSR.productRatios[product][region];
+    var stressApplied = stressBase * baseRatio * productRatio;
+    var assessedRate = loanRate + stressApplied;
+
+    var existingDsr = annualIncome > 0 ? existingAnnual / annualIncome : 0;
+    var existingOverCap = annualIncome > 0 && existingDsr > cap;
+
+    var desiredAnnualRepayment = dsrAnnualRepayment(desiredLoan, assessedRate, years, method);
+    var desiredDsr = annualIncome > 0 ? (existingAnnual + desiredAnnualRepayment) / annualIncome : 0;
+    var desiredOverCap = annualIncome > 0 && desiredDsr > cap;
+
+    var unitAnnual = dsrAnnualRepayment(1, assessedRate, years, method);
+    var capacity = annualIncome > 0 ? annualIncome * cap - existingAnnual : 0;
+    var maxLoanRaw = (capacity > 0 && unitAnnual > 0) ? capacity / unitAnnual : 0;
+    var maxLoan = Math.floor(maxLoanRaw / 10000) * 10000;
+
+    return {
+      valid: annualIncome > 0,
+      annualIncome: roundWon(annualIncome),
+      existingAnnualRepayment: roundWon(existingAnnual),
+      desiredLoan: roundWon(desiredLoan),
+      loanRate: loanRate,
+      termYears: years,
+      months: Math.round(years * 12),
+      method: method,
+      methodName: DSR.methods[method],
+      region: region,
+      regionName: DSR.regionNames[region],
+      productType: product,
+      productName: DSR.productRatios[product].name,
+      lender: lender,
+      cap: cap,
+      capName: DSR.capNames[lender],
+      stressBase: stressBase,
+      baseRatio: baseRatio,
+      productRatio: productRatio,
+      stressApplied: stressApplied,
+      assessedRate: assessedRate,
+      existingDsr: existingDsr,
+      existingOverCap: existingOverCap,
+      desiredAnnualRepayment: roundWon(desiredAnnualRepayment),
+      desiredDsr: desiredDsr,
+      desiredOverCap: desiredOverCap,
+      monthlyPayment: roundWon(dsrMonthlyPayment(desiredLoan, loanRate, years, method)),
+      monthlyAssessed: roundWon(dsrMonthlyPayment(desiredLoan, assessedRate, years, method)),
+      monthlyEqualPayment: roundWon(dsrMonthlyPayment(desiredLoan, loanRate, years, 'equalPayment')),
+      maxLoan: maxLoan,
+      maxLoanMonthly: roundWon(dsrMonthlyPayment(maxLoan, loanRate, years, method)),
+      maxLoanMonthlyAssessed: roundWon(dsrMonthlyPayment(maxLoan, assessedRate, years, method)),
+      headroom: maxLoan - roundWon(desiredLoan),
+      capacityAnnual: roundWon(Math.max(0, capacity))
+    };
+  }
+
   /* =====================================================================
    * 공개 API
    * ===================================================================== */
@@ -2115,6 +2612,9 @@
     JEONSE: JEONSE,
     INSURANCE: INSURANCE,
     INSURANCE_PROFILES: INSURANCE_PROFILES,
+    PENSION_SAVING: PENSION_SAVING,
+    PARTTIME: PARTTIME,
+    DSR: DSR,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -2135,6 +2635,9 @@
     calcIncomeTax: calcIncomeTax,
     calcJeonse: calcJeonse,
     calcInsurance: calcInsurance,
+    calcPension: calcPension,
+    calcPartTime: calcPartTime,
+    calcDSR: calcDSR,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,

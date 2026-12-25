@@ -1796,6 +1796,393 @@
   }
 
   /* =====================================================================
+   * 16. 연금저축·IRP 세액공제 & 수령액 시뮬레이터
+   * ===================================================================== */
+  function hoursText(h) {
+    return (Math.round(h * 100) / 100).toLocaleString('ko-KR') + '시간';
+  }
+
+  function readPensionInput() {
+    var ageEl = qs('input[name="pen-age"]:checked');
+    var retEl = $('pen-return');
+    var conEl = $('pen-contrib');
+    var recEl = $('pen-receive');
+    return {
+      grossSalary: numVal($('pen-gross')),
+      pensionSaving: numVal($('pen-saving')),
+      irp: numVal($('pen-irp')),
+      isaTransfer: numVal($('pen-isa')),
+      returnRate: retEl ? (parseFloat(retEl.value) || 0) / 100 : 0,
+      contributeYears: conEl ? parseFloat(conEl.value) : 20,
+      receiveYears: recEl ? parseFloat(recEl.value) : 20,
+      ageGroup: ageEl ? ageEl.value : 'under70'
+    };
+  }
+
+  function updatePension() {
+    var r = E.calcPension(readPensionInput());
+
+    text($('pen-badge'), '총급여 ' + manwon(r.grossSalary) + ' 원 · 공제율 ' + pct(r.rate, 1) + ' · 공제대상 ' + manwon(r.deductible.total) + ' 원');
+
+    // KPI 1: 세액공제
+    text($('res-pen-credit'), won(r.taxCredit));
+    text($('res-pen-credit-sub'), '국세 ' + won(r.taxCreditNational) + ' + 지방세 ' + won(r.taxCreditLocal) + ' · ' + (r.lowBracket ? '총급여 5,500만 원 이하 16.5%' : '총급여 5,500만 원 초과 13.2%'));
+
+    // KPI 2: 적립금
+    text($('res-pen-balance'), won(r.totalBalance));
+    text($('res-pen-balance-sub'), '납입원금 ' + won(r.totalPrincipal) + ' + 운용수익 ' + won(r.investmentGain) + ' · ' + r.contributeYears + '년 후');
+
+    // KPI 3: 연금소득세
+    text($('pen-tax-name'), r.overSeparateLimit ? '연금소득세 (16.5% 분리과세)' : '연금소득세 (' + r.ageName + ')');
+    text($('res-pen-tax'), won(r.pensionTax));
+    text($('res-pen-tax-sub'), '과세대상 ' + won(r.taxablePension) + ' × ' + pct(r.pensionTaxRate, 1) + ' · 세후 연금 ' + won(r.netPensionTotal));
+
+    // KPI 4: 절세 효과
+    text($('res-pen-advantage'), wonSigned(r.advantage));
+    text($('res-pen-advantage-sub'), '세액공제 + 연금소득세 vs 운용수익 15.4% 일반과세');
+    var advEl = $('res-pen-advantage');
+    if (advEl) { advEl.className = 'kpi-value' + (r.advantage < 0 ? ' negative' : ''); }
+
+    // 경고 / 안내
+    var alertEl = $('pen-alert');
+    if (!r.valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '총급여(1원 이상)와 연금계좌 납입액을 입력하세요.';
+    } else if (r.overContributionLimit) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '연간 납입 한도 1,800만 원을 넘었습니다. 초과분은 연금계좌에 납입할 수 없습니다.';
+    } else if (r.overSeparateLimit) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '연 과세대상 연금(' + won(r.annualTaxablePension) + ')이 분리과세 기준 1,500만 원을 넘어 그해 연금 전액에 16.5% 분리과세(또는 종합과세)로 계산했습니다. 수령액을 나눠 연 1,500만 원 이하로 맞추면 3.3~5.5% 세율로 낮아집니다.';
+    } else if (r.excess > 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '세액공제 한도(연금저축 600만·합산 900만 원)를 넘는 납입액 ' + won(r.excess) + '은(는) 세액공제 대상이 아닙니다. 운용수익 과세이연은 계속됩니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // 상세 행
+    text($('res-pen-rate'), pct(r.rate, 1) + ' (지방세 포함) · 국세 ' + pct(r.nationalRate, 0));
+    text($('res-pen-ded-saving'), won(r.deductible.saving) + ' (한도 6,000,000원)');
+    text($('res-pen-ded-combined'), won(r.deductible.combined) + ' (한도 9,000,000원)');
+    text($('res-pen-ded-isa'), won(r.deductible.isaExtra) + ' (전환액의 10%, 한도 300만 원)');
+    text($('res-pen-ded-total'), won(r.deductible.total));
+    text($('res-pen-excess'), won(r.excess));
+    text($('res-pen-credit-national'), won(r.taxCreditNational));
+    text($('res-pen-credit-total'), won(r.taxCredit));
+    text($('res-pen-principal'), won(r.totalPrincipal));
+    text($('res-pen-gain'), won(r.investmentGain));
+    text($('res-pen-total-balance'), won(r.totalBalance));
+    text($('res-pen-deducted-principal'), won(r.deductedPrincipal));
+    text($('res-pen-taxable'), won(r.taxablePension));
+    text($('res-pen-annual-taxable'), won(r.annualTaxablePension) + ' (' + (r.overSeparateLimit ? '분리과세 기준 1,500만 원 초과' : '분리과세 기준 1,500만 원 이하') + ')');
+    text($('res-pen-tax-rate'), r.overSeparateLimit ? '16.5% (분리과세·종합과세 선택)' : r.ageName);
+    text($('res-pen-tax-amount'), won(r.pensionTax));
+    text($('res-pen-net-pension'), won(r.netPensionTotal));
+    text($('res-pen-total-benefit'), won(r.totalBenefit) + ' (세액공제 ' + won(r.taxCredit) + ' 포함)');
+    text($('res-pen-annual-pension'), '세전 ' + won(r.annualPensionBeforeTax) + ' / 세후 ' + won(r.annualPensionAfterTax));
+    text($('res-pen-early-tax'), won(r.earlyTax) + ' (기타소득세 16.5%)');
+    text($('res-pen-net-early'), won(r.netEarly));
+    text($('res-pen-general-tax'), won(r.generalTax) + ' (운용수익의 15.4%)');
+    text($('res-pen-net-general'), won(r.netGeneral));
+    text($('res-pen-advantage-row'), wonSigned(r.advantage));
+  }
+
+  function initPension() {
+    var form = $('pension-form');
+    if (!form) { return; }
+    form.addEventListener('input', updatePension);
+    form.addEventListener('change', updatePension);
+    qsa('.quick-btn[data-pen-gross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-gross').value = Number(parseFloat(btn.getAttribute('data-pen-gross'))).toLocaleString('ko-KR');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-saving]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-saving').value = Number(parseFloat(btn.getAttribute('data-pen-saving'))).toLocaleString('ko-KR');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-irp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-irp').value = Number(parseFloat(btn.getAttribute('data-pen-irp'))).toLocaleString('ko-KR');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-isa]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-isa').value = Number(parseFloat(btn.getAttribute('data-pen-isa'))).toLocaleString('ko-KR');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-return]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-return').value = btn.getAttribute('data-pen-return');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-contrib]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-contrib').value = btn.getAttribute('data-pen-contrib');
+        updatePension();
+      });
+    });
+    qsa('.quick-btn[data-pen-receive]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pen-receive').value = btn.getAttribute('data-pen-receive');
+        updatePension();
+      });
+    });
+    updatePension();
+  }
+
+  /* =====================================================================
+   * 17. 주휴수당·알바 급여·최저임금 계산기
+   * ===================================================================== */
+  function readPartTimeInput() {
+    var yEl = qs('input[name="pt-year"]:checked');
+    var tEl = qs('input[name="pt-paytype"]:checked');
+    return {
+      year: yEl ? yEl.value : '2026',
+      hourlyWage: numVal($('pt-wage')),
+      hoursPerDay: $('pt-hours') ? parseFloat($('pt-hours').value) : 0,
+      daysPerWeek: $('pt-days') ? parseFloat($('pt-days').value) : 0,
+      payType: tEl ? tEl.value : 'employee'
+    };
+  }
+
+  function updatePartTime() {
+    var r = E.calcPartTime(readPartTimeInput());
+
+    text($('pt-badge'), r.year + '년 · 시급 ' + won(r.hourlyWage) + ' · 최저임금 ' + won(r.minWage) + ' 대비 ' + pct(r.wageRatio, 1));
+
+    text($('res-pt-holiday'), won(r.weeklyHolidayPay));
+    if (r.weeklyHolidayEligible) {
+      text($('res-pt-holiday-sub'), '주휴 ' + hoursText(r.weeklyHolidayHours) + ' × 시급 ' + won(r.hourlyWage) + ' · 월 ' + won(r.monthlyHolidayPay));
+    } else if (r.payType === 'freelance') {
+      text($('res-pt-holiday-sub'), '프리랜서(3.3%)는 근로자가 아니라 주휴수당 대상이 아닙니다');
+    } else {
+      text($('res-pt-holiday-sub'), '주 ' + hoursText(r.weeklyHours) + ' → 15시간 미만이라 대상 아님');
+    }
+
+    text($('res-pt-weekly'), won(r.weeklyTotal));
+    text($('res-pt-weekly-sub'), '기본급 ' + won(r.weeklyBasePay) + ' + 주휴수당 ' + won(r.weeklyHolidayPay));
+    text($('res-pt-monthly'), won(r.monthlyGross));
+    text($('res-pt-monthly-sub'), '주급 × 4.345주 · 연 ' + won(r.annualGross));
+    text($('res-pt-net'), won(r.netMonthly));
+    var dedText;
+    if (r.deductionType === 'insurance') { dedText = '4대보험 ' + won(r.deduction.total) + ' 공제 후'; }
+    else if (r.deductionType === 'freelance') { dedText = '3.3% 원천징수 ' + won(r.deduction.total) + ' 차감 후'; }
+    else { dedText = '공제 없음 (초단시간)'; }
+    text($('res-pt-net-sub'), dedText + ' · 연 ' + won(r.netAnnual));
+
+    var alertEl = $('pt-alert');
+    if (!r.valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '시급(1원 이상)과 1일 근무시간·주 근무일수를 입력하세요.';
+    } else if (r.belowMin) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '최저임금 미달 — ' + r.year + '년 최저시급은 ' + won(r.minWage) + '입니다. 현재 시급은 ' + won(r.wageGap) + ' 부족합니다.';
+    } else if (r.payType === 'freelance') {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '3.3% 사업소득(프리랜서)은 근로자가 아니어서 주휴수당·최저임금 적용 대상이 아닙니다. 소득세 3% + 지방소득세 0.3%를 원천징수합니다.';
+    } else if (!r.insuranceApplicable) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '월 소정근로시간이 60시간 미만(주 15시간 미만)이라 국민연금·건강보험은 가입 대상이 아닙니다. 고용보험은 3개월 이상 계속 근로하면 가입되고, 산재보험은 사업주가 전액 부담합니다.';
+    } else if (r.overtimeHours > 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '주 40시간을 넘는 ' + hoursText(r.overtimeHours) + '은 연장근로로, 가산수당(통상 시급의 50% 이상)이 별도로 붙습니다. 이 계산에는 반영하지 않았습니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    text($('res-pt-weekhours'), hoursText(r.weeklyHours));
+    text($('res-pt-monthhours'), nf(r.monthlyHours) + '시간');
+    text($('res-pt-minwage'), won(r.minWage) + ' (' + r.year + '년 · ' + r.minWageOrder + ')');
+    text($('res-pt-ratio'), pct(r.wageRatio, 1) + (r.belowMin ? ' · 미달 ' + won(r.wageGap) : ' · 최저임금 이상'));
+    text($('res-pt-eligible'), r.weeklyHolidayEligible ? '지급 대상 (주 15시간 이상)' : '대상 아님');
+    text($('res-pt-holidayhours'), hoursText(r.weeklyHolidayHours));
+    text($('res-pt-holidaypay'), won(r.weeklyHolidayPay));
+    text($('res-pt-weekbase'), won(r.weeklyBasePay));
+    text($('res-pt-weektotal'), won(r.weeklyTotal));
+    text($('res-pt-monthbase'), won(r.monthlyBasePay));
+    text($('res-pt-monthholiday'), won(r.monthlyHolidayPay));
+    text($('res-pt-monthgross'), won(r.monthlyGross));
+    text($('res-pt-pension'), r.deduction.pension > 0 ? '−' + won(r.deduction.pension) : '0원 (가입 대상 아님)');
+    text($('res-pt-health'), r.deduction.health > 0 ? '−' + won(r.deduction.health) : '0원 (가입 대상 아님)');
+    text($('res-pt-ltc'), r.deduction.ltc > 0 ? '−' + won(r.deduction.ltc) : '0원 (가입 대상 아님)');
+    text($('res-pt-employment'), r.deduction.employment > 0 ? '−' + won(r.deduction.employment) : '0원 (가입 대상 아님)');
+    text($('res-pt-incometax'), r.deduction.incomeTax > 0 ? '−' + won(r.deduction.incomeTax) : '—');
+    text($('res-pt-localtax'), r.deduction.localTax > 0 ? '−' + won(r.deduction.localTax) : '—');
+    text($('res-pt-deduction'), '−' + won(r.deduction.total));
+    text($('res-pt-netmonthly'), won(r.netMonthly));
+    text($('res-pt-netyear'), won(r.netAnnual));
+  }
+
+  function initPartTime() {
+    var form = $('parttime-form');
+    if (!form) { return; }
+    form.addEventListener('input', updatePartTime);
+    form.addEventListener('change', updatePartTime);
+    qsa('input[name="pt-year"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var cur = numVal($('pt-wage'));
+        if (cur === 10320 || cur === 10700) {
+          $('pt-wage').value = (radio.value === '2027' ? 10700 : 10320).toLocaleString('ko-KR');
+        }
+        updatePartTime();
+      });
+    });
+    qsa('.quick-btn[data-pt-wage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pt-wage').value = Number(parseFloat(btn.getAttribute('data-pt-wage'))).toLocaleString('ko-KR');
+        updatePartTime();
+      });
+    });
+    qsa('.quick-btn[data-pt-hours]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pt-hours').value = btn.getAttribute('data-pt-hours');
+        updatePartTime();
+      });
+    });
+    qsa('.quick-btn[data-pt-days]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pt-days').value = btn.getAttribute('data-pt-days');
+        updatePartTime();
+      });
+    });
+    updatePartTime();
+  }
+
+  /* =====================================================================
+   * 18. 주택담보대출 · 스트레스 DSR 한도 계산기
+   * ===================================================================== */
+  function readDSRInput() {
+    var lEl = qs('input[name="dsr-lender"]:checked');
+    var rEl = qs('input[name="dsr-region"]:checked');
+    var rateEl = $('dsr-rate');
+    var termEl = $('dsr-term');
+    return {
+      annualIncome: numVal($('dsr-income')),
+      existingAnnualRepayment: numVal($('dsr-existing')),
+      desiredLoan: numVal($('dsr-loan')),
+      loanRate: rateEl ? (parseFloat(rateEl.value) || 0) / 100 : 0,
+      termYears: termEl ? parseFloat(termEl.value) : 30,
+      method: $('dsr-method') ? $('dsr-method').value : 'equalPayment',
+      region: rEl ? rEl.value : 'metro',
+      productType: $('dsr-product') ? $('dsr-product').value : 'variable',
+      lender: lEl ? lEl.value : 'bank'
+    };
+  }
+
+  function updateDSR() {
+    var r = E.calcDSR(readDSRInput());
+
+    text($('dsr-badge'), r.regionName + ' · 산정금리 ' + pct(r.assessedRate, 2) + ' · 가산 ' + (r.stressApplied * 100).toFixed(2) + '%p');
+
+    var ratioEl = $('res-dsr-ratio');
+    ratioEl.textContent = pct(r.desiredDsr, 1);
+    ratioEl.className = 'kpi-value' + (r.desiredOverCap ? ' negative' : '');
+    text($('res-dsr-ratio-sub'), '기존 ' + won(r.existingAnnualRepayment) + ' + 희망 대출 ' + won(r.desiredAnnualRepayment) + ' ÷ 연소득 ' + won(r.annualIncome));
+
+    text($('res-dsr-maxloan'), won(r.maxLoan));
+    text($('res-dsr-maxloan-sub'), r.capName + ' 한도 · 최대 대출 시 월 ' + won(r.maxLoanMonthly) + ' (실제 금리)');
+
+    var nameEl = $('dsr-monthly-name');
+    if (nameEl) {
+      nameEl.textContent = r.method === 'equalPrincipal' ? '첫 달 상환액' : (r.method === 'bullet' ? '월 이자' : '월 상환액');
+    }
+    text($('res-dsr-monthly'), won(r.monthlyPayment));
+    text($('res-dsr-monthly-sub'), '실제 금리 ' + pct(r.loanRate, 2) + ' 기준 · 산정금리 ' + pct(r.assessedRate, 2) + ' 기준 월 ' + won(r.monthlyAssessed));
+
+    text($('res-dsr-stress'), (r.stressApplied * 100).toFixed(2) + '%p');
+    text($('res-dsr-stress-sub'), '스트레스 금리 ' + pct(r.stressBase, 1) + ' × 기본 ' + pct(r.baseRatio, 0) + ' × 유형 ' + pct(r.productRatio, 0));
+
+    var alertEl = $('dsr-alert');
+    if (!r.valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '연소득을 1원 이상 입력하세요.';
+    } else if (r.existingOverCap) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '기존 대출 연 원리금(' + won(r.existingAnnualRepayment) + ')만으로 DSR ' + pct(r.existingDsr, 1) + '로 상한 ' + pct(r.cap, 0) + '를 넘습니다. 신규 대출 한도가 없습니다.';
+    } else if (r.desiredOverCap) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '희망 대출 ' + won(r.desiredLoan) + '은(는) DSR ' + pct(r.desiredDsr, 1) + '로 상한 ' + pct(r.cap, 0) + '를 넘습니다. DSR 기준 최대 한도는 ' + won(r.maxLoan) + '입니다.';
+    } else if (r.desiredLoan > 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = 'DSR ' + pct(r.desiredDsr, 1) + ' — ' + r.capName.replace(' · ', ' ') + ' 한도까지 ' + won(r.headroom) + ' 여유가 있습니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    text($('res-dsr-income'), won(r.annualIncome));
+    text($('res-dsr-cap'), r.capName + ' (총대출 1억 원 초과 차주)');
+    text($('res-dsr-existing'), won(r.existingAnnualRepayment));
+    text($('res-dsr-existingdsr'), pct(r.existingDsr, 1));
+    text($('res-dsr-loan'), won(r.desiredLoan));
+    text($('res-dsr-rate'), pct(r.loanRate, 2));
+    text($('res-dsr-stressbase'), pct(r.stressBase, 1) + (r.region === 'local' ? ' × 기본 적용비율 50% (2단계 유예)' : ' (3.0% 하한)'));
+    text($('res-dsr-baseratio'), pct(r.baseRatio, 0) + (r.region === 'local' ? ' (2단계 · 2027.6.30까지)' : ' (3단계)'));
+    text($('res-dsr-productratio'), pct(r.productRatio, 0) + ' · ' + r.productName);
+    text($('res-dsr-stressapplied'), (r.stressApplied * 100).toFixed(2) + '%p');
+    text($('res-dsr-assessed'), pct(r.assessedRate, 2) + ' (= ' + pct(r.loanRate, 2) + ' + ' + (r.stressApplied * 100).toFixed(2) + '%p)');
+    text($('res-dsr-monthly-actual'), won(r.monthlyPayment));
+    text($('res-dsr-monthly-assessed'), won(r.monthlyAssessed));
+    text($('res-dsr-annual'), won(r.desiredAnnualRepayment) + ' (' + r.methodName + ' 기준)');
+    text($('res-dsr-ratio-row'), pct(r.desiredDsr, 2) + (r.desiredOverCap ? ' · 상한 초과' : ' · 상한 이내'));
+    text($('res-dsr-maxloan-row'), won(r.maxLoan));
+    text($('res-dsr-maxmonthly'), won(r.maxLoanMonthly) + ' (실제 금리) / ' + won(r.maxLoanMonthlyAssessed) + ' (산정금리)');
+    text($('res-dsr-headroom'), r.headroom >= 0 ? won(r.headroom) + ' 여유' : won(-r.headroom) + ' 초과');
+  }
+
+  function initDSR() {
+    var form = $('dsr-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateDSR);
+    form.addEventListener('change', updateDSR);
+    qsa('.quick-btn[data-dsr-income]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('dsr-income').value = Number(parseFloat(btn.getAttribute('data-dsr-income'))).toLocaleString('ko-KR');
+        updateDSR();
+      });
+    });
+    qsa('.quick-btn[data-dsr-existing]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('dsr-existing').value = Number(parseFloat(btn.getAttribute('data-dsr-existing'))).toLocaleString('ko-KR');
+        updateDSR();
+      });
+    });
+    qsa('.quick-btn[data-dsr-loan]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('dsr-loan').value = Number(parseFloat(btn.getAttribute('data-dsr-loan'))).toLocaleString('ko-KR');
+        updateDSR();
+      });
+    });
+    qsa('.quick-btn[data-dsr-term]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('dsr-term').value = btn.getAttribute('data-dsr-term');
+        updateDSR();
+      });
+    });
+    updateDSR();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -1838,6 +2225,9 @@
     initIncomeTax();
     initJeonse();
     initInsurance();
+    initPension();
+    initPartTime();
+    initDSR();
     initToTop();
   }
 

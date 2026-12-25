@@ -153,7 +153,7 @@ ul, ol { margin: 0; padding: 0; }
 .brand-text small { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
 .main-nav {
   display: flex;
-  gap: 2px;
+  gap: 0;
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
@@ -167,11 +167,11 @@ ul, ol { margin: 0; padding: 0; }
   white-space: nowrap;
   flex-shrink: 0;
   scroll-snap-align: start;
-  padding: 8px 4px;
+  padding: 8px 2px;
   border-radius: 9px;
   color: var(--ink-2);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .main-nav a:hover { background: var(--primary-soft); color: var(--primary-dark); text-decoration: none; }
 
@@ -432,6 +432,8 @@ input:focus, select:focus {
   width: 100%;
 }
 .seg-option { flex: 1; position: relative; display: block; cursor: pointer; }
+.seg.seg-wrap { flex-wrap: wrap; }
+.seg.seg-wrap .seg-option { flex: 1 1 40%; }
 .seg-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .seg-option span {
   display: block;
