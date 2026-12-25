@@ -3,7 +3,7 @@
  * - 브라우저: <script src="js/engine.js"> 로 로드하면 window.MoneyEngine 사용 가능
  * - 테스트: tests/test_calculators.py 가 dukpy(JS 인터프리터)로 이 파일을 그대로 실행해 검증
  *
- * 기준일: 2026-12-24 (2026년 귀속 연말정산 / 2026·2027년 4대보험 요율)
+ * 기준일: 2026-12-25 (2026년 귀속 연말정산 / 2026·2027년 4대보험 요율 / 2026년 이직자 구직급여)
  * 주의: 모든 결과는 참고용 추정치입니다. 실제 세금·수수료·정산액과 다를 수 있습니다.
  */
 (function (root) {
@@ -1227,6 +1227,340 @@
   }
 
   /* =====================================================================
+   * 10. 실업급여(구직급여) 모의 계산기 (2026년 이직자 기준)
+   *    - 고용보험법 §45(최저기초일액)·§46(구직급여일액)·§50·별표 1(소정급여일수)
+   *    - 같은 법 시행령 §68(기초일액 상한 113,500원, 2026.1.1. 이후 이직자)
+   *    - 1일 구직급여 = 기초일액(평균임금) × 60%, 상한 68,100원 / 하한 최저임금 × 1일 소정근로시간 × 80%
+   *    - 소정급여일수: 피보험기간·이직일 당시 연령(50세 이상 및 장애인)에 따라 120~270일
+   * ===================================================================== */
+
+  var UNEMPLOYMENT = {
+    year: '2026',
+    rate: 0.60,             // 구직급여일액 = 기초일액 × 60% (고용보험법 §46①1)
+    baseDailyCap: 113500,   // 기초일액 상한 (시행령 §68, 2026.1.1. 이후 이직자)
+    dailyCap: 68100,        // 1일 구직급여 상한 = 113,500 × 60%
+    minWageHourly: 10320,   // 2026년 최저임금 시간급 (고용노동부 고시 제2025-47호)
+    lowerRate: 0.80,        // 하한 = 최저임금 × 1일 소정근로시간 × 80% (고용보험법 §45④·§46①2)
+    waitingDays: 7,         // 대기기간 (고용보험법 §49)
+    monthDays: 30,          // 월 환산 30일
+    cycleDays: 28,          // 실업인정 4주(28일) 단위
+    // 소정급여일수 표 (고용보험법 별표 1): 피보험기간 하한 이상 ~ maxYears 미만
+    durationTable: [
+      { maxYears: 1,        under50: 120, over50: 120 },
+      { maxYears: 3,        under50: 150, over50: 180 },
+      { maxYears: 5,        under50: 180, over50: 210 },
+      { maxYears: 10,       under50: 210, over50: 240 },
+      { maxYears: Infinity, under50: 240, over50: 270 }
+    ]
+  };
+
+  // 피보험기간(년)·50세 이상(장애인 포함) 여부 → 소정급여일수
+  function unemploymentDays(insuredYears, over50) {
+    var y = nonNeg(insuredYears);
+    for (var i = 0; i < UNEMPLOYMENT.durationTable.length; i++) {
+      var row = UNEMPLOYMENT.durationTable[i];
+      if (y < row.maxYears) { return over50 ? row.over50 : row.under50; }
+    }
+    return over50 ? 270 : 240;
+  }
+
+  /**
+   * calcUnemployment(input)
+   * input: {
+   *   dailyWage: 120000,      // 퇴직 전 3개월 일평균임금 = 기초일액 (원)
+   *   insuredYears: 5,        // 고용보험 피보험기간 (년)
+   *   over50: false,          // 이직일 현재 만 50세 이상 또는 장애인
+   *   dailyHours: 8           // 1일 소정근로시간 (하한 계산용, 최대 8시간)
+   * }
+   * 계산 규칙:
+   *   구직급여일액 = clamp(기초일액 × 60%, 하한, 상한)
+   *   하한 = 최저임금 시간급 × 1일 소정근로시간 × 80%  (8시간 → 10,320 × 8 × 80% = 66,048원)
+   *   상한 = 68,100원 (기초일액 상한 113,500원 × 60%)
+   *   예상 총 수령액 = 구직급여일액 × 소정급여일수
+   */
+  function calcUnemployment(input) {
+    input = input || {};
+    var dailyWage = nonNeg(input.dailyWage);
+    var insuredYears = nonNeg(input.insuredYears);
+    var over50 = !!input.over50;
+    var dailyHours = nonNeg(input.dailyHours);
+    if (dailyHours <= 0) { dailyHours = 8; }
+    if (dailyHours > 8) { dailyHours = 8; }
+
+    var rawDaily = dailyWage * UNEMPLOYMENT.rate;
+    var floorDaily = UNEMPLOYMENT.minWageHourly * dailyHours * UNEMPLOYMENT.lowerRate;
+    var capDaily = UNEMPLOYMENT.dailyCap;
+    var valid = dailyWage > 0;
+
+    var daily = 0;
+    var basis = 'none';
+    if (valid) {
+      daily = rawDaily;
+      if (daily < floorDaily) { daily = floorDaily; }
+      if (daily > capDaily) { daily = capDaily; }
+      if (rawDaily >= capDaily) { basis = 'cap'; }
+      else if (rawDaily <= floorDaily) { basis = 'floor'; }
+      else { basis = 'rate'; }
+    }
+
+    var durationDays = unemploymentDays(insuredYears, over50);
+    var totalBenefit = daily * durationDays;
+
+    return {
+      year: UNEMPLOYMENT.year,
+      valid: valid,
+      dailyWage: roundWon(dailyWage),
+      rawDaily: roundWon(rawDaily),
+      floorDaily: roundWon(floorDaily),
+      capDaily: capDaily,
+      dailyBenefit: roundWon(daily),
+      basis: basis,
+      over50: over50,
+      insuredYears: insuredYears,
+      dailyHours: dailyHours,
+      durationDays: durationDays,
+      totalBenefit: roundWon(totalBenefit),
+      monthlyAmount: roundWon(daily * UNEMPLOYMENT.monthDays),
+      fourWeekAmount: roundWon(daily * UNEMPLOYMENT.cycleDays),
+      waitingDays: UNEMPLOYMENT.waitingDays,
+      durationMonths: durationDays / UNEMPLOYMENT.monthDays
+    };
+  }
+
+  /* =====================================================================
+   * 11. 대환대출 갈아타기·중도상환수수료 손익 계산기
+   *    - 원리금균등 상환 가정, 신규 대출 기간 = 기존 대출의 남은 기간
+   *    - 중도상환수수료 = 잔액 × 수수료율 (실제 은행: 잔액 × 수수료율 × 잔존일수 ÷ 대출기간, 최대 3년)
+   *    - 손익분기 = 월별 이자 절감 누적액이 (중도상환수수료 + 부대비용)을 넘는 개월 수
+   * ===================================================================== */
+
+  var REFINANCE = {
+    defaultMonths: 240,
+    prepayFeeNote: '잔액 × 수수료율 (실제 은행은 잔존일수 ÷ 대출기간, 최대 3년 기준으로 비례 계산)'
+  };
+
+  // 원리금균등 월 상환액
+  function monthlyPaymentOf(principal, monthlyRate, months) {
+    if (months <= 0) { return 0; }
+    if (monthlyRate <= 0) { return principal / months; }
+    var growth = Math.pow(1 + monthlyRate, months);
+    return principal * monthlyRate * growth / (growth - 1);
+  }
+
+  /**
+   * calcRefinance(input)
+   * input: {
+   *   balance: 300000000,     // 기존 대출 잔액
+   *   oldRate: 0.048,         // 기존 연 금리 (소수, 4.8% = 0.048)
+   *   newRate: 0.043,         // 신규 연 금리
+   *   remainMonths: 240,      // 남은 기간(개월)
+   *   prepayRate: 0.006,      // 중도상환수수료율 (소수, 0.6% = 0.006)
+   *   newCost: 300000         // 신규 대출 부대비용 (인지세·근저당 설정비·취급수수료 등)
+   * }
+   * 계산 규칙:
+   *   기존·신규 월 상환액 = P × r × (1+r)^n ÷ ((1+r)^n − 1)  (r = 연 금리 ÷ 12)
+   *   총 이자 절감 = 기존 총이자 − 신규 총이자
+   *   갈아타기 총비용 = 잔액 × 중도상환수수료율 + 신규 부대비용
+   *   순절감액 = 총 이자 절감 − 갈아타기 총비용  (> 0 이면 갈아타기 유리)
+   */
+  function calcRefinance(input) {
+    input = input || {};
+    var balance = nonNeg(input.balance);
+    var oldRate = nonNeg(input.oldRate);
+    if (oldRate > 1) { oldRate = oldRate / 100; }
+    var newRate = nonNeg(input.newRate);
+    if (newRate > 1) { newRate = newRate / 100; }
+    var months = Math.floor(nonNeg(input.remainMonths));
+    var prepayRate = nonNeg(input.prepayRate);
+    if (prepayRate > 1) { prepayRate = prepayRate / 100; }
+    var newCost = nonNeg(input.newCost);
+
+    var valid = balance > 0 && months > 0;
+    var oldMonthlyRate = oldRate / 12;
+    var newMonthlyRate = newRate / 12;
+    var oldPayment = valid ? monthlyPaymentOf(balance, oldMonthlyRate, months) : 0;
+    var newPayment = valid ? monthlyPaymentOf(balance, newMonthlyRate, months) : 0;
+    var oldTotalInterest = valid ? oldPayment * months - balance : 0;
+    var newTotalInterest = valid ? newPayment * months - balance : 0;
+    var monthlySaving = oldPayment - newPayment;
+    var interestSaved = oldTotalInterest - newTotalInterest;
+    var prepayFee = balance * prepayRate;
+    var totalCost = prepayFee + newCost;
+    var netSaving = interestSaved - totalCost;
+
+    // 손익분기: 월별 amortization으로 이자 절감 누적액을 계산
+    var breakEvenMonths = null;
+    if (valid && netSaving > 0) {
+      if (totalCost <= 0) {
+        breakEvenMonths = 0;
+      } else {
+        var cumSaved = 0;
+        var bOld = balance;
+        var bNew = balance;
+        for (var m = 1; m <= months; m++) {
+          var iOld = bOld * oldMonthlyRate;
+          var iNew = bNew * newMonthlyRate;
+          var pOld = oldPayment - iOld;
+          var pNew = newPayment - iNew;
+          if (m === months) { pOld = bOld; pNew = bNew; }
+          bOld -= pOld;
+          bNew -= pNew;
+          if (bOld < 0 && bOld > -1e-6) { bOld = 0; }
+          if (bNew < 0 && bNew > -1e-6) { bNew = 0; }
+          cumSaved += (iOld - iNew);
+          if (breakEvenMonths === null && cumSaved >= totalCost) { breakEvenMonths = m; }
+        }
+      }
+    }
+
+    return {
+      valid: valid,
+      balance: roundWon(balance),
+      oldRate: oldRate,
+      newRate: newRate,
+      rateDiffPp: (oldRate - newRate) * 100,
+      remainMonths: months,
+      prepayRate: prepayRate,
+      newCost: roundWon(newCost),
+      prepayFee: roundWon(prepayFee),
+      totalCost: roundWon(totalCost),
+      oldMonthly: roundWon(oldPayment),
+      newMonthly: roundWon(newPayment),
+      monthlySaving: roundWon(monthlySaving),
+      oldTotalInterest: roundWon(oldTotalInterest),
+      newTotalInterest: roundWon(newTotalInterest),
+      interestSaved: roundWon(interestSaved),
+      netSaving: roundWon(netSaving),
+      breakEvenMonths: breakEvenMonths,
+      breakEvenYears: breakEvenMonths === null ? null : breakEvenMonths / 12,
+      verdict: netSaving > 0 ? 'benefit' : 'stay'
+    };
+  }
+
+  /* =====================================================================
+   * 12. 2027 연말정산(2026년 귀속) 카드·월세·의료비 공제 간이 계산기
+   *    - 신용카드 등 소득공제 (조세특례제한법 §126의2) — calcYearEnd의 카드 로직 재사용
+   *    - 월세액 세액공제 (조세특례제한법 §95의2): 총급여 8,000만 이하, 5,500만 이하 17% / 초과 15%, 연 1,000만 한도
+   *    - 의료비 세액공제 (소득세법 §59의4②): 총급여 3% 초과분 15%, 본인·6세 이하·65세 이상·장애인 등은 3% 문턱 없이 15%
+   *    - 지방소득세 10% 포함 환산 (세액공제·소득공제 절세효과 × 1.1)
+   * ===================================================================== */
+
+  var YEAREND2027 = {
+    taxYear: '2026',            // 2026년 귀속 (2027년 1~2월 연말정산)
+    rent: {
+      grossLimit: 80000000,     // 총급여 8,000만 원 이하
+      rateThreshold: 55000000,  // 총급여 5,500만 원 이하 17%
+      rateLow: 0.17,
+      rateHigh: 0.15,
+      annualLimit: 10000000    // 월세액 연 1,000만 원 한도
+    },
+    medical: {
+      thresholdRate: 0.03,      // 총급여 3%
+      rate: 0.15,               // 일반 의료비 15%
+      generalPerPersonCap: 7000000 // 일반 부양가족 의료비 1인당 700만 원 한도
+    },
+    localRate: 0.10
+  };
+
+  /**
+   * calcYearEnd2027(input)
+   * input: {
+   *   gross: 60000000,           // 총급여
+   *   credit: 15000000,          // 신용카드 사용액
+   *   checkCard: 5000000,        // 체크카드·현금영수증 사용액
+   *   children: 0,               // 자녀 수 (카드 기본한도 상향)
+   *   rentAnnual: 6000000,       // 연간 월세 지출액
+   *   rentEligible: true,        // 무주택 세대주·전입신고 등 월세 공제 요건 충족
+   *   medicalGeneral: 1000000,   // 일반 의료비 (총급여 3% 문턱 적용, 1인당 700만 한도)
+   *   medicalSelf: 0             // 본인·6세 이하·65세 이상·장애인 의료비 (3% 문턱 없음)
+   * }
+   */
+  function calcYearEnd2027(input) {
+    input = input || {};
+    var gross = nonNeg(input.gross);
+    var credit = nonNeg(input.credit);
+    var checkCard = nonNeg(input.checkCard);
+    var children = Math.floor(nonNeg(input.children));
+    var rentAnnual = nonNeg(input.rentAnnual);
+    var rentUserEligible = input.rentEligible === undefined ? true : !!input.rentEligible;
+    var medicalGeneral = nonNeg(input.medicalGeneral);
+    var medicalSelf = nonNeg(input.medicalSelf);
+
+    // 1) 신용카드 등 소득공제 — calcYearEnd 카드 로직 재사용 (연금·기부금 0)
+    var card = calcYearEnd({
+      gross: gross,
+      dependents: 0,
+      children: children,
+      credit: credit,
+      checkCard: checkCard
+    });
+
+    // 2) 월세액 세액공제
+    var rentGrossOk = gross > 0 && gross <= YEAREND2027.rent.grossLimit;
+    var rentEligible = rentGrossOk && rentUserEligible && rentAnnual > 0;
+    var rentBase = Math.min(rentAnnual, YEAREND2027.rent.annualLimit);
+    var rentRate = gross <= YEAREND2027.rent.rateThreshold ? YEAREND2027.rent.rateLow : YEAREND2027.rent.rateHigh;
+    var rentCredit = rentEligible ? rentBase * rentRate : 0;
+
+    // 3) 의료비 세액공제
+    var medThreshold = gross * YEAREND2027.medical.thresholdRate;
+    var medGeneralCapped = Math.min(medicalGeneral, YEAREND2027.medical.generalPerPersonCap);
+    var medGeneralEligible = Math.max(0, medGeneralCapped - medThreshold);
+    var medShortfall = Math.max(0, medThreshold - medGeneralCapped);
+    var medSelfEligible = Math.max(0, medicalSelf - medShortfall);
+    var medCredit = (medGeneralEligible + medSelfEligible) * YEAREND2027.medical.rate;
+
+    var localFactor = 1 + YEAREND2027.localRate;
+    var rentCreditWithLocal = rentCredit * localFactor;
+    var medCreditWithLocal = medCredit * localFactor;
+    var totalRefund = card.cardDeductionSaving + rentCreditWithLocal + medCreditWithLocal;
+
+    return {
+      taxYear: YEAREND2027.taxYear,
+      gross: gross,
+      children: children,
+      credit: credit,
+      checkCard: checkCard,
+      threshold: card.threshold,
+      totalSpend: card.totalSpend,
+      passed: card.passed,
+      shortfall: card.shortfall,
+      exceeded: card.exceeded,
+      rawDeduction: card.rawDeduction,
+      afterThreshold: card.afterThreshold,
+      baseLimit: card.baseLimit,
+      extraLimit: card.extraLimit,
+      cardDeduction: card.cardDeduction,
+      marginalRate: card.marginalRate,
+      marginalRateWithLocal: card.marginalRateWithLocal,
+      cardSaving: card.cardDeductionSaving,
+      rent: {
+        annual: roundWon(rentAnnual),
+        grossOk: rentGrossOk,
+        userEligible: rentUserEligible,
+        eligible: rentEligible,
+        base: roundWon(rentBase),
+        rate: rentRate,
+        credit: roundWon(rentCredit),
+        creditWithLocal: roundWon(rentCreditWithLocal)
+      },
+      medical: {
+        threshold: roundWon(medThreshold),
+        general: roundWon(medicalGeneral),
+        generalCapped: roundWon(medGeneralCapped),
+        generalEligible: roundWon(medGeneralEligible),
+        self: roundWon(medicalSelf),
+        selfEligible: roundWon(medSelfEligible),
+        shortfallApplied: roundWon(medShortfall),
+        rate: YEAREND2027.medical.rate,
+        credit: roundWon(medCredit),
+        creditWithLocal: roundWon(medCreditWithLocal)
+      },
+      totalRefund: roundWon(totalRefund)
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -1244,6 +1578,9 @@
     HOUSING: HOUSING,
     AUTO_TAX: AUTO_TAX,
     GIFT: GIFT,
+    UNEMPLOYMENT: UNEMPLOYMENT,
+    REFINANCE: REFINANCE,
+    YEAREND2027: YEAREND2027,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -1258,7 +1595,12 @@
     calcHousingScore: calcHousingScore,
     calcAutoTax: calcAutoTax,
     calcGiftTax: calcGiftTax,
+    calcUnemployment: calcUnemployment,
+    calcRefinance: calcRefinance,
+    calcYearEnd2027: calcYearEnd2027,
     // 보조
+    unemploymentDays: unemploymentDays,
+    monthlyPaymentOf: monthlyPaymentOf,
     housingNoHouseScore: housingNoHouseScore,
     housingDependentsScore: housingDependentsScore,
     housingAccountScore: housingAccountScore,

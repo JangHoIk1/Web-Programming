@@ -533,6 +533,7 @@ input:focus, select:focus {
   font-weight: 600;
 }
 .alert.error { background: var(--red-soft); border-color: #f5b5b5; color: #9b1c1c; }
+.alert.ok { background: var(--green-soft); border-color: #9fdcc0; color: #065f46; }
 
 /* stacked bar */
 .bar-block { display: flex; flex-direction: column; gap: 8px; }

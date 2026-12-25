@@ -1068,6 +1068,309 @@
   }
 
   /* =====================================================================
+   * 10. 실업급여(구직급여) 모의 계산기
+   * ===================================================================== */
+  var UNEMP_BASIS = {
+    cap: '상한 적용',
+    floor: '하한 적용',
+    rate: '기초일액 60% 적용',
+    none: '입력 필요'
+  };
+
+  function yearsLabel(y) {
+    var v = Math.round((y || 0) * 10) / 10;
+    return v.toLocaleString('ko-KR') + '년';
+  }
+
+  function readUnemploymentInput() {
+    var aEl = qs('input[name="unemp-age"]:checked');
+    return {
+      dailyWage: numVal($('unemp-wage')),
+      insuredYears: numVal($('unemp-years')),
+      over50: aEl ? aEl.value === 'over50' : false,
+      dailyHours: numVal($('unemp-hours'))
+    };
+  }
+
+  function updateUnemployment() {
+    var input = readUnemploymentInput();
+    var r = E.calcUnemployment(input);
+    var ageLabel = r.over50 ? '50세 이상·장애인' : '50세 미만';
+
+    text($('unemp-badge'), '피보험 ' + yearsLabel(r.insuredYears) + ' · ' + ageLabel + ' → ' + nf(r.durationDays) + '일');
+
+    var alertEl = $('unemp-alert');
+    if (!r.valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '퇴직 전 3개월 일평균임금(기초일액)을 1원 이상 입력하세요.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    text($('res-unemp-daily'), won(r.dailyBenefit));
+    if (r.basis === 'cap') {
+      text($('res-unemp-daily-sub'), '상한 68,100원 적용 · 기초일액의 60% ' + won(r.rawDaily));
+    } else if (r.basis === 'floor') {
+      text($('res-unemp-daily-sub'), '하한 ' + won(r.floorDaily) + ' 적용 · 기초일액의 60% ' + won(r.rawDaily));
+    } else if (r.basis === 'rate') {
+      text($('res-unemp-daily-sub'), '기초일액의 60% 그대로 적용');
+    } else {
+      text($('res-unemp-daily-sub'), '일평균임금을 입력하세요');
+    }
+    text($('res-unemp-monthly'), won(r.monthlyAmount));
+    text($('res-unemp-monthly-sub'), '4주(28일) 수령액 ' + won(r.fourWeekAmount));
+    text($('res-unemp-days'), nf(r.durationDays) + '일');
+    text($('res-unemp-days-sub'), yearsLabel(r.insuredYears) + ' · ' + ageLabel);
+    text($('res-unemp-total'), won(r.totalBenefit));
+    text($('res-unemp-total-sub'), '대기기간 ' + r.waitingDays + '일 후 지급 개시 · 약 ' + (Math.round(r.durationMonths * 10) / 10) + '개월');
+
+    text($('res-unemp-wage'), won(r.dailyWage));
+    text($('res-unemp-raw'), won(r.rawDaily));
+    text($('res-unemp-floor'), won(r.floorDaily));
+    text($('res-unemp-cap'), won(r.capDaily));
+    text($('res-unemp-daily2'), won(r.dailyBenefit) + ' (' + UNEMP_BASIS[r.basis] + ')');
+    text($('res-unemp-years2'), yearsLabel(r.insuredYears) + (r.over50 ? ' · 50세 이상' : ' · 50세 미만'));
+    text($('res-unemp-days2'), nf(r.durationDays) + '일');
+    text($('res-unemp-total2'), won(r.totalBenefit));
+    text($('res-unemp-monthly2'), won(r.monthlyAmount) + ' (30일 환산)');
+  }
+
+  function initUnemployment() {
+    var form = $('unemployment-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateUnemployment);
+    form.addEventListener('change', updateUnemployment);
+    qsa('.quick-btn[data-unemp-wage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-unemp-wage'));
+        $('unemp-wage').value = Number(v).toLocaleString('ko-KR');
+        updateUnemployment();
+      });
+    });
+    qsa('.quick-btn[data-unemp-years]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('unemp-years').value = btn.getAttribute('data-unemp-years');
+        updateUnemployment();
+      });
+    });
+    qsa('.quick-btn[data-unemp-hours]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('unemp-hours').value = btn.getAttribute('data-unemp-hours');
+        updateUnemployment();
+      });
+    });
+    updateUnemployment();
+  }
+
+  /* =====================================================================
+   * 11. 대환대출 갈아타기·중도상환수수료 손익 계산기
+   * ===================================================================== */
+  function readRefinanceInput() {
+    var months = Math.floor(numVal($('refi-months')));
+    if (months > 600) { months = 600; }
+    return {
+      balance: numVal($('refi-balance')),
+      oldRate: numVal($('refi-old-rate')) / 100,
+      newRate: numVal($('refi-new-rate')) / 100,
+      remainMonths: months,
+      prepayRate: numVal($('refi-prepay')) / 100,
+      newCost: numVal($('refi-cost'))
+    };
+  }
+
+  function signedPp(pp) {
+    var v = Math.round(pp * 100) / 100;
+    if (v > 0) { return '−' + v.toFixed(2) + '%p'; }
+    if (v < 0) { return '+' + (-v).toFixed(2) + '%p'; }
+    return '0.00%p';
+  }
+
+  function updateRefinance() {
+    var input = readRefinanceInput();
+    var r = E.calcRefinance(input);
+
+    text($('refi-badge'), '금리 ' + signedPp(r.rateDiffPp) + ' · ' + nf(r.remainMonths) + '개월');
+
+    var alertEl = $('refi-alert');
+    if (!r.valid) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '기존 대출 잔액(1원 이상)과 남은 기간(1개월 이상)을 입력하세요.';
+    } else if (r.verdict === 'benefit') {
+      alertEl.hidden = false;
+      alertEl.className = 'alert ok';
+      alertEl.textContent = '갈아타기 유리 — 비용 ' + won(r.totalCost) + '을(를) 빼고도 총 ' + won(r.netSaving) + '을 아낍니다. ' +
+        (r.breakEvenMonths === 0 ? '비용이 없어 바로 이득입니다.' : nf(r.breakEvenMonths) + '개월(약 ' + (Math.round(r.breakEvenYears * 10) / 10) + '년) 이후부터 순이득입니다.');
+    } else if (r.interestSaved <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '지금 조건 유지가 유리 — 신규 금리가 기존 금리보다 낮지 않아 이자 절감이 없고, 비용 ' + won(r.totalCost) + '만 늘어납니다.';
+    } else {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '지금 조건 유지가 유리 — 총 이자 절감 ' + won(r.interestSaved) + '보다 갈아타기 비용 ' + won(r.totalCost) + '이(가) ' + won(-r.netSaving) + ' 더 큽니다.';
+    }
+
+    text($('res-refi-monthly-saving'), wonSigned(r.monthlySaving));
+    text($('res-refi-monthly-sub'), '기존 ' + won(r.oldMonthly) + ' → 신규 ' + won(r.newMonthly));
+    text($('res-refi-interest-saving'), wonSigned(r.interestSaved));
+    text($('res-refi-interest-sub'), '기존 ' + shortWon(r.oldTotalInterest) + ' → 신규 ' + shortWon(r.newTotalInterest));
+    text($('res-refi-cost'), won(r.totalCost));
+    text($('res-refi-cost-sub'), '중도상환수수료 ' + shortWon(r.prepayFee) + ' + 부대비용 ' + shortWon(r.newCost));
+    if (r.breakEvenMonths === null) {
+      text($('res-refi-breakeven'), '회수 불가');
+      text($('res-refi-breakeven-sub'), r.verdict === 'benefit' ? '—' : '총 이자 절감이 비용에 못 미칩니다');
+    } else if (r.breakEvenMonths === 0) {
+      text($('res-refi-breakeven'), '0개월');
+      text($('res-refi-breakeven-sub'), '비용이 없어 바로 이득');
+    } else {
+      text($('res-refi-breakeven'), nf(r.breakEvenMonths) + '개월');
+      text($('res-refi-breakeven-sub'), '이 개월 이상 유지하면 순이득 (약 ' + (Math.round(r.breakEvenYears * 10) / 10) + '년)');
+    }
+
+    text($('res-refi-balance'), won(r.balance));
+    text($('res-refi-old-rate'), pct(r.oldRate, 2));
+    text($('res-refi-new-rate'), pct(r.newRate, 2));
+    text($('res-refi-period'), nf(r.remainMonths) + '개월');
+    text($('res-refi-old-monthly'), won(r.oldMonthly));
+    text($('res-refi-new-monthly'), won(r.newMonthly));
+    text($('res-refi-saving2'), wonSigned(r.monthlySaving));
+    text($('res-refi-old-interest'), won(r.oldTotalInterest));
+    text($('res-refi-new-interest'), won(r.newTotalInterest));
+    text($('res-refi-interest2'), wonSigned(r.interestSaved));
+    text($('res-refi-prepay-fee'), won(r.prepayFee) + ' (' + pct(r.prepayRate, 2) + ')');
+    text($('res-refi-new-cost'), won(r.newCost));
+    text($('res-refi-total-cost2'), won(r.totalCost));
+    text($('res-refi-net'), wonSigned(r.netSaving));
+    text($('res-refi-breakeven2'), r.breakEvenMonths === null ? '회수 불가' : (nf(r.breakEvenMonths) + '개월'));
+  }
+
+  function initRefinance() {
+    var form = $('refinance-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateRefinance);
+    form.addEventListener('change', updateRefinance);
+    qsa('.quick-btn[data-refi-balance]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-refi-balance'));
+        $('refi-balance').value = Number(v).toLocaleString('ko-KR');
+        updateRefinance();
+      });
+    });
+    qsa('.quick-btn[data-refi-months]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('refi-months').value = btn.getAttribute('data-refi-months');
+        updateRefinance();
+      });
+    });
+    updateRefinance();
+  }
+
+  /* =====================================================================
+   * 12. 2027 연말정산(2026년 귀속) 카드·월세·의료비 공제 간이 계산기
+   * ===================================================================== */
+  function readYearEnd2027Input() {
+    var cEl = $('ye27-children');
+    var rentEl = qs('input[name="ye27-rent-eligible"]:checked');
+    return {
+      gross: numVal($('ye27-gross')),
+      credit: numVal($('ye27-credit')),
+      checkCard: numVal($('ye27-check')),
+      children: cEl ? (parseInt(cEl.value, 10) || 0) : 0,
+      rentAnnual: numVal($('ye27-rent')),
+      rentEligible: rentEl ? rentEl.value === 'yes' : true,
+      medicalGeneral: numVal($('ye27-medical')),
+      medicalSelf: numVal($('ye27-medical-self'))
+    };
+  }
+
+  function updateYearEnd2027() {
+    var input = readYearEnd2027Input();
+    var r = E.calcYearEnd2027(input);
+
+    text($('ye27-badge'), '총급여 ' + shortWon(r.gross) + ' · 카드 문턱 ' + (r.passed ? '통과' : '미달'));
+
+    var alertEl = $('ye27-alert');
+    if (r.gross <= 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert error';
+      alertEl.textContent = '총급여를 1원 이상 입력하세요.';
+    } else if (!r.passed && r.totalSpend > 0) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '카드 사용액 합계 ' + won(r.totalSpend) + '가 최저사용금액 ' + won(r.threshold) + '(총급여 25%)보다 ' + won(r.shortfall) + ' 적어 카드 소득공제는 0원입니다.';
+    } else if (r.rent.annual > 0 && !r.rent.grossOk) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '총급여 8,000만 원 초과로 월세액 세액공제 대상이 아닙니다. (총급여 8,000만 원 이하) 의료비 세액공제는 그대로 반영했습니다.';
+    } else if (r.rent.annual > 0 && !r.rent.userEligible) {
+      alertEl.hidden = false;
+      alertEl.className = 'alert';
+      alertEl.textContent = '무주택 세대주·전입신고 등 월세 공제 요건을 충족하지 않으면 월세액 세액공제를 받을 수 없습니다.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    // KPI
+    text($('res-ye27-total'), won(r.totalRefund));
+    text($('res-ye27-total-sub'), '카드 소득공제 + 월세·의료비 세액공제 (지방세 포함)');
+    text($('res-ye27-card'), won(r.cardDeduction));
+    text($('res-ye27-card-sub'), '세액 환산 ' + won(r.cardSaving) + ' · 한계세율 ' + pct(r.marginalRateWithLocal, 1));
+    text($('res-ye27-rent'), won(r.rent.creditWithLocal));
+    if (r.rent.eligible) {
+      text($('res-ye27-rent-sub'), '월세 ' + won(r.rent.base) + ' × ' + pct(r.rent.rate, 0) + ' (지방세 포함)');
+    } else if (r.rent.annual <= 0) {
+      text($('res-ye27-rent-sub'), '월세 지출액을 입력하세요');
+    } else if (!r.rent.grossOk) {
+      text($('res-ye27-rent-sub'), '총급여 8,000만 원 초과 — 대상 아님');
+    } else {
+      text($('res-ye27-rent-sub'), '요건 미충족 — 대상 아님');
+    }
+    text($('res-ye27-medical'), won(r.medical.creditWithLocal));
+    text($('res-ye27-medical-sub'), '공제대상 ' + won(r.medical.generalEligible + r.medical.selfEligible) + ' × ' + pct(r.medical.rate, 0) + ' (지방세 포함)');
+
+    // 상세
+    text($('res-ye27-gross'), won(r.gross));
+    text($('res-ye27-threshold'), won(r.threshold));
+    text($('res-ye27-spend'), won(r.totalSpend));
+    text($('res-ye27-state'), r.passed ? '초과 ' + won(r.exceeded) : '부족 ' + won(r.shortfall));
+    text($('res-ye27-baselimit'), won(r.baseLimit));
+    text($('res-ye27-marginal'), pct(r.marginalRateWithLocal, 1));
+    text($('res-ye27-card2'), won(r.cardDeduction));
+    text($('res-ye27-card-saving'), won(r.cardSaving));
+    text($('res-ye27-rent-base'), won(r.rent.base) + (r.rent.eligible ? ' · ' + pct(r.rent.rate, 0) : ' · 대상 아님'));
+    text($('res-ye27-rent-credit2'), won(r.rent.creditWithLocal));
+    text($('res-ye27-med-threshold'), won(r.medical.threshold));
+    text($('res-ye27-med-gen'), won(r.medical.generalEligible));
+    text($('res-ye27-med-self'), won(r.medical.selfEligible));
+    text($('res-ye27-med-credit2'), won(r.medical.creditWithLocal));
+    text($('res-ye27-total2'), won(r.totalRefund));
+  }
+
+  function initYearEnd2027() {
+    var form = $('yearend2027-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateYearEnd2027);
+    form.addEventListener('change', updateYearEnd2027);
+    qsa('.quick-btn[data-ye27-gross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = parseFloat(btn.getAttribute('data-ye27-gross'));
+        $('ye27-gross').value = Number(v).toLocaleString('ko-KR');
+        updateYearEnd2027();
+      });
+    });
+    qsa('.quick-btn[data-ye27-rent-month]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var monthly = parseFloat(btn.getAttribute('data-ye27-rent-month'));
+        $('ye27-rent').value = Number(monthly * 12).toLocaleString('ko-KR');
+        updateYearEnd2027();
+      });
+    });
+    updateYearEnd2027();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -1104,6 +1407,9 @@
     initHousing();
     initAuto();
     initGift();
+    initUnemployment();
+    initRefinance();
+    initYearEnd2027();
     initToTop();
   }
 
