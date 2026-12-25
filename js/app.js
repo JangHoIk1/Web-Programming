@@ -2537,6 +2537,400 @@
   }
 
   /* =====================================================================
+   * 22. 복리·적립식 투자 계산기 (S&P500·배당 재투자 세전/세후)
+   * ===================================================================== */
+  var CP_LABELS = { general: '일반 15.4%', overseas: '해외주식 22%', isa: 'ISA 9.9%', taxfree: '비과세·과세이연' };
+
+  function readCompoundInput() {
+    var tEl = qs('input[name="cp-tax"]:checked');
+    return {
+      initial: numVal($('cp-initial')),
+      monthly: numVal($('cp-monthly')),
+      annualReturn: $('cp-return') ? (parseFloat($('cp-return').value) || 0) : 0,
+      years: $('cp-years') ? (parseFloat($('cp-years').value) || 0) : 0,
+      taxType: tEl ? tEl.value : 'general',
+      inflation: $('cp-inflation') ? (parseFloat($('cp-inflation').value) || 0) : 0
+    };
+  }
+
+  function updateCompound() {
+    var input = readCompoundInput();
+    var r = E.calcCompound(input);
+
+    text($('cp-badge'), r.years + '년 · 연 ' + pct(r.annualReturn, 1) + ' · 월 ' + won(r.monthly) + ' 적립 · ' + CP_LABELS[r.taxType]);
+
+    text($('res-cp-aftertax'), won(r.afterTaxAssets));
+    text($('res-cp-aftertax-sub'), '납입 원금 ' + won(r.contributions) + ' 대비 ×' + r.multiple.toFixed(2));
+    text($('res-cp-gross'), won(r.grossAssets));
+    text($('res-cp-gross-sub'), '세전 수익 ' + won(r.gain));
+    text($('res-cp-tax'), won(r.tax));
+    text($('res-cp-tax-sub'), r.taxType === 'taxfree' ? '비과세·과세이연 계좌 가정' : CP_LABELS[r.taxType] + ' · 세율 ' + pct(r.taxRate, 1));
+    text($('res-cp-bonus'), won(r.compoundingBonus));
+    text($('res-cp-bonus-sub'), '단리 이자 ' + won(r.simpleInterest) + ' 대비 복리 효과');
+
+    var alertEl = $('cp-alert');
+    if (alertEl) {
+      if (r.contributions <= 0 || r.years <= 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '초기 원금·월 적립금·기간을 입력하면 복리 수익을 계산합니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '세전 ' + won(r.grossAssets) + ' − 세금 ' + won(r.tax) + ' = 세후 ' + won(r.afterTaxAssets)
+          + ' · 세후 수익률 ' + pct(r.afterTaxReturnPct, 1)
+          + ' · 물가상승 ' + pct(r.inflation, 1) + ' 반영 실질 구매력 ' + won(r.realValue);
+      }
+    }
+
+    // 복리 효과 시각화 (연도별 납입 원금 vs 수익)
+    var chart = $('cp-chart');
+    if (chart) {
+      var maxBal = 0;
+      for (var i = 0; i < r.schedule.length; i++) {
+        if (r.schedule[i].balance > maxBal) { maxBal = r.schedule[i].balance; }
+      }
+      var cols = [];
+      for (var j = 0; j < r.schedule.length; j++) {
+        var s = r.schedule[j];
+        var hC = maxBal > 0 ? (s.contributions / maxBal * 100) : 0;
+        var hG = maxBal > 0 ? (s.gain / maxBal * 100) : 0;
+        cols.push('<span class="growth-col" title="' + s.year + '년 · 원금 ' + won(s.contributions) + ' · 수익 ' + won(s.gain) + '">'
+          + '<i class="growth-contrib" style="height:' + hC.toFixed(2) + '%"></i>'
+          + '<i class="growth-gain" style="height:' + hG.toFixed(2) + '%"></i></span>');
+      }
+      chart.innerHTML = cols.join('');
+    }
+    var axis = $('cp-chart-axis');
+    if (axis) {
+      if (r.years <= 0) { axis.innerHTML = ''; }
+      else {
+        var ticks = [1];
+        if (r.years > 1) {
+          var q = Math.round(r.years / 4);
+          var cand = [1 + Math.round((r.years - 1) / 4), 1 + Math.round((r.years - 1) / 2), 1 + Math.round((r.years - 1) * 3 / 4), r.years];
+          for (var t = 0; t < cand.length; t++) {
+            if (cand[t] > ticks[ticks.length - 1]) { ticks.push(cand[t]); }
+          }
+          void q;
+        }
+        axis.innerHTML = ticks.map(function (y) { return '<span>' + y + '년</span>'; }).join('');
+      }
+    }
+    text($('cp-leg-contrib'), won(r.contributions));
+    text($('cp-leg-gain'), won(r.gain));
+    text($('cp-leg-tax'), won(r.tax));
+
+    text($('res-cp-contrib'), won(r.contributions));
+    text($('res-cp-gross2'), won(r.grossAssets));
+    text($('res-cp-gain2'), won(r.gain));
+    text($('res-cp-tax2'), '−' + won(r.tax));
+    text($('res-cp-aftertax2'), won(r.afterTaxAssets));
+    text($('res-cp-aftertaxgain'), won(r.afterTaxGain));
+    text($('res-cp-simple'), won(r.simpleInterest));
+    text($('res-cp-bonus2'), won(r.compoundingBonus));
+    text($('res-cp-real'), won(r.realValue) + ' (물가 ' + pct(r.inflation, 1) + ' 기준)');
+    text($('res-cp-multiple'), '×' + r.multiple.toFixed(2));
+
+    ['general', 'overseas', 'isa', 'taxfree'].forEach(function (k) {
+      var b = r.byTax[k];
+      var el = $('res-cp-bytax-' + k);
+      if (el && b) {
+        el.textContent = '세금 ' + won(b.tax) + ' · 세후 ' + won(b.afterTaxAssets);
+      }
+    });
+
+    var body = $('cp-schedule-body');
+    if (body) {
+      var rows = [];
+      for (var y = 0; y < r.schedule.length; y++) {
+        var row = r.schedule[y];
+        rows.push('<tr><td>' + row.year + '년</td><td>' + won(row.contributions) + '</td><td>' + won(row.balance) + '</td><td>' + won(row.gain) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initCompound() {
+    var form = $('compound-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateCompound);
+    form.addEventListener('change', updateCompound);
+    qsa('.quick-btn[data-cp-initial]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cp-initial').value = Number(parseFloat(btn.getAttribute('data-cp-initial'))).toLocaleString('ko-KR');
+        updateCompound();
+      });
+    });
+    qsa('.quick-btn[data-cp-monthly]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cp-monthly').value = Number(parseFloat(btn.getAttribute('data-cp-monthly'))).toLocaleString('ko-KR');
+        updateCompound();
+      });
+    });
+    qsa('.quick-btn[data-cp-years]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('cp-years').value = btn.getAttribute('data-cp-years');
+        updateCompound();
+      });
+    });
+    updateCompound();
+  }
+
+  /* =====================================================================
+   * 23. 전세보증금 반환보증료 · 전세사기 안전도 계산기
+   * ===================================================================== */
+  var JI_TYPE = { apartment: '아파트·오피스텔', other: '기타 주택(빌라·연립·다세대·단독·다가구)' };
+  var JI_REGION = { metro: '수도권(7억 원 이하)', other: '수도권 외(5억 원 이하)' };
+  var JI_RISK = { safe: '안전', caution: '주의', danger: '위험' };
+
+  function readJeonseInsInput() {
+    var yEl = qs('input[name="ji-year"]:checked');
+    var bEl = qs('input[name="ji-price-base"]:checked');
+    var rEl = qs('input[name="ji-region"]:checked');
+    return {
+      year: yEl ? yEl.value : '2026',
+      deposit: numVal($('ji-deposit')),
+      monthlyRent: numVal($('ji-monthly')),
+      housePrice: numVal($('ji-price')),
+      priceBase: bEl ? bEl.value : 'market',
+      seniorDebt: numVal($('ji-senior')),
+      housingType: $('ji-type') ? $('ji-type').value : 'apartment',
+      region: rEl ? rEl.value : 'metro',
+      contractYears: $('ji-years') ? (parseFloat($('ji-years').value) || 2) : 2,
+      discount: $('ji-discount') ? $('ji-discount').value : 'none',
+      eContract: $('ji-econtract') ? $('ji-econtract').checked : false
+    };
+  }
+
+  function updateJeonseIns() {
+    var input = readJeonseInsInput();
+    var r = E.calcJeonseInsurance(input);
+
+    text($('ji-badge'), (input.housingType === 'other' ? '기타 주택' : '아파트') + ' · ' + (input.region === 'other' ? '지방' : '수도권')
+      + ' · 부채비율 ' + pct(r.debtRatio, 1) + ' · HUG 연 ' + pct(r.hugEffectiveRate, 3) + ' · ' + r.contractYears + '년');
+
+    text($('res-ji-hugfee'), won(r.hugFee));
+    text($('res-ji-hugfee-sub'), r.contractYears + '년 계약 · 연 ' + won(r.hugFeeAnnual)
+      + (r.eligible ? '' : ' · 가입 조건 미충족(참고)') + ' · 할인·할증 전 ' + won(r.hugFeeBase));
+    text($('res-ji-hugrate'), pct(r.hugEffectiveRate, 3));
+    text($('res-ji-hugrate-sub'), '기본 ' + pct(r.hugBaseRate, 3) + (r.surchargeApplied ? ' × 1.1 할증' : '')
+      + (r.discountRate > 0 ? ' · 할인 ' + pct(r.discountRate, 0) : '') + (r.eDiscount > 0 ? ' · 전자계약 3%' : ''));
+    text($('res-ji-limit'), won(r.hugLimit));
+    text($('res-ji-limit-sub'), '주택가액 ' + won(r.houseValue) + ' − 선순위 ' + won(r.seniorDebt));
+    text($('res-ji-debtratio'), pct(r.debtRatio, 1));
+    text($('res-ji-debtratio-sub'), '전세가율 ' + pct(r.jeonseRatio, 1) + ' · 선순위 포함 ' + pct(r.combinedRatio, 1) + ' · ' + JI_RISK[r.riskLevel]);
+
+    var alertEl = $('ji-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '전세보증금과 주택가격(매매시세 또는 공시가격)을 입력하세요.';
+      } else if (r.eligible) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = 'HUG 전세보증금반환보증 가입 조건 충족 — 부채비율 ' + pct(r.debtRatio, 1) + '(90% 룰), 선순위 비율 ' + pct(r.seniorRatio, 1) + '(60% 이내), 보증금 ' + won(r.effectiveDeposit) + ' ≤ 상한 ' + won(r.regionCap)
+          + '. 예상 보증료 ' + won(r.hugFee) + ' (' + r.contractYears + '년).';
+      } else {
+        var why = [];
+        if (!r.capOk) { why.push('보증금 상한 ' + won(r.regionCap) + ' 초과'); }
+        if (!r.seniorOk) { why.push('선순위채권이 주택가격의 60% 초과'); }
+        if (!r.debtOk) { why.push('부채비율 100% 초과(보증한도 ' + won(r.hugLimit) + ' < 보증금 ' + won(r.effectiveDeposit) + ')'); }
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = 'HUG 가입 조건 미충족 — ' + why.join(' · ') + '. SGI(전세금보장신용보험) 또는 HF 가능 여부를 함께 확인하세요.';
+      }
+    }
+
+    text($('res-ji-hug-fee'), won(r.hugFee) + (r.eligible ? '' : ' (조건 미충족 · 참고)'));
+    text($('res-ji-hug-r'), '연 ' + pct(r.hugEffectiveRate, 3) + ' (기본 ' + pct(r.hugBaseRate, 3) + ')');
+    text($('res-ji-hf-fee'), r.hfEligible ? won(r.hfFee) : '—');
+    text($('res-ji-hf-r'), 'LTV ' + pct(r.hfLtv, 1) + ' → 연 ' + pct(r.hfRate, 3) + (r.hfEligible ? ' (HF 전세자금보증 이용자 한정)' : ' (조건 미충족)'));
+    text($('res-ji-sgi-fee'), r.sgiEligible ? won(r.sgiFee) : '—');
+    text($('res-ji-sgi-r'), 'LTV ' + pct(r.sgiLtv, 1) + ' · 연 ' + pct(r.sgiRate, 3) + (r.sgiEligible ? '' : ' (한도 초과)'));
+
+    text($('res-ji-effective'), won(r.effectiveDeposit) + (r.convertedMonthly > 0 ? ' (월세 환산 ' + won(r.convertedMonthly) + ' · 전환율 ' + pct(r.conversionRate, 1) + ')' : ''));
+    text($('res-ji-houseprice'), won(r.housePrice) + (r.priceBase === 'official' ? ' (공시가격 × 140%)' : ' (매매시세)'));
+    text($('res-ji-housevalue'), won(r.houseValue) + ' (주택가격 × 90%)');
+    text($('res-ji-senior'), won(r.seniorDebt) + ' (주택가격의 ' + pct(r.seniorRatio, 1) + ')');
+    text($('res-ji-jratio'), pct(r.jeonseRatio, 1));
+    text($('res-ji-combined'), pct(r.combinedRatio, 1));
+    text($('res-ji-debtratio2'), pct(r.debtRatio, 1) + ' (기준 90% 룰 · 100% 이하)');
+    text($('res-ji-huglimit'), won(r.hugLimit));
+    text($('res-ji-seniorlimit'), won(r.housePrice * 0.60) + ' (주택가격의 60%)');
+    text($('res-ji-cap'), won(r.regionCap) + ' (' + (input.region === 'other' ? '수도권 외' : '수도권') + ')');
+    text($('res-ji-surcharge'), r.surchargeApplied ? '10% 할증 (선순위 > 주택가액 50%)' : '없음');
+    text($('res-ji-discount'), (r.discountRate > 0 ? '사회배려 ' + pct(r.discountRate, 0) : '없음') + (r.eDiscount > 0 ? ' + 부동산 전자계약 3%' : ''));
+    text($('res-ji-hugbase'), won(r.hugFeeBase));
+    text($('res-ji-hugfee2'), won(r.hugFee));
+    text($('res-ji-hfltv'), pct(r.hfLtv, 1) + ' → 연 ' + pct(r.hfRate, 3) + (r.hfEligible ? ' · ' + won(r.hfFee) : ' · 조건 미충족'));
+    text($('res-ji-sgilgtv'), pct(r.sgiLtv, 1) + ' → 연 ' + pct(r.sgiRate, 3) + (r.sgiEligible ? ' · ' + won(r.sgiFee) : ' · 한도 초과'));
+    text($('res-ji-rule126'), r.official126
+      ? won(r.official126.limit) + ' (보증금+선순위 ' + won(r.official126.combined) + ') · ' + (r.official126.ok ? '충족' : '초과')
+      : '공시가격으로 입력하면 자동 확인');
+    text($('res-ji-stress'), '시세 10% 하락(' + won(r.stress.priceDown) + ') 시 부채비율 ' + pct(r.stress.debtRatio, 1) + ' · ' + (r.stress.eligible ? '가입 가능' : '가입 불가'));
+    text($('ji-risk'), JI_RISK[r.riskLevel] + ' — 전세가율 ' + pct(r.jeonseRatio, 1) + ' · 선순위 포함 ' + pct(r.combinedRatio, 1) + ' (70% 미만 안전 / 70~80% 주의 / 80% 이상 위험)');
+    var riskEl = $('ji-risk');
+    if (riskEl) { riskEl.className = 'alert ' + (r.riskLevel === 'safe' ? 'ok' : (r.riskLevel === 'caution' ? '' : 'error')); }
+  }
+
+  function initJeonseIns() {
+    var form = $('jeonse-ins-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateJeonseIns);
+    form.addEventListener('change', updateJeonseIns);
+    qsa('.quick-btn[data-ji-deposit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ji-deposit').value = Number(parseFloat(btn.getAttribute('data-ji-deposit'))).toLocaleString('ko-KR');
+        updateJeonseIns();
+      });
+    });
+    qsa('.quick-btn[data-ji-price]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ji-price').value = Number(parseFloat(btn.getAttribute('data-ji-price'))).toLocaleString('ko-KR');
+        updateJeonseIns();
+      });
+    });
+    qsa('.quick-btn[data-ji-senior]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ji-senior').value = Number(parseFloat(btn.getAttribute('data-ji-senior'))).toLocaleString('ko-KR');
+        updateJeonseIns();
+      });
+    });
+    updateJeonseIns();
+  }
+
+  /* =====================================================================
+   * 24. 주택담보대출 중도상환·조기상환 절감 이자 계산기
+   * ===================================================================== */
+  var ME_METHOD = { equalPayment: '원리금균등', equalPrincipal: '원금균등' };
+
+  function readMortgageEarlyInput() {
+    var mEl = qs('input[name="me-method"]:checked');
+    var moEl = qs('input[name="me-mode"]:checked');
+    return {
+      balance: numVal($('me-balance')),
+      annualRate: $('me-rate') ? (parseFloat($('me-rate').value) || 0) : 0,
+      remainMonths: $('me-remain') ? (parseInt($('me-remain').value, 10) || 0) : 0,
+      method: mEl ? mEl.value : 'equalPayment',
+      elapsedMonths: numVal($('me-elapsed')),
+      prepay: numVal($('me-prepay')),
+      feeRate: ($('me-fee-rate') ? (parseFloat($('me-fee-rate').value) || 0) : 0) / 100,
+      annualFree: numVal($('me-free')),
+      includeFee: $('me-include-fee') ? $('me-include-fee').checked : true,
+      mode: moEl ? moEl.value : 'shorten'
+    };
+  }
+
+  function updateMortgageEarly() {
+    var input = readMortgageEarlyInput();
+    var r = E.calcMortgageEarly(input);
+    var shortenMode = r.mode !== 'reduce';
+
+    text($('me-badge'), ME_METHOD[r.method] + ' · ' + r.remainMonths + '개월 남음 · ' + r.elapsedMonths + '개월 경과 · 수수료율 ' + pct(r.feeRate, 2)
+      + (r.feeWaived ? ' · 3년 경과 면제' : ' · 잔존 ' + Math.round(r.remainingFeeDays) + '일'));
+
+    text($('res-me-interest'), won(r.interestSaved));
+    text($('res-me-interest-sub'), shortenMode ? '월 납입액 유지 · 만기 단축 기준' : '만기 유지 · 월 납입액 감소 기준');
+    text($('res-me-fee'), won(r.fee));
+    text($('res-me-fee-sub'), r.feeWaived ? '3년 경과 — 수수료 면제'
+      : (r.includeFee ? '잔존 ' + Math.round(r.remainingFeeDays) + '일 ÷ ' + Math.round(r.feePeriodDays) + '일 × ' + pct(r.feeRate, 2) : '수수료 미포함(면제 가정)'));
+    text($('res-me-net'), won(r.netSaving));
+    text($('res-me-net-sub'), '절감 이자 ' + won(r.interestSaved) + ' − 수수료 ' + won(r.fee));
+
+    if (shortenMode) {
+      text($('me-kpi4-name'), '만기 단축');
+      text($('res-me-kpi4'), r.shorten.monthsSaved + '개월');
+      text($('res-me-kpi4-sub'), '남은 기간 ' + r.remainMonths + '개월 → ' + r.shorten.months + '개월 (월 ' + won(r.shorten.monthlyPayment) + ' 유지)');
+    } else {
+      text($('me-kpi4-name'), '월 납입액 감소');
+      text($('res-me-kpi4'), won(r.reduce.monthlyReduction));
+      text($('res-me-kpi4-sub'), '월 ' + won(r.baseMonthlyPayment) + ' → ' + won(r.reduce.monthlyPayment) + ' (만기 ' + r.remainMonths + '개월 유지)');
+    }
+
+    var alertEl = $('me-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '대출 잔액·금리·남은 기간을 확인하세요.';
+      } else if (r.prepayAmount <= 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert';
+        alertEl.textContent = '중도상환할 원금을 입력하면 절감 이자와 중도상환수수료를 비교합니다.';
+      } else if (r.netSaving > 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '이 상환은 유리합니다 — 절감 이자 ' + won(r.interestSaved) + ' − 수수료 ' + won(r.fee) + ' = 순절감 ' + won(r.netSaving)
+          + '. ' + (r.feeWaived ? '대출 실행 3년 경과로 수수료가 면제됩니다. ' : '')
+          + (shortenMode ? '월 납입액을 그대로 두면 만기가 ' + r.shorten.monthsSaved + '개월 단축됩니다.' : '만기를 유지하면 월 납입액이 ' + won(r.reduce.monthlyReduction) + ' 줄어듭니다.');
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '절감 이자 ' + won(r.interestSaved) + '가 중도상환수수료 ' + won(r.fee) + '보다 적어 지금 상환은 불리합니다(순절감 ' + won(r.netSaving)
+          + '). 3년 경과 후(수수료 면제)나 연간 면제 한도 활용을 확인하세요.';
+      }
+    }
+
+    text($('res-me-shorten-monthly'), won(r.shorten.monthlyPayment) + ' 유지');
+    text($('res-me-shorten-term'), r.shorten.monthsSaved + '개월 단축 (' + r.remainMonths + '→' + r.shorten.months + ')');
+    text($('res-me-shorten-interest'), won(r.shorten.interestSaved));
+    text($('res-me-reduce-monthly'), won(r.reduce.monthlyPayment));
+    text($('res-me-reduce-cut'), won(r.reduce.monthlyReduction) + ' 감소');
+    text($('res-me-reduce-interest'), won(r.reduce.interestSaved));
+
+    text($('res-me-balance'), won(r.balance));
+    text($('res-me-prepay'), won(r.prepayAmount) + ' (' + pct(r.prepayRatio, 1) + ')');
+    text($('res-me-newbalance'), won(r.newBalance));
+    text($('res-me-beforemonthly'), won(r.monthlyPaymentBefore) + (r.method === 'equalPrincipal' ? ' (첫 달)' : ''));
+    text($('res-me-beforeinterest'), won(r.totalInterestBefore));
+    text($('res-me-shortmonths'), r.shorten.months + '개월 (기존 ' + r.remainMonths + '개월)');
+    text($('res-me-shortinterest'), won(r.shorten.totalInterest));
+    text($('res-me-reducemonthly'), won(r.reduce.monthlyPayment));
+    text($('res-me-reduceinterest'), won(r.reduce.totalInterest));
+    text($('res-me-feerate'), pct(r.feeRate, 2) + ' (연)');
+    text($('res-me-feedays'), Math.round(r.remainingFeeDays) + '일 ÷ ' + Math.round(r.feePeriodDays) + '일');
+    text($('res-me-feebase'), won(r.feeBase) + (r.feeWaived ? ' (3년 경과 면제)' : ''));
+    text($('res-me-free'), won(r.annualFree));
+    text($('res-me-fee2'), won(r.fee));
+    text($('res-me-net2'), won(r.netSaving));
+  }
+
+  function initMortgageEarly() {
+    var form = $('mortgage-early-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateMortgageEarly);
+    form.addEventListener('change', updateMortgageEarly);
+    qsa('.quick-btn[data-me-balance]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('me-balance').value = Number(parseFloat(btn.getAttribute('data-me-balance'))).toLocaleString('ko-KR');
+        updateMortgageEarly();
+      });
+    });
+    qsa('.quick-btn[data-me-prepay]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('me-prepay').value = Number(parseFloat(btn.getAttribute('data-me-prepay'))).toLocaleString('ko-KR');
+        updateMortgageEarly();
+      });
+    });
+    qsa('.quick-btn[data-me-elapsed]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('me-elapsed').value = btn.getAttribute('data-me-elapsed');
+        updateMortgageEarly();
+      });
+    });
+    var fullBtn = $('me-pay-full');
+    if (fullBtn) {
+      fullBtn.addEventListener('click', function () {
+        $('me-prepay').value = Number(numVal($('me-balance'))).toLocaleString('ko-KR');
+        updateMortgageEarly();
+      });
+    }
+    updateMortgageEarly();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -2585,6 +2979,9 @@
     initCapitalGains();
     initInheritance();
     initCardDeduction();
+    initCompound();
+    initJeonseIns();
+    initMortgageEarly();
     initToTop();
   }
 

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주택담보대출 중도상환·조기상환 절감 이자 계산기 — 중도상환수수료·만기 단축 | 머니툴스</title>
+  <meta name="description" content="주택담보대출 잔액·금리·남은 기간과 중도상환 금액을 넣으면 총 이자 절감액과 중도상환수수료(3년 이내·잔존일수 비례)를 계산합니다. 월 납입액을 유지하고 만기를 단축할 때와 만기를 유지하고 월 납입액을 줄일 때를 나란히 비교하고, 3년 경과 면제·연간 면제 한도·2026년 은행권 수수료율까지 안내합니다.">
+  <meta name="keywords" content="중도상환수수료 계산기, 주택담보대출 중도상환, 조기상환 이자 계산, 중도상환수수료율, 3년 면제, 잔존일수, 원리금균등 중도상환, 원금균등 중도상환, 만기 단축, 월 납입액 감소, 대출 이자 절감, KB국민은행 중도상환수수료 2026, 금융소비자보호법 제20조, 주담대 조기상환">
+  <meta name="author" content="머니툴스">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://janghoik1.github.io/Web-Programming/mortgage-early.html">
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="머니툴스">
+  <meta property="og:title" content="주택담보대출 중도상환·조기상환 절감 이자 계산기 — 중도상환수수료·만기 단축 | 머니툴스">
+  <meta property="og:description" content="주택담보대출 잔액·금리·남은 기간과 중도상환 금액을 넣으면 총 이자 절감액과 중도상환수수료(3년 이내·잔존일수 비례)를 계산합니다. 월 납입액을 유지하고 만기를 단축할 때와 만기를 유지하고 월 납입액을 줄일 때를 나란히 비교하고, 3년 경과 면제·연간 면제 한도·2026년 은행권 수수료율까지 안내합니다.">
+  <meta property="og:url" content="https://janghoik1.github.io/Web-Programming/mortgage-early.html">
+  <meta property="og:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="주택담보대출 중도상환·조기상환 절감 이자 계산기 — 중도상환수수료·만기 단축 | 머니툴스">
+  <meta name="twitter:description" content="주택담보대출 잔액·금리·남은 기간과 중도상환 금액을 넣으면 총 이자 절감액과 중도상환수수료(3년 이내·잔존일수 비례)를 계산합니다. 월 납입액을 유지하고 만기를 단축할 때와 만기를 유지하고 월 납입액을 줄일 때를 나란히 비교하고, 3년 경과 면제·연간 면제 한도·2026년 은행권 수수료율까지 안내합니다.">
+  <meta name="twitter:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/Pretendard-subset-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Google Search Console 소유 확인 (URL 접두어 속성: https://janghoik1.github.io/Web-Programming/) -->
+  <meta name="google-site-verification" content="25PuWqYcoiH5q-2n-jmmhUEsdO1mvoq5W7V7WYEtHM0" />
+
+  <!-- Google AdSense 사이트 소유 확인·광고 로더 (게시자 ID: pub-8363592531094246).
+       광고 유닛(<ins class="adsbygoogle">)은 AdSense 승인 후 광고 슬롯 주석을 풀어 활성화 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8363592531094246" crossorigin="anonymous"></script>
+
+  <!-- 구조화 데이터: WebSite + BreadcrumbList + WebApplication + FAQPage -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://janghoik1.github.io/Web-Programming/#website",
+      "url": "https://janghoik1.github.io/Web-Programming/",
+      "name": "머니툴스",
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://janghoik1.github.io/Web-Programming/mortgage-early.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "머니툴스",
+          "item": "https://janghoik1.github.io/Web-Programming/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "주담대 중도상환·조기상환 절감 이자 계산기",
+          "item": "https://janghoik1.github.io/Web-Programming/mortgage-early.html"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://janghoik1.github.io/Web-Programming/mortgage-early.html#app",
+      "name": "머니툴스 주택담보대출 중도상환·조기상환 절감 이자 계산기",
+      "url": "https://janghoik1.github.io/Web-Programming/mortgage-early.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All (웹 브라우저)",
+      "browserRequirements": "JavaScript 지원 브라우저",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "주택담보대출 잔액·금리·남은 기간과 중도상환 금액을 넣으면 총 이자 절감액과 중도상환수수료(3년 이내·잔존일수 비례)를 계산합니다. 월 납입액을 유지하고 만기를 단축할 때와 만기를 유지하고 월 납입액을 줄일 때를 나란히 비교하고, 3년 경과 면제·연간 면제 한도·2026년 은행권 수수료율까지 안내합니다.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "머니툴스"
+      },
+      "isPartOf": {
+        "@id": "https://janghoik1.github.io/Web-Programming/#website"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://janghoik1.github.io/Web-Programming/mortgage-early.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "중도상환수수료는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "중도상환원금 × 수수료율 × 잔존일수 ÷ 대출기간입니다. 대출기간이 3년을 넘으면 ‘대출일로부터 3년째 되는 날’을 만기로 간주해 3년(1,095일)을 기준으로 잔존일수만큼 비례 부과합니다. 예를 들어 12개월 경과한 대출(부과기간 1,095일, 잔존 730일)에서 5,000만 원을 수수료율 0.65%로 갚으면 5,000만 × 0.65% × 730 ÷ 1,095 = 216,667원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "3년이 지나면 정말 수수료가 0원인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 금융소비자 보호에 관한 법률 제20조에 따라 중도상환수수료는 대출일부터 3년 이내에 갚을 때만 받을 수 있습니다. 대출 실행 후 36개월(3년)이 지나면 수수료가 전액 면제됩니다. 대출 실행일을 기준으로 계산하므로 상환일이 아니라 대출받은 날이 언제인지 먼저 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2026년 주택담보대출 중도상환수수료율은 얼마인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2025년 1월 13일 개편 이후 금융회사는 실제 드는 비용만 수수료로 받습니다. 은행권 주담대 평균은 고정금리 약 0.56%, 변동금리 약 0.55%이고 5대 은행 주담대는 약 0.65% 수준입니다. KB국민은행은 2026년 1월 1일 신규취급분부터 부동산담보 변동금리 0.55%, 그 외(고정금리 등) 0.75%를 공시했습니다. 2025년 1월 12일 이전 대출은 종전 요율(변동 1.20%·그 외 1.40%)이 유지됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "중도상환수수료를 아끼는 방법이 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "은행별로 연간 일부 상환 면제 한도를 운영합니다. KB국민은행 부동산담보대출은 매년 최초 대출금의 10% 이내 상환분의 수수료를 면제하며, 일부 상품은 30%까지 적용됩니다. 이 계산기의 ‘연간 면제 한도’ 칸에 해당 금액을 넣으면 면제분을 뺀 수수료를 계산합니다. 대출을 받은 뒤 3년이 지난 시점에 갚거나, 면제 한도 안에서 나눠 갚는 방법도 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "월 납입액을 유지하는 것과 만기 유지를 선택하는 기준은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "같은 금액을 갚아도 월 납입액을 그대로 두고 만기를 단축하면 이자 절감액이 훨씬 큽니다(기본값 기준 82,249,187원 vs 33,374,872원). 당장 매달 내는 돈을 줄여야 하는 상황이 아니라면 만기 단축이 유리하고, 현금 흐름이 빠듯하면 만기 유지로 월 납입액을 줄이는 방법을 택합니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="머니툴스 홈으로">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">머니툴스<small>MoneyTools</small></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="seller.html">셀러 마진</a>
+      <a href="yearend.html">연말정산</a>
+      <a href="salary.html">실수령액</a>
+      <a href="severance.html">퇴직금·주휴</a>
+      <a href="loan.html">대출이자</a>
+      <a href="savings.html">적금·세후</a>
+      <a href="housing.html">청약가점</a>
+      <a href="auto.html">자동차세</a>
+      <a href="gift.html">증여세</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="refinance.html">대환대출</a>
+      <a href="yearend2027.html">월세·의료비</a>
+      <a href="tax2027.html">종합소득세</a>
+      <a href="jeonse.html">전월세</a>
+      <a href="insurance.html">4대보험</a>
+      <a href="pension.html">연금저축·IRP</a>
+      <a href="parttime.html">알바 급여</a>
+      <a href="dsr.html">DSR 한도</a>
+      <a href="capital-gains.html">해외주식 양도세</a>
+      <a href="inheritance.html">상속세</a>
+      <a href="card-deduction.html">카드공제</a>
+      <a href="compound.html">복리·적립식</a>
+      <a href="jeonse-ins.html">전세보증</a>
+      <a href="mortgage-early.html">중도상환</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top" aria-hidden="true"></span>
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <div class="container">
+      <a href="index.html">머니툴스 홈</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">주담대 중도상환·조기상환 절감 이자 계산기</span>
+    </div>
+  </nav>
+  <section id="mortgage-early" class="section section-alt" aria-labelledby="mortgage-early-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">24</span>
+        <div>
+          <h1 id="mortgage-early-title">주택담보대출 중도상환·조기상환 절감 이자 계산기 (2026)</h1>
+          <p>대출 잔액·금리·남은 기간·중도상환 금액을 넣으면 <strong>총 이자 절감액</strong>과 <strong>중도상환수수료</strong>(3년 이내·잔존일수 비례)를 계산합니다. <strong>월 납입액을 유지하고 만기 단축</strong>할 때와 <strong>만기를 유지하고 월 납입액을 줄일 때</strong>를 나란히 비교하고, 3년 경과 면제·연간 면제 한도·수수료율까지 반영합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="mortgage-early-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>대출 정보</legend>
+            <div class="field">
+              <label for="me-balance">대출 잔액 (원)</label>
+              <input type="text" id="me-balance" class="num-input" inputmode="numeric" value="300,000,000">
+              <div class="quick-btns" role="group" aria-label="대출 잔액 빠른 선택">
+                <button type="button" class="quick-btn" data-me-balance="200000000">2억</button>
+                <button type="button" class="quick-btn" data-me-balance="300000000">3억</button>
+                <button type="button" class="quick-btn" data-me-balance="500000000">5억</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="me-rate">연 금리 (%)</label>
+                <input type="number" id="me-rate" value="4.5" min="0" max="20" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="me-remain">남은 상환 기간</label>
+                <select id="me-remain">
+                  <option value="120">10년 (120개월)</option>
+                  <option value="180">15년 (180개월)</option>
+                  <option value="240">20년 (240개월)</option>
+                  <option value="300" selected>25년 (300개월)</option>
+                  <option value="360">30년 (360개월)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label">상환 방식</span>
+              <div class="seg" role="group" aria-label="상환 방식">
+                <label class="seg-option"><input type="radio" name="me-method" value="equalPayment" checked><span>원리금균등</span></label>
+                <label class="seg-option"><input type="radio" name="me-method" value="equalPrincipal"><span>원금균등</span></label>
+              </div>
+              <small class="hint">원리금균등은 매월 같은 금액, 원금균등은 매월 같은 원금을 갚고 이자는 줄어듭니다</small>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>중도상환 조건</legend>
+            <div class="field">
+              <label for="me-prepay">중도상환 금액 (원)</label>
+              <input type="text" id="me-prepay" class="num-input" inputmode="numeric" value="50,000,000">
+              <div class="quick-btns" role="group" aria-label="중도상환 금액 빠른 선택">
+                <button type="button" class="quick-btn" data-me-prepay="10000000">1,000만</button>
+                <button type="button" class="quick-btn" data-me-prepay="30000000">3,000만</button>
+                <button type="button" class="quick-btn" data-me-prepay="50000000">5,000만</button>
+                <button type="button" class="quick-btn" data-me-prepay="100000000">1억</button>
+                <button type="button" class="quick-btn" id="me-pay-full">잔액 전액</button>
+              </div>
+              <small class="hint">잔액보다 크게 입력하면 잔액 전액 상환으로 계산합니다</small>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="me-elapsed">대출 실행 후 경과 기간 (개월)</label>
+                <input type="text" id="me-elapsed" class="num-input" inputmode="numeric" value="12">
+                <div class="quick-btns" role="group" aria-label="경과 기간 빠른 선택">
+                  <button type="button" class="quick-btn" data-me-elapsed="0">0</button>
+                  <button type="button" class="quick-btn" data-me-elapsed="12">12</button>
+                  <button type="button" class="quick-btn" data-me-elapsed="24">24</button>
+                  <button type="button" class="quick-btn" data-me-elapsed="36">36 (3년)</button>
+                </div>
+                <small class="hint">수수료 잔존일수 계산용 — 36개월(3년) 경과 시 수수료 면제</small>
+              </div>
+              <div class="field">
+                <label for="me-fee-rate">중도상환수수료율 (연 %)</label>
+                <input type="number" id="me-fee-rate" value="0.65" min="0" max="5" step="0.01" inputmode="decimal">
+                <small class="hint">2025.1.13. 개편 후 5대 은행 주담대 평균 약 0.65% (KB 2026.1.1. 변동 0.55%·고정 0.75%)</small>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="me-free">연간 수수료 면제 한도 (원)</label>
+                <input type="text" id="me-free" class="num-input" inputmode="numeric" value="0">
+                <small class="hint">KB 부동산담보대출은 매년 최초 대출금의 10% 이내 상환분 면제 (은행별 상이)</small>
+              </div>
+              <div class="field">
+                <span class="label">절감 방식</span>
+                <div class="seg seg-wrap" role="group" aria-label="절감 방식">
+                  <label class="seg-option"><input type="radio" name="me-mode" value="shorten" checked><span>월 납입 유지 · 만기 단축</span></label>
+                  <label class="seg-option"><input type="radio" name="me-mode" value="reduce"><span>만기 유지 · 월 납입 감소</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check-line"><input type="checkbox" id="me-include-fee" checked> 중도상환수수료 포함 (해제 시 수수료 면제 가정)</label>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="me-badge">—</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">절감 이자</span>
+              <strong class="kpi-value" id="res-me-interest">—</strong>
+              <span class="kpi-sub" id="res-me-interest-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">중도상환수수료</span>
+              <strong class="kpi-value" id="res-me-fee">—</strong>
+              <span class="kpi-sub" id="res-me-fee-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">순 절감액 (절감 이자 − 수수료)</span>
+              <strong class="kpi-value" id="res-me-net">—</strong>
+              <span class="kpi-sub" id="res-me-net-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name" id="me-kpi4-name">만기 단축</span>
+              <strong class="kpi-value" id="res-me-kpi4">—</strong>
+              <span class="kpi-sub" id="res-me-kpi4-sub">—</span>
+            </div>
+          </div>
+
+          <p class="alert" id="me-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>만기 단축 vs 월 납입액 감소 비교</h3>
+            <div class="table-wrap">
+              <table>
+                <caption>같은 금액을 중도상환했을 때 두 방식의 차이</caption>
+                <thead><tr><th>방식</th><th>월 납입액</th><th>기간</th><th>총 이자 절감</th></tr></thead>
+                <tbody>
+                  <tr><td>월 납입액 유지 · 만기 단축</td><td id="res-me-shorten-monthly">—</td><td id="res-me-shorten-term">—</td><td id="res-me-shorten-interest" class="nowrap">—</td></tr>
+                  <tr><td>만기 유지 · 월 납입액 감소</td><td id="res-me-reduce-monthly">—</td><td id="res-me-reduce-cut">—</td><td id="res-me-reduce-interest" class="nowrap">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <h3>중도상환 계산 상세</h3>
+            <dl class="rows">
+              <div class="row"><dt>상환 전 대출 잔액</dt><dd id="res-me-balance">—</dd></div>
+              <div class="row"><dt>중도상환 원금</dt><dd id="res-me-prepay">—</dd></div>
+              <div class="row"><dt>상환 후 잔액</dt><dd id="res-me-newbalance">—</dd></div>
+              <div class="row"><dt>현재 월 납입액</dt><dd id="res-me-beforemonthly">—</dd></div>
+              <div class="row"><dt>상환 전 남은 기간 총 이자</dt><dd id="res-me-beforeinterest">—</dd></div>
+              <div class="row"><dt>만기 단축 후 남은 기간</dt><dd id="res-me-shortmonths">—</dd></div>
+              <div class="row"><dt>만기 단축 시 총 이자</dt><dd id="res-me-shortinterest">—</dd></div>
+              <div class="row"><dt>만기 유지 시 월 납입액</dt><dd id="res-me-reducemonthly">—</dd></div>
+              <div class="row"><dt>만기 유지 시 총 이자</dt><dd id="res-me-reduceinterest">—</dd></div>
+              <div class="row"><dt>중도상환수수료율</dt><dd id="res-me-feerate">—</dd></div>
+              <div class="row"><dt>수수료 부과 잔존일수 ÷ 부과기간</dt><dd id="res-me-feedays">—</dd></div>
+              <div class="row"><dt>수수료 (면제 전)</dt><dd id="res-me-feebase">—</dd></div>
+              <div class="row"><dt>연간 면제 한도</dt><dd id="res-me-free">—</dd></div>
+              <div class="row row-minus"><dt>최종 중도상환수수료</dt><dd id="res-me-fee2">—</dd></div>
+              <div class="row row-total"><dt>순 절감액</dt><dd id="res-me-net2">—</dd></div>
+            </dl>
+            <p class="fineprint">※ 2026-12-26 기준 참고용 추정치입니다. 중도상환수수료 = 중도상환원금 × 수수료율 × 잔존일수 ÷ 대출기간(3년 초과 시 대출일로부터 3년째 날을 만기로 간주), 대출 실행 후 3년 경과 시 면제(금융소비자 보호에 관한 법률 제20조)를 적용했습니다. 잔존일수는 1개월 = 365/12일로 환산했고, 실제 수수료는 금융회사 약정·상환일 계산 방식에 따라 조금 다를 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기 (2026년 12월 26일 기준)</h3>
+        <ul>
+          <li><strong>중도상환수수료 공식</strong> — 중도상환원금 × 수수료율 × 잔존일수 ÷ 부과기간(최대 3년, 1,095일)</li>
+          <li><strong>3년 경과 면제</strong> — 금소법 제20조: 대출일부터 3년 이내 상환만 수수료 부과, 3년 경과 후 0원</li>
+          <li><strong>2026년 수수료율</strong> — 은행권 주담대 평균 고정 약 0.56%·변동 약 0.55%, 5대 은행 약 0.65% (2025.1.13. 개편 후), KB국민은행 2026.1.1. 신규취급분 부동산담보 변동 0.55%·그 외 0.75%</li>
+          <li><strong>개편 전 대출</strong> — 2025.1.12. 이전 신규취급분은 종전 요율(주택자금·부동산담보 변동 1.20%·그 외 1.40%)이 유지됩니다</li>
+          <li><strong>상호금융권</strong> — 2026.1.1.부터 은행과 같은 실비용 기준 중도상환수수료 개편 시행</li>
+          <li><strong>연간 면제 한도</strong> — KB국민은행 부동산담보대출은 매년 최초 대출금의 10% 이내 상환분 면제 (일부 상품 30%, 은행별 상이)</li>
+          <li><strong>비교 방식</strong> — ① 월 납입액 유지·만기 단축 ② 만기 유지·월 납입액 감소 (원리금균등·원금균등 모두 지원)</li>
+          <li><strong>순 절감액</strong> — 절감 이자 − 최종 중도상환수수료 (양수면 지금 상환 유리)</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="loan.html">대출 이자·원리금 상환</a> · <a href="refinance.html">대환대출 갈아타기</a> · <a href="dsr.html">주담대·스트레스 DSR 한도</a></p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #1 (상단) : 승인 후 주석을 풀고 data-ad-slot 을 채우세요 -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="top" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 계산기 사용법 · 해설 ================= -->
+  <section id="guide" class="section section-alt" aria-labelledby="guide-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">?</span>
+        <div>
+          <h2 id="guide-title">주담대 중도상환·조기상환 계산기 사용법 &amp; 중도상환수수료·절감 이자 기준</h2>
+          <p>중도상환수수료 계산식, 3년 면제, 2026년 수수료율, 만기 단축과 월 납입액 감소 비교를 정리했습니다.</p>
+        </div>
+      </div>
+      <article class="prose">
+        <h3>24. 주택담보대출 중도상환·조기상환 계산기 — 중도상환수수료와 절감 이자</h3>
+        <p>목돈이 생기면 주택담보대출을 먼저 갚을지 고민하게 됩니다. 이때 줄어드는 이자(절감 이자)와 내야 할 <strong>중도상환수수료</strong>를 함께 따져 순절감액이 양수여야 지금 갚는 게 유리합니다. 이 계산기는 대출 잔액·금리·남은 기간·상환 방식과 중도상환 금액·수수료율을 넣으면 <strong>총 이자 절감액</strong>, <strong>중도상환수수료</strong>, <strong>순 절감액</strong>을 계산하고, ‘월 납입액을 유지하고 만기를 단축’하는 방식과 ‘만기를 유지하고 월 납입액을 줄이는’ 방식을 나란히 비교합니다.</p>
+        <div class="formula-box">
+          <p>중도상환수수료 = 중도상환원금 × 수수료율 × 잔존일수 ÷ 대출기간</p>
+          <p>대출기간이 3년을 넘으면 ‘대출일로부터 3년째 되는 날’을 만기로 간주 → 부과기간 최대 1,095일, 잔존일수 = 1,095일 − 경과일수</p>
+          <p>절감 이자 = 상환 전 총 이자 − 상환 후 총 이자 (원리금균등·원금균등 각각 시뮬레이션)</p>
+          <p>순 절감액 = 절감 이자 − 최종 중도상환수수료</p>
+        </div>
+        <p><strong>예시 (기본값: 잔액 3억 원·연 4.5%·25년 남음·원리금균등·12개월 경과·5,000만 원 상환·수수료율 0.65%)</strong> — 현재 월 납입액은 1,667,497원이고 남은 기간 총 이자는 200,249,230원입니다. 5,000만 원을 갚으면 잔액이 2억 5,000만 원으로 줄어 <strong>월 납입액을 유지(만기 단축)</strong>할 때 남은 기간이 300개월에서 221개월로 <strong>79개월 줄고</strong>, 총 이자는 118,000,043원으로 <strong>82,249,187원</strong> 절감됩니다. 반면 <strong>만기 유지(월 납입액 감소)</strong>를 택하면 월 납입액이 1,389,581원으로 277,916원 줄지만 절감 이자는 33,374,872원입니다. 중도상환수수료는 잔존 730일 ÷ 1,095일을 곱해 216,667원이고, 순 절감액은 <strong>82,032,520원</strong>입니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>기본값에서 두 상환 방식 비교</caption>
+            <thead><tr><th>방식</th><th>월 납입액</th><th>남은 기간</th><th>총 이자</th><th>절감 이자</th></tr></thead>
+            <tbody>
+              <tr><td>상환 전</td><td>1,667,497원</td><td>300개월</td><td>200,249,230원</td><td>—</td></tr>
+              <tr><td>월 납입 유지 · 만기 단축</td><td>1,667,497원 유지</td><td>221개월 (−79개월)</td><td>118,000,043원</td><td>82,249,187원</td></tr>
+              <tr><td>만기 유지 · 월 납입 감소</td><td>1,389,581원 (−277,916원)</td><td>300개월 유지</td><td>166,874,358원</td><td>33,374,872원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>중도상환수수료는 언제 붙고 언제 면제되나요?</strong> 금융소비자 보호에 관한 법률 제20조는 중도상환수수료를 원칙적으로 금지하고, <strong>대출일부터 3년 이내에 갚을 때만</strong> 예외적으로 허용합니다. 그래서 대출 실행 후 3년(36개월)이 지나면 수수료가 0원입니다. 계산기에 경과 기간을 36개월로 넣으면 수수료 면제가 확인됩니다. 대출기간이 3년보다 짧으면 대출기간 전체가 부과기간이 되고, 3년보다 길면 3년까지만 부과합니다(예: 2년짜리 대출을 실행 직후 전액 상환하면 12,000,000원 × 0.65% × 1 = 78,000원).</p>
+        <p><strong>2026년 수수료율은 얼마인가요?</strong> 2025년 1월 13일 제도 개편으로 금융회사는 실제 드는 비용(자금운용 손실·행정비용)만 수수료로 받게 되어 요율이 절반 수준으로 내렸습니다. 은행권 주담대 평균은 고정금리 약 0.56%, 변동금리 약 0.55%, 5대 은행 주담대는 약 0.65%입니다. KB국민은행은 2026년 1월 1일 신규취급분부터 부동산담보 변동금리 0.55%, 그 외(고정금리 기간 3년 이상 등) 0.75%를 공시했습니다. 2025년 1월 12일 이전에 받은 대출은 종전 요율(주택자금·부동산담보 변동 1.20%·그 외 1.40%)이 그대로 적용되니 대출 실행일을 먼저 확인하세요. 상호금융권도 2026년 1월 1일부터 실비용 기준이 시행됐습니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>주담대 중도상환수수료율 참고 (개인·2026년 12월 기준)</caption>
+            <thead><tr><th>구분</th><th>요율(연)</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>은행권 주담대 평균 (고정)</td><td>약 0.56%</td><td>2025.1.13. 개편 후</td></tr>
+              <tr><td>은행권 주담대 평균 (변동)</td><td>약 0.55%</td><td>2025.1.13. 개편 후</td></tr>
+              <tr><td>5대 은행 주담대 평균</td><td>약 0.65%</td><td>고정·변동 공통</td></tr>
+              <tr><td>KB국민은행 (2026.1.1. 이후 신규)</td><td>변동 0.55% · 그 외 0.75%</td><td>부동산담보 기준</td></tr>
+              <tr><td>2025.1.12. 이전 대출</td><td>변동 1.20% · 그 외 1.40%</td><td>종전 요율 유지</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>수수료를 줄이는 방법</strong> — 첫째, 대출 실행일을 확인해 3년이 임박했다면 그 뒤에 갚습니다. 둘째, 은행별 연간 면제 한도를 활용합니다. KB국민은행 부동산담보대출은 매년 최초 대출금의 10% 이내 상환분의 수수료를 면제합니다(일부 상품 30%). 계산기의 ‘연간 면제 한도’에 해당 금액을 넣으면 면제분을 뺀 수수료가 계산됩니다. 셋째, 금리가 더 낮은 상품으로 갈아타는 대환이 유리한지는 <a href="refinance.html">대환대출 갈아타기 계산기</a>에서 따로 비교해 보세요. 실제 수수료는 약정서와 금융회사 앱의 ‘중도상환수수료 조회’로 확인한 뒤 상환하세요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 자체 제작 엑셀 템플릿 추천 (AdSense 안전 · 단일 정적 카드) ================= -->
+  <section id="template" class="section" aria-labelledby="tpl-title">
+    <div class="container narrow">
+      <div class="tpl-card">
+        <div class="tpl-top">
+          <span class="tpl-chip">자체 제작 엑셀 템플릿 · 무료 계산기 확장판</span>
+          <span class="tpl-status">크몽 등록·심사 중 · 엑셀 자동화/맞춤 템플릿 문의</span>
+        </div>
+        <h2 id="tpl-title">7호 직장인 월급·가계부·비상금·빚상환 마스터 (엑셀)</h2>
+        <p>월급 관리부터 가계부·비상금·빚 상환 계획까지 한 파일에서 관리하는 엑셀입니다. 7개 시트·수식 5,668개·차트 7개 구성이며, 시나리오 검증 11/11을 통과했습니다. 현재 크몽 등록 대기 중입니다.</p>
+        <ul class="tpl-features">
+          <li>7개 시트 · 수식 5,668 · 차트 7</li>
+          <li>월급·가계부·비상금·빚 상환 관리</li>
+          <li>시나리오 검증 11/11 통과</li>
+          <li>Excel(.xlsx) · 매크로 없음</li>
+        </ul>
+        <div class="tpl-actions">
+          <a class="btn btn-primary" href="mailto:bluesky2915@gmail.com?subject=%5B%EB%A8%B8%EB%8B%88%ED%88%B4%EC%8A%A4%5D%207%ED%98%B8%20%EC%9B%94%EA%B8%89%C2%B7%EA%B0%80%EA%B3%84%EB%B6%80%C2%B7%EB%B9%9A%EC%83%81%ED%99%98%20%EB%A7%88%EC%8A%A4%ED%84%B0%20%EC%97%91%EC%85%80%20%EB%AC%B8%EC%9D%98">이 템플릿 문의하기 (메일)</a>
+          <a class="btn btn-outline" href="https://kmong.com/gig/912344" target="_blank" rel="noopener sponsored">크몽 판매 중인 서비스 보기</a>
+        </div>
+        <p class="tpl-note">※ 크몽 등록·심사 중이거나 등록 준비 중인 엑셀 템플릿입니다. 문의 메일에 상품명과 원하시는 구성을 적어 주세요. ‘크몽 판매 중인 서비스 보기’는 현재 판매 중인 업무 자동화 서비스(쇼핑몰 정산 CSV 대조)로 연결됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">Q</span>
+        <div>
+          <h2 id="faq-title">주담대 중도상환·조기상환 계산기 자주 묻는 질문</h2>
+          <p>주담대 중도상환·조기상환 계산기 자주 묻는 질문에 대해 가장 많이 나오는 질문 5가지입니다.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>중도상환수수료는 어떻게 계산하나요?</summary>
+          <p>중도상환원금 × 수수료율 × 잔존일수 ÷ 대출기간입니다. 대출기간이 3년을 넘으면 ‘대출일로부터 3년째 되는 날’을 만기로 간주해 3년(1,095일)을 기준으로 잔존일수만큼 비례 부과합니다. 예를 들어 12개월 경과한 대출(부과기간 1,095일, 잔존 730일)에서 5,000만 원을 수수료율 0.65%로 갚으면 5,000만 × 0.65% × 730 ÷ 1,095 = 216,667원입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>3년이 지나면 정말 수수료가 0원인가요?</summary>
+          <p>네. 금융소비자 보호에 관한 법률 제20조에 따라 중도상환수수료는 대출일부터 3년 이내에 갚을 때만 받을 수 있습니다. 대출 실행 후 36개월(3년)이 지나면 수수료가 전액 면제됩니다. 대출 실행일을 기준으로 계산하므로 상환일이 아니라 대출받은 날이 언제인지 먼저 확인하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>2026년 주택담보대출 중도상환수수료율은 얼마인가요?</summary>
+          <p>2025년 1월 13일 개편 이후 금융회사는 실제 드는 비용만 수수료로 받습니다. 은행권 주담대 평균은 고정금리 약 0.56%, 변동금리 약 0.55%이고 5대 은행 주담대는 약 0.65% 수준입니다. KB국민은행은 2026년 1월 1일 신규취급분부터 부동산담보 변동금리 0.55%, 그 외(고정금리 등) 0.75%를 공시했습니다. 2025년 1월 12일 이전 대출은 종전 요율(변동 1.20%·그 외 1.40%)이 유지됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>중도상환수수료를 아끼는 방법이 있나요?</summary>
+          <p>은행별로 연간 일부 상환 면제 한도를 운영합니다. KB국민은행 부동산담보대출은 매년 최초 대출금의 10% 이내 상환분의 수수료를 면제하며, 일부 상품은 30%까지 적용됩니다. 이 계산기의 ‘연간 면제 한도’ 칸에 해당 금액을 넣으면 면제분을 뺀 수수료를 계산합니다. 대출을 받은 뒤 3년이 지난 시점에 갚거나, 면제 한도 안에서 나눠 갚는 방법도 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>월 납입액을 유지하는 것과 만기 유지를 선택하는 기준은 무엇인가요?</summary>
+          <p>같은 금액을 갚아도 월 납입액을 그대로 두고 만기를 단축하면 이자 절감액이 훨씬 큽니다(기본값 기준 82,249,187원 vs 33,374,872원). 당장 매달 내는 돈을 줄여야 하는 상황이 아니라면 만기 단축이 유리하고, 현금 흐름이 빠듯하면 만기 유지로 월 납입액을 줄이는 방법을 택합니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 다른 계산기 ================= -->
+  <section id="more" class="section section-alt" aria-labelledby="more-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="more-title">다른 계산기도 바로 써 보세요</h2>
+          <p>머니툴스의 무료 계산기 24종입니다. 지금 보시는 계산기와 함께 쓰면 좋은 것들을 먼저 보여 드립니다. 회원가입 없이 브라우저에서 바로 계산합니다.</p>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <a class="hero-card" href="seller.html">
+          <span class="hero-card-no">01</span>
+          <strong>셀러 마진·부가세</strong>
+          <span>쿠팡·스마트스토어 순이익과 권장 판매가</span>
+        </a>
+        <a class="hero-card" href="yearend.html">
+          <span class="hero-card-no">02</span>
+          <strong>연말정산 환급</strong>
+          <span>카드 25% 문턱·연금저축·IRP·기부금</span>
+        </a>
+        <a class="hero-card" href="salary.html">
+          <span class="hero-card-no">03</span>
+          <strong>2027 실수령액</strong>
+          <span>2026년과 나란히 비교</span>
+        </a>
+        <a class="hero-card" href="severance.html">
+          <span class="hero-card-no">04</span>
+          <strong>퇴직금·주휴수당</strong>
+          <span>근속일수·3개월 평균임금 / 시급·주 근무시간</span>
+        </a>
+        <a class="hero-card" href="loan.html">
+          <span class="hero-card-no">05</span>
+          <strong>대출 이자·상환</strong>
+          <span>원리금균등·원금균등·만기일시 비교</span>
+        </a>
+        <a class="hero-card" href="savings.html">
+          <span class="hero-card-no">06</span>
+          <strong>적금·배당 세후</strong>
+          <span>일반과세 15.4% vs ISA 9.9% 비교</span>
+        </a>
+        <a class="hero-card" href="housing.html">
+          <span class="hero-card-no">07</span>
+          <strong>청약 가점</strong>
+          <span>무주택기간·부양가족·청약통장 84점 만점</span>
+        </a>
+        <a class="hero-card" href="auto.html">
+          <span class="hero-card-no">08</span>
+          <strong>자동차 취득세·할부</strong>
+          <span>차종별 취득세·감면·월 할부금·총 이자</span>
+        </a>
+        <a class="hero-card" href="gift.html">
+          <span class="hero-card-no">09</span>
+          <strong>증여세 간이</strong>
+          <span>배우자 6억·자녀 5,000만 공제, 누진세율 10~50%</span>
+        </a>
+        <a class="hero-card" href="unemployment.html">
+          <span class="hero-card-no">10</span>
+          <strong>실업급여 모의계산</strong>
+          <span>1일 60%·상한 68,100원·소정급여일수 120~270일</span>
+        </a>
+        <a class="hero-card" href="refinance.html">
+          <span class="hero-card-no">11</span>
+          <strong>대환대출 갈아타기</strong>
+          <span>월 상환액·총 이자 절감, 중도상환수수료 손익분기</span>
+        </a>
+        <a class="hero-card" href="yearend2027.html">
+          <span class="hero-card-no">12</span>
+          <strong>2027 연말정산 카드·월세·의료비</strong>
+          <span>25% 문턱 소득공제·월세 17/15%·의료비 15%</span>
+        </a>
+        <a class="hero-card" href="tax2027.html">
+          <span class="hero-card-no">13</span>
+          <strong>종합소득세 간이</strong>
+          <span>6~45% 누진세율·기본공제·3.3% 기납부 환급</span>
+        </a>
+        <a class="hero-card" href="jeonse.html">
+          <span class="hero-card-no">14</span>
+          <strong>전월세 전환율·보증금</strong>
+          <span>법정 상한 5.25%·보증금↔월세·대출이자 비교</span>
+        </a>
+        <a class="hero-card" href="insurance.html">
+          <span class="hero-card-no">15</span>
+          <strong>4대보험 부담금</strong>
+          <span>근로자·사업주 부담·총 인건비 2026 vs 2027</span>
+        </a>
+        <a class="hero-card" href="pension.html">
+          <span class="hero-card-no">16</span>
+          <strong>연금저축·IRP 세액공제</strong>
+          <span>세액공제 16.5/13.2%·적립금·연금소득세 비교</span>
+        </a>
+        <a class="hero-card" href="parttime.html">
+          <span class="hero-card-no">17</span>
+          <strong>주휴수당·알바 급여</strong>
+          <span>2026 10,320원·2027 10,700원·주 15시간·실수령</span>
+        </a>
+        <a class="hero-card" href="dsr.html">
+          <span class="hero-card-no">18</span>
+          <strong>주담대·스트레스 DSR</strong>
+          <span>DSR 40%·스트레스 3.0/0.75%p·최대 한도</span>
+        </a>
+        <a class="hero-card" href="capital-gains.html">
+          <span class="hero-card-no">19</span>
+          <strong>해외주식 양도소득세</strong>
+          <span>250만 공제·22%·손익통산·환차익·절세 매도</span>
+        </a>
+        <a class="hero-card" href="inheritance.html">
+          <span class="hero-card-no">20</span>
+          <strong>상속세 (일괄·배우자공제)</strong>
+          <span>일괄 5억·배우자 5~30억·금융재산·기증여 합산</span>
+        </a>
+        <a class="hero-card" href="card-deduction.html">
+          <span class="hero-card-no">21</span>
+          <strong>카드 소득공제 최적화</strong>
+          <span>25% 문턱·신용 15% vs 체크 30%·2026/2027</span>
+        </a>
+        <a class="hero-card" href="compound.html">
+          <span class="hero-card-no">22</span>
+          <strong>복리·적립식 투자</strong>
+          <span>S&amp;P500·배당 재투자 세전/세후·15.4% 세금·복리 효과</span>
+        </a>
+        <a class="hero-card" href="jeonse-ins.html">
+          <span class="hero-card-no">23</span>
+          <strong>전세보증금 반환보증·안전도</strong>
+          <span>HUG·HF·SGI 보증료·부채비율·공시가 126% 룰</span>
+        </a>
+        <a class="hero-card is-current" href="mortgage-early.html" aria-current="page">
+          <span class="hero-card-no">24</span>
+          <strong>주담대 중도상환·조기상환</strong>
+          <span>절감 이자·중도상환수수료·만기 단축 vs 월 납입 감소</span>
+        </a>
+      </div>
+      <p class="related-links"><strong>바로가기</strong> <a href="index.html">머니툴스 전체 계산기 허브</a> · <a href="index.html#guide">24종 핵심 요약</a></p>
+    </div>
+  </section>
+
+  <section id="product" class="section section-dark" aria-labelledby="product-title">
+    <div class="container">
+      <div class="product-layout">
+        <div class="product-copy">
+          <p class="eyebrow light">셀러를 위한 유료 엑셀 · ₩29,000</p>
+          <h2 id="product-title">셀러 정산·마진 자동 대시보드 2027</h2>
+          <p class="product-lead">매 건마다 계산기를 두드리는 대신, <strong>주문 5칸(주문일·상품코드·채널·판매단가·수량)</strong>만 입력하면 정산예정액·예상 부가세·순이익·순마진율·정산예정일이 300행까지 자동으로 채워집니다. 위 무료 계산기 24종 중 셀러 마진·부가세 계산기와 같은 로직을 300건 주문 장부로 확장했습니다.</p>
+          <ul class="check-list">
+            <li><strong>5개 시트</strong> — 대시보드 · 채널설정 · 상품원가(50종) · 주문매출(300행) · 3분 사용가이드</li>
+            <li><strong>간이·일반과세 자동</strong> — 채널별 수수료율·정산 소요일, 간이과세율(기본 1.5%) 직접 수정</li>
+            <li><strong>상품 원가 마스터 &amp; 권장 판매가 역산</strong> — 목표 마진율을 넣으면 쿠팡 권장가 자동 계산</li>
+            <li><strong>정산 예정일 자동 계산</strong> — 주문일 + 채널별 정산 소요일</li>
+            <li><strong>매크로(VBA) 0 · 보안 경고 없음 · 구글 스프레드시트 100% 호환</strong> (PC·스마트폰)</li>
+            <li><strong>샘플 데이터 12건 포함</strong> — 받자마자 예시로 결과를 확인하고 내 데이터로 교체</li>
+          </ul>
+          <div class="product-cta">
+            <a class="btn btn-primary" href="#" data-cta="kmong">크몽에서 구매하기 · ₩29,000</a>
+            <a class="btn btn-ghost" href="#" data-cta="gumroad">Gumroad에서 구매하기</a>
+          </div>
+          <p class="product-note" id="product-link-note">※ 판매 링크는 출시와 함께 연결됩니다. <!-- 운영자: js/app.js CONFIG.productLinks 에 크몽·Gumroad URL을 넣으면 이 문구가 바뀝니다. --></p>
+        </div>
+        <div class="product-mock" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">셀러_정산_마진_자동대시보드_2027.xlsx</span></div>
+            <div class="mock-body">
+              <div class="mock-kpis">
+                <div><span>총 판매매출</span><b>₩12,480,000</b></div>
+                <div><span>정산 예정 합계</span><b>₩11,010,400</b></div>
+                <div><span>최종 순이익</span><b class="pos">₩3,214,900</b></div>
+                <div><span>평균 순마진율</span><b class="pos">25.8%</b></div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-bar" style="--h:64%"><i>쿠팡</i></div>
+                <div class="mock-bar" style="--h:88%"><i>스마트스토어</i></div>
+                <div class="mock-bar" style="--h:41%"><i>11번가</i></div>
+                <div class="mock-bar" style="--h:27%"><i>G마켓</i></div>
+                <div class="mock-bar" style="--h:73%"><i>자사몰</i></div>
+              </div>
+              <div class="mock-rows">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="affiliate" class="section" aria-labelledby="affiliate-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="affiliate-title">함께 쓰면 좋은 서비스</h2>
+          <p>이 섹션의 링크를 통해 예약·구매가 이뤄지면 운영자가 일정액의 수수료를 제공받을 수 있습니다. 이용자에게 추가 비용은 없습니다.</p>
+        </div>
+      </div>
+      <div class="aff-grid">
+        <article class="aff-card">
+          <span class="aff-tag">여행 · 액티비티</span>
+          <h3>클룩 (Klook)</h3>
+          <p>해외여행 입장권·투어·교통패스·렌터카. 제휴 링크로 예약하면 추가 비용 없이 운영자에게 수수료가 적립됩니다.</p>
+          <a class="btn btn-outline" href="https://www.klook.com/ko/" target="_blank" rel="noopener sponsored" data-aff="klook">클룩 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">호텔 · 항공</span>
+          <h3>트립닷컴 (Trip.com)</h3>
+          <p>국내외 호텔과 항공권을 한 번에. 여행 일정이 잡혔다면 가격을 비교해 보세요.</p>
+          <a class="btn btn-outline" href="https://kr.trip.com/" target="_blank" rel="noopener sponsored" data-aff="trip">트립닷컴 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">셀러 용품 · 생활</span>
+          <h3>쿠팡 파트너스</h3>
+          <p>포장 자재, 배송 용품, 사무용품 등 셀러에게 필요한 물건을 로켓배송으로 찾아보세요.</p>
+          <a class="btn btn-outline" href="https://www.coupang.com/" target="_blank" rel="noopener sponsored" data-aff="coupang">쿠팡 둘러보기 →</a>
+        </article>
+      </div>
+      <p class="disclosure">공정거래위원회 고지: 이 페이지의 일부 링크는 클룩·트립닷컴·쿠팡파트너스 제휴 활동의 일환으로, 이용자가 구매·예약을 완료하면 운영자가 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #3 (하단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <section id="about" class="section section-alt" aria-labelledby="about-title">
+    <div class="container narrow prose">
+      <h2 id="about-title">사이트 소개</h2>
+      <p><strong>머니툴스(MoneyTools)</strong>는 셀러와 직장인이 돈 계산을 3초 안에 끝낼 수 있도록 만든 무료 계산기 사이트입니다. 쿠팡·스마트스토어 셀러의 정산·마진·부가세, 연말정산 환급, 연봉 실수령액, 퇴직금·주휴수당, 대출 이자·원리금 상환, 적금·복리·배당 세후 수익, 주택 청약 가점, 자동차 취득세·할부, 증여세까지 24종의 계산기를 계산기별 전용 페이지에서 제공합니다. 실업급여(구직급여) 모의 계산, 대환대출 갈아타기·중도상환수수료 손익 계산, 2027 연말정산 카드·월세·의료비 공제 간이 계산기, 2026·2027년 귀속 종합소득세(프리랜서 3.3%·2.2% 기납부세액 반영) 간이 계산기, 전월세 전환율·적정 보증금 계산기, 4대보험(국민연금·건강·장기요양·고용·산재) 부담금 계산기, 연금저축·IRP 세액공제·수령액 시뮬레이터, 주휴수당·알바 급여·최저임금 계산기(2026·2027), 주택담보대출·스트레스 DSR 한도 계산기, 해외주식 양도소득세·손익통산 계산기(2026·2027), 상속세 계산기(일괄공제·배우자공제·금융재산 상속공제), 연말정산 신용카드·체크카드·현금영수증 소득공제 최적화 계산기, 복리·적립식 투자 계산기(S&amp;P500·배당 재투자 세전·세후), 전세보증금 반환보증료·전세사기 안전도 계산기(HUG·HF·SGI), 주택담보대출 중도상환·조기상환 절감 이자 계산기를 함께 제공합니다.</p>
+      <p>모든 계산은 외부 서버가 아닌 이용자의 브라우저에서 자바스크립트로 처리되며, 회원가입·로그인이 필요 없습니다. 세율·보험료율·공제 한도는 국세청 연말정산 안내, 조세특례제한법·소득세법, 보건복지부·국민연금공단 고시, 「주택공급에 관한 규칙」, 지방세법·지방세특례제한법, 상속세 및 증여세법, 고용보험법·같은 법 시행령, 고용노동부 최저임금 고시, 금융위원회 스트레스 DSR 행정지도 등 공개 자료를 기준으로 <strong>2026년 12월 26일</strong>에 마지막으로 정리했습니다. 제도가 바뀌면 이 날짜와 함께 수치를 갱신합니다.</p>
+      <p>운영 방식: 페이지의 일부 광고(Google AdSense)와 제휴 링크(클룩·트립닷컴·쿠팡파트너스)를 통해 사이트 운영 비용을 충당하며, 유료 엑셀 상품은 별도로 판매합니다. 광고·제휴는 계산 결과에 영향을 주지 않습니다.</p>
+      <p>문의: <a id="contact-email" href="#">bluesky2915@gmail.com</a></p>
+
+      <h2 id="privacy">개인정보처리방침</h2>
+      <p>시행일: 2026년 12월 24일</p>
+      <p><strong>1. 수집하는 개인정보</strong> — 머니툴스는 회원가입·로그인 기능이 없으며, 계산기에 입력한 값(연봉, 카드 사용액 등)은 이용자의 기기 브라우저 안에서만 처리되고 서버로 전송되거나 저장되지 않습니다.</p>
+      <p><strong>2. 쿠키 및 제3자 광고</strong> — 이 사이트에는 Google AdSense 등 제3자 광고 사업자의 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 해제하거나, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 제3자 광고 쿠키를 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google의 광고 쿠키 안내</a>를 확인하세요.</p>
+      <p><strong>3. 제휴 링크</strong> — 클룩·트립닷컴·쿠팡파트너스 등 외부 제휴 링크를 통해 이동하면 해당 서비스의 개인정보처리방침이 적용됩니다.</p>
+      <p><strong>4. 이용자의 권리</strong> — 광고 쿠키 사용을 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있으며, 이 경우 계산 기능은 그대로 이용할 수 있습니다.</p>
+      <p><strong>5. 문의처</strong> — 개인정보 관련 문의는 <a id="contact-email-2" href="#">bluesky2915@gmail.com</a>로 연락 주세요.</p>
+
+      <h2 id="disclaimer">면책조항</h2>
+      <p>이 사이트의 계산 결과는 공개된 세법·요율을 바탕으로 한 <strong>참고용 추정치</strong>이며, 세무·법률·투자 자문이 아닙니다. 실제 세금, 보험료, 마켓 수수료, 정산액은 개인의 소득·공제·사업 형태와 각 사업자의 정책에 따라 달라질 수 있습니다. 세금 신고나 의사결정 시에는 국세청 홈택스, 관할 세무서, 세무사 등 전문가의 확인을 받으시기 바랍니다.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <div>
+        <strong>머니툴스</strong>
+        <p>돈이 새는 곳, 3초면 보입니다.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="seller.html">셀러 마진 계산기</a>
+      <a href="yearend.html">연말정산 계산기</a>
+      <a href="salary.html">실수령액 계산기</a>
+      <a href="severance.html">퇴직금·주휴수당 계산기</a>
+      <a href="loan.html">대출 이자 계산기</a>
+      <a href="savings.html">적금·배당 세후 계산기</a>
+      <a href="housing.html">청약 가점 계산기</a>
+      <a href="auto.html">자동차 취득세·할부 계산기</a>
+      <a href="gift.html">증여세 간이 계산기</a>
+      <a href="unemployment.html">실업급여 모의 계산기</a>
+      <a href="refinance.html">대환대출 갈아타기 계산기</a>
+      <a href="yearend2027.html">연말정산 카드·월세·의료비 계산기</a>
+      <a href="tax2027.html">종합소득세 간이 계산기</a>
+      <a href="jeonse.html">전월세 전환율·보증금 계산기</a>
+      <a href="insurance.html">4대보험 부담금 계산기</a>
+      <a href="pension.html">연금저축·IRP 세액공제 계산기</a>
+      <a href="parttime.html">주휴수당·알바 급여 계산기</a>
+      <a href="dsr.html">주담대·스트레스 DSR 계산기</a>
+      <a href="capital-gains.html">해외주식 양도소득세 계산기</a>
+      <a href="inheritance.html">상속세 계산기</a>
+      <a href="card-deduction.html">카드 소득공제 최적화 계산기</a>
+      <a href="compound.html">복리·적립식 투자 계산기</a>
+      <a href="jeonse-ins.html">전세보증금 반환보증·안전도 계산기</a>
+      <a href="mortgage-early.html">주택담보대출 중도상환·조기상환 계산기</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">사이트 소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+      <a href="#disclaimer">면책조항</a>
+    </nav>
+    <p class="footer-copy">기준일 2026-12-26 · 근거: 국세청 연말정산 안내, 조세특례제한법 제126조의2, 소득세법 제55조·제59조의3·제59조의4, 근로자퇴직급여보장법 제8조, 근로기준법 제55조·시행령 제30조, 고용노동부 고시 제2025-47호(2026년 최저임금)·제2026-60호(2027년 최저임금), 보건복지부·국민연금공단 공표 자료, 「주택공급에 관한 규칙」 제2조·별표 1, 지방세법 제12조, 지방세특례제한법 제66조·제67조, 상속세 및 증여세법 제53조·제55조·제56조·제69조, 고용보험법 제45조·제46조·제50조·별표 1·시행령 제68조, 조세특례제한법 제95조의2, 소득세법 제14조·제20조의3·제50조·제51조의3·제55조·제59조의2·제59조의4·제129조(2026.12.22. 법률 제22151호 포함), 주택임대차보호법 제7조의2·시행령 제9조, 국민연금법 부칙 제4조, 국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조, 고용보험법 시행령 제12조, 고용노동부고시 제2025-91호, 은행업감독규정 별표 6·은행업감독업무시행세칙 별표 18, 금융위원회 3단계 스트레스 DSR 행정지도(2026.12.18. 공고 제2026-848호), 소득세법 제94조·제102조·제103조·제104조·제118조의4·시행령 제178조의5, 지방세법 제103조의3, 상속세 및 증여세법 제13조·제18조부터 제22조까지·제24조부터 제26조까지·제28조·제69조, 조세특례제한법 제126조의2(2026.12.22. 법률 제22151호·제22152호 포함), 소득세법 제14조·제17조·제129조(이자·배당소득 15.4%), 조세특례제한법 제91조의3(ISA), 주택도시보증공사 전세보증금반환보증 상품개요·보증료율표(2025.3.31. 신청분부터), 전세보증 전월세전환율 안내(2026.12.18. 공지, 2027.1.1. 6.7%), 한국주택금융공사 일반전세지킴보증 안내, SGI서울보증 전세금보장신용보험 안내, 금융소비자 보호에 관한 법률 제20조·금융위원회 중도상환수수료 개편(2025.1.13.), KB국민은행 중도상환수수료 공시(2026.1.1.)<br>© 2026 머니툴스 (MoneyTools). 모든 계산은 브라우저에서만 처리됩니다.</p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

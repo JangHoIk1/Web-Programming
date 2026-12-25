@@ -434,6 +434,10 @@ input:focus, select:focus {
 .seg-option { flex: 1; position: relative; display: block; cursor: pointer; }
 .seg.seg-wrap { flex-wrap: wrap; }
 .seg.seg-wrap .seg-option { flex: 1 1 40%; }
+.seg.seg-stack { flex-direction: column; }
+.seg.seg-stack .seg-option { flex: none; }
+.seg.seg-stack .seg-option span { white-space: normal; text-align: left; padding: 9px 12px; line-height: 1.35; }
+.seg.seg-wrap .seg-option span { white-space: normal; line-height: 1.3; }
 .seg-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .seg-option span {
   display: block;
@@ -604,6 +608,11 @@ input:focus, select:focus {
 .rows .row-minus dd { color: var(--ink-2); }
 .rows .row-total { border-top: 2px solid var(--line-strong); border-bottom: 0; margin-top: 2px; padding-top: 9px; font-weight: 800; }
 .rows .row-total dt, .rows .row-total dd { color: var(--ink); font-weight: 800; font-size: 14.5px; }
+.rows.rows-wrap dd { white-space: normal; text-align: right; }
+.table-wrap table.table-fit { min-width: 0; }
+.nowrap { white-space: nowrap; }
+.check-line { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.check-line input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
 .rows-small .row { font-size: 12.5px; padding: 4px 0; }
 .rows-small .row-total dt, .rows-small .row-total dd { font-size: 13.5px; }
 .rate-chip {
@@ -1138,6 +1147,84 @@ input:focus, select:focus {
   font-weight: 700;
 }
 
+/* ---------- 복리 효과 시각화 (연도별 납입 원금 vs 수익) ---------- */
+.growth-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 150px;
+  padding: 10px 6px 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.growth-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  gap: 0;
+}
+.growth-col i { display: block; width: 100%; }
+.growth-contrib { background: #93b4f5; border-radius: 0; }
+.growth-gain { background: linear-gradient(180deg, #1d4ed8, #3b6fe0); border-radius: 3px 3px 0 0; }
+.growth-col:first-child .growth-contrib { border-radius: 0 0 0 3px; }
+.growth-col:last-child .growth-contrib { border-radius: 0 0 3px 0; }
+.growth-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.growth-legend { margin-top: 6px; }
+
+/* ---------- 자체 엑셀 템플릿 CTA 카드 (AdSense 안전 · 단일 정적 카드) ---------- */
+.tpl-card {
+  display: block;
+  background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%);
+  border: 1px solid #c7d7f6;
+  border-radius: var(--radius-lg);
+  padding: 24px 24px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.tpl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tpl-chip {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary-dark);
+  font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+}
+.tpl-status {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--amber-soft); color: #92400e; border: 1px solid #f5d29a;
+  font-size: 12px; font-weight: 700;
+}
+.tpl-status.live { background: var(--green-soft); color: #065f46; border-color: #9fdcc0; }
+.tpl-card h2, .tpl-card h3 {
+  font-size: 20px; font-weight: 800; color: var(--ink);
+  margin: 0 0 8px; letter-spacing: -0.01em; line-height: 1.35;
+}
+.tpl-card p { font-size: 14.5px; color: var(--ink-2); line-height: 1.65; margin: 0 0 10px; }
+.tpl-features {
+  list-style: none; margin: 0 0 14px; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  font-size: 13px; color: var(--ink-2);
+}
+.tpl-features li { display: inline-flex; align-items: center; gap: 6px; }
+.tpl-features li::before { content: "✓"; color: var(--primary); font-weight: 800; }
+.tpl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.tpl-actions .btn { padding: 11px 18px; font-size: 14px; }
+.tpl-card .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
+.tpl-card .btn-primary:hover { background: var(--primary-dark); }
+.tpl-card .btn-outline { background: #fff; }
+.tpl-note { font-size: 12px !important; color: var(--muted) !important; margin: 0 !important; line-height: 1.55 !important; }
+
 /* ==========================================================================
    Responsive — tablet & mobile
    ========================================================================== */
@@ -1203,6 +1290,14 @@ input:focus, select:focus {
   .kpi-grid { grid-template-columns: 1fr 1fr; }
   .kpi-value { font-size: 19px; }
   .hero h1 { font-size: 32px; }
+}
+
+@media (max-width: 760px) {
+  .tpl-card { padding: 18px 16px 14px; }
+  .tpl-card h2, .tpl-card h3 { font-size: 18px; }
+  .tpl-actions { flex-direction: column; align-items: stretch; }
+  .tpl-actions .btn { width: 100%; }
+  .growth-chart { height: 120px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

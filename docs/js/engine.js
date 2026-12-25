@@ -3196,6 +3196,536 @@
   }
 
   /* =====================================================================
+   * 22. 복리·적립식 투자 계산기 — S&P500·배당 재투자 세전/세후 수익
+   *    - 월 적립·월 복리(적립금은 매월 말 납입) 가정
+   *    - 과세: 일반 15.4%(배당소득세 14% + 지방세 1.4%) · 해외주식 22%(연 250만 원 공제)
+   *            · ISA 9.9%(일반형 200만 원 비과세) · 비과세·과세이연 0%
+   *    - 세금은 매년 분배금·매매차익 원천징수를 단순화해 최종 수익에 일괄 적용한 참고값
+   * ===================================================================== */
+
+  var COMPOUND = {
+    taxGeneral: 0.154,
+    taxOverseas: 0.22,
+    overseasDeduction: 2500000,
+    taxIsa: 0.099,
+    isaExempt: 2000000,
+    maxYears: 60
+  };
+
+  function compoundTaxRate(taxType) {
+    if (taxType === 'overseas') { return COMPOUND.taxOverseas; }
+    if (taxType === 'isa') { return COMPOUND.taxIsa; }
+    if (taxType === 'taxfree') { return 0; }
+    return COMPOUND.taxGeneral;
+  }
+
+  function compoundTaxOf(taxType, gain) {
+    var g = Math.max(0, gain);
+    if (taxType === 'overseas') {
+      return roundWon(Math.max(0, g - COMPOUND.overseasDeduction) * COMPOUND.taxOverseas);
+    }
+    if (taxType === 'isa') {
+      return roundWon(Math.max(0, g - COMPOUND.isaExempt) * COMPOUND.taxIsa);
+    }
+    if (taxType === 'taxfree') { return 0; }
+    return roundWon(g * COMPOUND.taxGeneral);
+  }
+
+  /**
+   * calcCompound(input)
+   * input: {
+   *   initial: 10000000,      // 초기 원금
+   *   monthly: 500000,        // 월 적립금
+   *   annualReturn: 7,        // 기대 연 수익률(%) — 7 또는 0.07
+   *   years: 20,              // 투자 기간(년)
+   *   taxType: 'general' | 'overseas' | 'isa' | 'taxfree',
+   *   inflation: 2.5          // 물가상승률(%) — 실질 구매력 환산용
+   * }
+   */
+  function calcCompound(input) {
+    input = input || {};
+    var initial = nonNeg(input.initial);
+    var monthly = nonNeg(input.monthly);
+    var annualReturn = num(input.annualReturn, 7);
+    if (annualReturn > 1) { annualReturn = annualReturn / 100; }
+    if (annualReturn < -0.99) { annualReturn = -0.99; }
+    var years = Math.floor(nonNeg(input.years));
+    if (years > COMPOUND.maxYears) { years = COMPOUND.maxYears; }
+    var taxType = input.taxType;
+    if (taxType !== 'overseas' && taxType !== 'isa' && taxType !== 'taxfree') { taxType = 'general'; }
+    var inflation = num(input.inflation, 2.5);
+    if (inflation > 1) { inflation = inflation / 100; }
+    if (inflation < 0) { inflation = 0; }
+
+    var monthlyRate = annualReturn / 12;
+    var months = years * 12;
+    var growth = Math.pow(1 + monthlyRate, months);
+    var fvInitial = initial * growth;
+    var fvMonthly = monthlyRate === 0 ? monthly * months : monthly * (growth - 1) / monthlyRate;
+    var grossAssets = (initial > 0 || monthly > 0) ? fvInitial + fvMonthly : 0;
+    var contributions = initial + monthly * months;
+    var gain = Math.max(0, grossAssets - contributions);
+    var tax = compoundTaxOf(taxType, gain);
+    var afterTaxAssets = grossAssets - tax;
+    var afterTaxGain = afterTaxAssets - contributions;
+    var realValue = years > 0 ? afterTaxAssets / Math.pow(1 + inflation, years) : afterTaxAssets;
+
+    // 단리로 같은 금액을 넣었다면의 이자 — 복리 효과 = 세전 수익 − 단리 이자
+    var simpleInterest = initial * annualReturn * years
+      + monthly * annualReturn * (months * (months - 1) / 2) / 12;
+    var compoundingBonus = grossAssets - (contributions + simpleInterest);
+
+    // 연도별 자산 추이 (복리 효과 시각화)
+    var schedule = [];
+    for (var y = 1; y <= years; y++) {
+      var m = y * 12;
+      var gy = Math.pow(1 + monthlyRate, m);
+      var bal = initial * gy + (monthlyRate === 0 ? monthly * m : monthly * (gy - 1) / monthlyRate);
+      var contrib = initial + monthly * m;
+      schedule.push({
+        year: y,
+        contributions: roundWon(contrib),
+        balance: roundWon(bal),
+        gain: roundWon(Math.max(0, bal - contrib))
+      });
+    }
+
+    // 과세 유형별 비교 (같은 세전 수익 기준)
+    var byTax = {};
+    var types = ['general', 'overseas', 'isa', 'taxfree'];
+    for (var i = 0; i < types.length; i++) {
+      var tt = types[i];
+      var tx = compoundTaxOf(tt, gain);
+      byTax[tt] = {
+        taxType: tt,
+        taxRate: compoundTaxRate(tt),
+        tax: tx,
+        afterTaxAssets: roundWon(grossAssets - tx),
+        afterTaxGain: roundWon(grossAssets - tx - contributions)
+      };
+    }
+
+    return {
+      initial: roundWon(initial),
+      monthly: roundWon(monthly),
+      annualReturn: annualReturn,
+      years: years,
+      months: months,
+      taxType: taxType,
+      taxRate: compoundTaxRate(taxType),
+      inflation: inflation,
+      contributions: roundWon(contributions),
+      grossAssets: roundWon(grossAssets),
+      gain: roundWon(gain),
+      tax: tax,
+      afterTaxAssets: roundWon(afterTaxAssets),
+      afterTaxGain: roundWon(afterTaxGain),
+      afterTaxReturnPct: contributions > 0 ? afterTaxGain / contributions : 0,
+      realValue: roundWon(realValue),
+      simpleInterest: roundWon(simpleInterest),
+      compoundingBonus: roundWon(compoundingBonus),
+      multiple: contributions > 0 ? afterTaxAssets / contributions : 0,
+      schedule: schedule,
+      byTax: byTax
+    };
+  }
+
+  /* =====================================================================
+   * 23. 전세보증금 반환보증료 · 전세사기 안전도 계산기
+   *    - HUG 전세보증금반환보증(2026.10.30.~ 전세반환보증): 보증료율표(2025.3.31.~),
+   *      90% 룰(보증금+선순위 ≤ 주택가격×90%), 선순위채권 주택가격의 60% 이내
+   *    - HF 일반전세지킴보증: LTV 70/80/90% → 연 0.04/0.11/0.18% (HF 전세자금보증 이용자)
+   *    - SGI 전세금보장신용보험: 아파트 0.229% · 기타 0.260%
+   *    - 전월세전환율: 2026년 6.5% → 2027.1.1. 신규 신청분 6.7% (HUG 2026.12.18. 공지)
+   * ===================================================================== */
+
+  var JEONSE_INS = {
+    conversionRate: { '2026': 0.065, '2027': 0.067 },
+    regionCap: { metro: 700000000, other: 500000000 },
+    hugHousingValueRate: 0.90,
+    hugSeniorLimitRate: 0.60,
+    officialHugMultiplier: 1.40,
+    officialSgiMultiplier: 1.30,
+    surchargeRate: 0.10,
+    surchargeThresholdRate: 0.50,
+    eContractDiscount: 0.03,
+    hfHousePriceLimit: 1200000000,
+    sgiOtherCap: 1000000000,
+    discountRates: { none: 0, low: 0.60, newlywed: 0.40 },
+    hugRates: {
+      apartment: {
+        '1': [0.00097, 0.00117, 0.00137],
+        '2': [0.00102, 0.00124, 0.00146],
+        '5': [0.00107, 0.00131, 0.00154],
+        'inf': [0.00113, 0.00138, 0.00164]
+      },
+      other: {
+        '1': [0.00111, 0.00142, 0.00172],
+        '2': [0.00117, 0.00151, 0.00184],
+        '5': [0.00124, 0.00161, 0.00197],
+        'inf': [0.00132, 0.00172, 0.00211]
+      }
+    },
+    hfRates: [0.0004, 0.0011, 0.0018],
+    sgiRates: { apartment: 0.00229, other: 0.0026 }
+  };
+
+  function jeonseHugBucket(x) {
+    if (x <= 100000000) { return '1'; }
+    if (x <= 200000000) { return '2'; }
+    if (x <= 500000000) { return '5'; }
+    return 'inf';
+  }
+
+  /**
+   * calcJeonseInsurance(input)
+   * input: {
+   *   year: '2026' | '2027',            // 신청 연도(전월세전환율 6.5% / 6.7%)
+   *   deposit: 300000000,               // 전세보증금
+   *   monthlyRent: 0,                   // 월세(반전세 환산용)
+   *   housePrice: 400000000,            // 매매시세 또는 공시가격
+   *   priceBase: 'market' | 'official', // official이면 공시가격 × 140%(HUG)
+   *   seniorDebt: 0,                    // 선순위 채권(근저당 채권최고액 + 다른 임차인 보증금)
+   *   housingType: 'apartment' | 'other',
+   *   region: 'metro' | 'other',
+   *   contractYears: 2,
+   *   discount: 'none' | 'low' | 'newlywed',
+   *   eContract: false
+   * }
+   */
+  function calcJeonseInsurance(input) {
+    input = input || {};
+    var year = input.year === '2027' ? '2027' : '2026';
+    var conversionRate = JEONSE_INS.conversionRate[year];
+    var deposit = nonNeg(input.deposit);
+    var monthlyRent = nonNeg(input.monthlyRent);
+    var priceInput = nonNeg(input.housePrice);
+    var priceBase = input.priceBase === 'official' ? 'official' : 'market';
+    var seniorDebt = nonNeg(input.seniorDebt);
+    var housingType = input.housingType === 'other' ? 'other' : 'apartment';
+    var region = input.region === 'other' ? 'other' : 'metro';
+    var contractYears = num(input.contractYears, 2);
+    if (contractYears <= 0) { contractYears = 2; }
+    if (contractYears > 10) { contractYears = 10; }
+    var discountKey = JEONSE_INS.discountRates[input.discount] !== undefined ? input.discount : 'none';
+    var discountRate = JEONSE_INS.discountRates[discountKey];
+    var eContract = !!input.eContract;
+    var eDiscount = eContract ? JEONSE_INS.eContractDiscount : 0;
+
+    var convertedMonthly = monthlyRent > 0 ? (monthlyRent * 12) / conversionRate : 0;
+    var effectiveDeposit = deposit + convertedMonthly;
+    var housePrice = priceInput > 0
+      ? (priceBase === 'official' ? priceInput * JEONSE_INS.officialHugMultiplier : priceInput)
+      : 0;
+    var houseValue = housePrice * JEONSE_INS.hugHousingValueRate;
+    var sgiHousePrice = priceInput > 0
+      ? (priceBase === 'official' ? priceInput * JEONSE_INS.officialSgiMultiplier : priceInput)
+      : 0;
+
+    var jeonseRatio = housePrice > 0 ? effectiveDeposit / housePrice : 0;
+    var seniorRatio = housePrice > 0 ? seniorDebt / housePrice : 0;
+    var combinedRatio = housePrice > 0 ? (effectiveDeposit + seniorDebt) / housePrice : 0;
+    var debtRatio = houseValue > 0 ? (effectiveDeposit + seniorDebt) / houseValue : 0;
+    var hugLimit = Math.max(0, houseValue - seniorDebt);
+    var regionCap = JEONSE_INS.regionCap[region];
+    var capOk = effectiveDeposit <= regionCap + 1e-6;
+    var seniorOk = seniorDebt <= housePrice * JEONSE_INS.hugSeniorLimitRate + 1e-6;
+    var debtOk = debtRatio <= 1 + 1e-9 && effectiveDeposit <= hugLimit + 1e-6;
+    var valid = deposit > 0 && housePrice > 0;
+    var eligible = valid && capOk && seniorOk && debtOk;
+
+    // HUG 보증료율
+    var bucket = jeonseHugBucket(effectiveDeposit);
+    var col = debtRatio <= 0.70 + 1e-9 ? 0 : (debtRatio <= 0.80 + 1e-9 ? 1 : 2);
+    var hugBaseRate = JEONSE_INS.hugRates[housingType][bucket][col];
+    var surchargeApplied = seniorDebt > houseValue * JEONSE_INS.surchargeThresholdRate + 1e-6;
+    var surcharge = surchargeApplied ? JEONSE_INS.surchargeRate : 0;
+    var hugEffectiveRate = hugBaseRate * (1 + surcharge) * (1 - discountRate) * (1 - eDiscount);
+    var hugFee = effectiveDeposit * hugEffectiveRate * contractYears;
+    var hugFeeBase = effectiveDeposit * hugBaseRate * contractYears;
+    var hugFeeAnnual = effectiveDeposit * hugEffectiveRate;
+
+    // HF (LTV = (보증금 + 선순위) ÷ 주택가격)
+    var hfLtv = housePrice > 0 ? (effectiveDeposit + seniorDebt) / housePrice : 0;
+    var hfRate = hfLtv <= 0.70 + 1e-9 ? JEONSE_INS.hfRates[0]
+      : (hfLtv <= 0.80 + 1e-9 ? JEONSE_INS.hfRates[1]
+      : (hfLtv <= 0.90 + 1e-9 ? JEONSE_INS.hfRates[2] : 0));
+    var hfEligible = valid && hfLtv <= 0.90 + 1e-9 && housePrice <= JEONSE_INS.hfHousePriceLimit + 1e-9
+      && effectiveDeposit <= regionCap + 1e-6;
+    var hfFee = hfEligible ? effectiveDeposit * hfRate * contractYears : 0;
+
+    // SGI
+    var sgiLtv = sgiHousePrice > 0 ? (effectiveDeposit + seniorDebt) / sgiHousePrice : 0;
+    var sgiRate = JEONSE_INS.sgiRates[housingType];
+    var sgiEligible = valid && sgiLtv <= 1 + 1e-9
+      && (housingType === 'apartment' || effectiveDeposit <= JEONSE_INS.sgiOtherCap + 1e-6);
+    var sgiFee = sgiEligible ? effectiveDeposit * sgiRate * contractYears : 0;
+
+    // 전세사기 안전도: 전세가율과 선순위 포함 비율 중 높은 값
+    var riskBasis = Math.max(jeonseRatio, combinedRatio);
+    var riskLevel = riskBasis < 0.70 ? 'safe' : (riskBasis < 0.80 ? 'caution' : 'danger');
+
+    // 시세 10% 하락 스트레스
+    var priceDown = housePrice * 0.90;
+    var houseValueDown = houseValue * 0.90;
+    var jeonseRatioDown = priceDown > 0 ? effectiveDeposit / priceDown : 0;
+    var debtRatioDown = houseValueDown > 0 ? (effectiveDeposit + seniorDebt) / houseValueDown : 0;
+    var eligibleDown = valid && capOk && seniorDebt <= priceDown * JEONSE_INS.hugSeniorLimitRate + 1e-6
+      && debtRatioDown <= 1 + 1e-9;
+
+    // 공시가격 126% 룰 (공시가격 × 140% × 90%)
+    var official126 = null;
+    if (priceBase === 'official' && priceInput > 0) {
+      var limit126 = priceInput * JEONSE_INS.officialHugMultiplier * JEONSE_INS.hugHousingValueRate;
+      official126 = {
+        limit: roundWon(limit126),
+        combined: roundWon(effectiveDeposit + seniorDebt),
+        ok: (effectiveDeposit + seniorDebt) <= limit126 + 1e-6
+      };
+    }
+
+    return {
+      year: year,
+      conversionRate: conversionRate,
+      deposit: roundWon(deposit),
+      monthlyRent: roundWon(monthlyRent),
+      convertedMonthly: roundWon(convertedMonthly),
+      effectiveDeposit: roundWon(effectiveDeposit),
+      housePrice: roundWon(housePrice),
+      houseValue: roundWon(houseValue),
+      priceBase: priceBase,
+      seniorDebt: roundWon(seniorDebt),
+      seniorRatio: seniorRatio,
+      jeonseRatio: jeonseRatio,
+      combinedRatio: combinedRatio,
+      debtRatio: debtRatio,
+      hugLimit: roundWon(hugLimit),
+      regionCap: regionCap,
+      capOk: capOk,
+      seniorOk: seniorOk,
+      debtOk: debtOk,
+      valid: valid,
+      eligible: eligible,
+      hugBucket: bucket,
+      hugCol: col,
+      hugBaseRate: hugBaseRate,
+      surchargeApplied: surchargeApplied,
+      discountRate: discountRate,
+      eDiscount: eDiscount,
+      hugEffectiveRate: hugEffectiveRate,
+      hugFeeAnnual: roundWon(hugFeeAnnual),
+      hugFeeBase: roundWon(hugFeeBase),
+      hugFee: roundWon(hugFee),
+      hfLtv: hfLtv,
+      hfRate: hfRate,
+      hfEligible: hfEligible,
+      hfFee: roundWon(hfFee),
+      sgiLtv: sgiLtv,
+      sgiRate: sgiRate,
+      sgiEligible: sgiEligible,
+      sgiFee: roundWon(sgiFee),
+      riskBasis: riskBasis,
+      riskLevel: riskLevel,
+      stress: {
+        priceDown: roundWon(priceDown),
+        jeonseRatio: jeonseRatioDown,
+        debtRatio: debtRatioDown,
+        eligible: eligibleDown
+      },
+      official126: official126,
+      contractYears: contractYears
+    };
+  }
+
+  /* =====================================================================
+   * 24. 주택담보대출 중도상환·조기상환 절감 이자 계산기
+   *    - 중도상환수수료 = 중도상환원금 × 수수료율 × 잔존일수 ÷ 대출기간(최대 3년)
+   *    - 금소법 §20: 대출일부터 3년 경과 후 상환은 수수료 면제
+   *    - 일부 상환 시 ① 월 납입액 유지·만기 단축 ② 만기 유지·월 납입액 감소 비교
+   * ===================================================================== */
+
+  var MORTGAGE_EARLY = {
+    feePeriodDays: 1095,
+    daysPerMonth: 365 / 12,
+    defaultFeeRate: 0.0065
+  };
+
+  function amortFixed(principal, monthlyRate, months, method, fixedPayment, fixedPrincipal) {
+    var bal = principal;
+    var totalInterest = 0;
+    var totalPayment = 0;
+    var k = 0;
+    var cap = months + 24;
+    while (bal > 0.0001 && k < cap) {
+      k++;
+      var interest = bal * monthlyRate;
+      var pp;
+      if (method === 'equalPrincipal') {
+        pp = fixedPrincipal > 0 ? fixedPrincipal : (principal / months);
+        if (k >= months || pp > bal) { pp = bal; }
+      } else {
+        pp = fixedPayment - interest;
+        if (k >= months || pp > bal) { pp = bal; }
+      }
+      if (pp < 0) { pp = 0; }
+      bal -= pp;
+      if (bal < 0.0001) { bal = 0; }
+      totalInterest += interest;
+      totalPayment += pp + interest;
+    }
+    return { totalInterest: totalInterest, totalPayment: totalPayment, months: k, balance: bal };
+  }
+
+  /**
+   * calcMortgageEarly(input)
+   * input: {
+   *   balance: 300000000,          // 대출 잔액
+   *   annualRate: 4.5,             // 연 금리(%) — 4.5 또는 0.045
+   *   remainMonths: 300,           // 남은 상환 기간(개월)
+   *   method: 'equalPayment' | 'equalPrincipal',
+   *   elapsedMonths: 12,           // 대출 실행 후 경과 개월(수수료 잔존일수 계산)
+   *   prepay: 50000000,            // 중도상환 원금
+   *   feeRate: 0.65,               // 중도상환수수료율(%) — 0.65 또는 0.0065
+   *   annualFree: 0,               // 연간 수수료 면제 한도(원)
+   *   includeFee: true,            // 중도상환수수료 포함 여부
+   *   mode: 'shorten' | 'reduce'   // 월 납입 유지·만기 단축 / 만기 유지·월 납입 감소
+   * }
+   */
+  function calcMortgageEarly(input) {
+    input = input || {};
+    var balance = nonNeg(input.balance);
+    var annualRate = num(input.annualRate, 4.5);
+    if (annualRate > 1) { annualRate = annualRate / 100; }
+    var remainMonths = Math.floor(nonNeg(input.remainMonths));
+    var method = input.method === 'equalPrincipal' ? 'equalPrincipal' : 'equalPayment';
+    var elapsedMonths = Math.floor(nonNeg(input.elapsedMonths));
+    var prepay = nonNeg(input.prepay);
+    if (prepay > balance) { prepay = balance; }
+    var feeRate = num(input.feeRate, MORTGAGE_EARLY.defaultFeeRate);
+    if (feeRate > 1) { feeRate = feeRate / 100; }
+    if (feeRate < 0) { feeRate = 0; }
+    var annualFree = nonNeg(input.annualFree);
+    var includeFee = input.includeFee === false ? false : true;
+    var mode = input.mode === 'reduce' ? 'reduce' : 'shorten';
+    var valid = balance > 0 && remainMonths > 0;
+
+    var monthlyRate = annualRate / 12;
+    var basePayment = method === 'equalPayment' ? monthlyPaymentOf(balance, monthlyRate, remainMonths) : 0;
+    var basePrincipalPart = method === 'equalPrincipal' ? balance / remainMonths : 0;
+    var baseFirstPayment = method === 'equalPayment' ? basePayment : basePrincipalPart + balance * monthlyRate;
+    var base = valid
+      ? amortFixed(balance, monthlyRate, remainMonths, method, basePayment, basePrincipalPart)
+      : { totalInterest: 0, totalPayment: 0, months: 0 };
+    var newBalance = Math.max(0, balance - prepay);
+
+    var shorten = { months: remainMonths, monthsSaved: 0, totalInterest: roundWon(base.totalInterest), interestSaved: 0, monthlyPayment: roundWon(baseFirstPayment) };
+    var reduce = { months: remainMonths, monthlyPayment: roundWon(basePayment || baseFirstPayment), monthlyReduction: 0, totalInterest: roundWon(base.totalInterest), interestSaved: 0 };
+
+    if (valid && prepay > 0) {
+      if (newBalance <= 0.0001) {
+        shorten = {
+          months: 0,
+          monthsSaved: remainMonths,
+          totalInterest: 0,
+          interestSaved: roundWon(base.totalInterest),
+          monthlyPayment: roundWon(baseFirstPayment)
+        };
+        reduce = {
+          months: remainMonths,
+          monthlyPayment: 0,
+          monthlyReduction: roundWon(baseFirstPayment),
+          totalInterest: 0,
+          interestSaved: roundWon(base.totalInterest)
+        };
+      } else if (method === 'equalPayment') {
+        var s = amortFixed(newBalance, monthlyRate, remainMonths, 'equalPayment', basePayment, 0);
+        shorten = {
+          months: s.months,
+          monthsSaved: remainMonths - s.months,
+          totalInterest: roundWon(s.totalInterest),
+          interestSaved: roundWon(base.totalInterest - s.totalInterest),
+          monthlyPayment: roundWon(basePayment)
+        };
+        var newPayment = monthlyPaymentOf(newBalance, monthlyRate, remainMonths);
+        var rd = amortFixed(newBalance, monthlyRate, remainMonths, 'equalPayment', newPayment, 0);
+        reduce = {
+          months: remainMonths,
+          monthlyPayment: roundWon(newPayment),
+          monthlyReduction: roundWon(basePayment - newPayment),
+          totalInterest: roundWon(rd.totalInterest),
+          interestSaved: roundWon(base.totalInterest - rd.totalInterest)
+        };
+      } else {
+        var s2 = amortFixed(newBalance, monthlyRate, remainMonths, 'equalPrincipal', 0, basePrincipalPart);
+        shorten = {
+          months: s2.months,
+          monthsSaved: remainMonths - s2.months,
+          totalInterest: roundWon(s2.totalInterest),
+          interestSaved: roundWon(base.totalInterest - s2.totalInterest),
+          monthlyPayment: roundWon(baseFirstPayment)
+        };
+        var newPrincipalPart = newBalance / remainMonths;
+        var rd2 = amortFixed(newBalance, monthlyRate, remainMonths, 'equalPrincipal', 0, newPrincipalPart);
+        var reduceFirstPayment = newPrincipalPart + newBalance * monthlyRate;
+        reduce = {
+          months: remainMonths,
+          monthlyPayment: roundWon(reduceFirstPayment),
+          monthlyReduction: roundWon(baseFirstPayment - reduceFirstPayment),
+          totalInterest: roundWon(rd2.totalInterest),
+          interestSaved: roundWon(base.totalInterest - rd2.totalInterest)
+        };
+      }
+    }
+
+    // 중도상환수수료: 잔존일수 ÷ 대출기간(최대 3년으로 간주)
+    var totalTermDays = (elapsedMonths + remainMonths) * MORTGAGE_EARLY.daysPerMonth;
+    var elapsedDays = elapsedMonths * MORTGAGE_EARLY.daysPerMonth;
+    var feePeriodDays = Math.min(totalTermDays, MORTGAGE_EARLY.feePeriodDays);
+    var remainingFeeDays = Math.max(0, feePeriodDays - elapsedDays);
+    var feeWaived = remainingFeeDays <= 0;
+    var feeBase = (!feeWaived && feePeriodDays > 0) ? prepay * feeRate * (remainingFeeDays / feePeriodDays) : 0;
+    var chargeablePrepay = Math.max(0, prepay - annualFree);
+    var feeRaw = (!feeWaived && feePeriodDays > 0) ? chargeablePrepay * feeRate * (remainingFeeDays / feePeriodDays) : 0;
+    var feeCharged = includeFee ? feeRaw : 0;
+
+    var selected = mode === 'reduce' ? reduce : shorten;
+    var interestSaved = selected.interestSaved;
+    var netSaving = roundWon(interestSaved - feeCharged);
+
+    return {
+      valid: valid,
+      balance: roundWon(balance),
+      annualRate: annualRate,
+      remainMonths: remainMonths,
+      method: method,
+      elapsedMonths: elapsedMonths,
+      prepayAmount: roundWon(prepay),
+      prepayRatio: balance > 0 ? prepay / balance : 0,
+      newBalance: roundWon(newBalance),
+      monthlyPaymentBefore: roundWon(baseFirstPayment),
+      baseMonthlyPayment: roundWon(basePayment),
+      totalInterestBefore: roundWon(base.totalInterest),
+      totalPaymentBefore: roundWon(base.totalPayment),
+      shorten: shorten,
+      reduce: reduce,
+      mode: mode,
+      interestSaved: interestSaved,
+      monthlyReduction: reduce.monthlyReduction,
+      monthsSaved: shorten.monthsSaved,
+      feeRate: feeRate,
+      feePeriodDays: feePeriodDays,
+      remainingFeeDays: remainingFeeDays,
+      feeWaived: feeWaived,
+      feeBase: roundWon(feeBase),
+      annualFree: roundWon(annualFree),
+      includeFee: includeFee,
+      fee: roundWon(feeCharged),
+      netSaving: netSaving,
+      verdict: netSaving > 0 ? 'benefit' : 'hold'
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -3226,6 +3756,9 @@
     CAPITAL_GAINS: CAPITAL_GAINS,
     INHERITANCE: INHERITANCE,
     CARD_DEDUCTION: CARD_DEDUCTION,
+    COMPOUND: COMPOUND,
+    JEONSE_INS: JEONSE_INS,
+    MORTGAGE_EARLY: MORTGAGE_EARLY,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -3254,6 +3787,9 @@
     calcInheritance: calcInheritance,
     calcCardDeduction: calcCardDeduction,
     simulateCardSpend: simulateCardSpend,
+    calcCompound: calcCompound,
+    calcJeonseInsurance: calcJeonseInsurance,
+    calcMortgageEarly: calcMortgageEarly,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -3272,7 +3808,11 @@
     calcWorkTaxCredit: calcWorkTaxCredit,
     inheritanceBracket: inheritanceBracket,
     capitalGainsTaxOf: capitalGainsTaxOf,
-    cardProfile: cardProfile
+    cardProfile: cardProfile,
+    compoundTaxOf: compoundTaxOf,
+    compoundTaxRate: compoundTaxRate,
+    jeonseHugBucket: jeonseHugBucket,
+    amortFixed: amortFixed
   };
 
   root.MoneyEngine = api;
