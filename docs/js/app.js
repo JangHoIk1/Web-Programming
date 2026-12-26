@@ -2931,6 +2931,343 @@
   }
 
   /* =====================================================================
+   * 25. 퇴직연금 DB형·DC형·퇴직소득세 비교 계산기
+   * ===================================================================== */
+  function readRetirementInput() {
+    return {
+      annualSalary: numVal($('rp-salary')),
+      years: numVal($('rp-years')),
+      salaryGrowth: $('rp-growth') ? (parseFloat($('rp-growth').value) || 0) : 0,
+      dcReturn: $('rp-return') ? (parseFloat($('rp-return').value) || 0) : 0
+    };
+  }
+
+  function updateRetirement() {
+    var input = readRetirementInput();
+    var r = E.calcRetirementPension(input);
+
+    text($('rp-badge'), '근속 ' + r.years + '년 · 연봉 ' + won(r.annualSalary) + ' · 연봉 상승 ' + pct(r.salaryGrowth, 1) + ' · DC 운용 ' + pct(r.dcReturn, 1));
+
+    text($('res-rp-db'), won(r.dbSeverance));
+    text($('res-rp-db-sub'), '퇴직 직전 월 평균임금 ' + won(r.finalMonthlyWage) + ' × ' + r.years + '년');
+    text($('res-rp-dc'), won(r.dcBalance));
+    text($('res-rp-dc-sub'), '납입 부담금 ' + won(r.dcContributions) + ' + 운용수익 ' + won(r.dcGain));
+
+    var wEl = $('res-rp-winner');
+    var wsEl = $('res-rp-winner-sub');
+    if (r.winner === 'dc') {
+      text(wEl, 'DC형 +' + won(r.diff));
+    } else if (r.winner === 'db') {
+      text(wEl, 'DB형 +' + won(-r.diff));
+    } else {
+      text(wEl, '동일');
+    }
+    text(wsEl, (r.dcBreakEvenReturn === null ? '손익분기 없음' : '손익분기 DC 운용수익률 ' + pct(r.dcBreakEvenReturn, 2))
+      + ' · 연봉 상승률 ' + pct(r.salaryGrowth, 1) + (r.winner === 'dc' ? '보다 DC 수익률이 높음' : (r.winner === 'db' ? '보다 DC 수익률이 낮음' : '와 같음')));
+
+    text($('res-rp-aftertax'), won(r.taxDc.afterTax));
+    text($('res-rp-aftertax-sub'), 'DC형 세후 · 퇴직소득세 ' + won(r.taxDc.totalTax) + ' (지방소득세 포함)');
+
+    var alertEl = $('rp-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '연봉과 근속연수(1년 이상)를 입력하면 DB형·DC형 퇴직급여와 퇴직소득세를 계산합니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = (r.winner === 'dc'
+          ? 'DC형이 DB형보다 ' + won(r.diff) + ' 많습니다.'
+          : (r.winner === 'db' ? 'DB형이 DC형보다 ' + won(-r.diff) + ' 많습니다.' : 'DB형과 DC형이 같습니다.'))
+          + ' DB형 세후 ' + won(r.taxDb.afterTax) + ' · DC형 세후 ' + won(r.taxDc.afterTax)
+          + ' · 손익분기 DC 운용수익률 ' + (r.dcBreakEvenReturn === null ? '—' : pct(r.dcBreakEvenReturn, 2));
+      }
+    }
+
+    text($('res-rp-final-salary'), won(r.finalYearSalary));
+    text($('res-rp-final-monthly'), won(r.finalMonthlyWage));
+    text($('res-rp-db-pay'), won(r.dbSeverance));
+    text($('res-rp-dc-contrib'), won(r.dcContributions));
+    text($('res-rp-dc-gain'), won(r.dcGain));
+    text($('res-rp-dc-bal'), won(r.dcBalance));
+
+    text($('res-rp-db-serviceded'), won(r.taxDb.serviceDeduction));
+    text($('res-rp-dc-serviceded'), won(r.taxDc.serviceDeduction));
+    text($('res-rp-db-converted'), won(r.taxDb.convertedSalary));
+    text($('res-rp-dc-converted'), won(r.taxDc.convertedSalary));
+    text($('res-rp-db-convded'), won(r.taxDb.convertedDeduction));
+    text($('res-rp-dc-convded'), won(r.taxDc.convertedDeduction));
+    text($('res-rp-db-taxable'), won(r.taxDb.taxableBase));
+    text($('res-rp-dc-taxable'), won(r.taxDc.taxableBase));
+    text($('res-rp-db-rate'), pct(r.taxDb.appliedRate, 0) + (r.taxDb.progressiveDeduction > 0 ? ' · 누진공제 ' + won(r.taxDb.progressiveDeduction) : ''));
+    text($('res-rp-dc-rate'), pct(r.taxDc.appliedRate, 0) + (r.taxDc.progressiveDeduction > 0 ? ' · 누진공제 ' + won(r.taxDc.progressiveDeduction) : ''));
+    text($('res-rp-db-incometax'), won(r.taxDb.incomeTax));
+    text($('res-rp-dc-incometax'), won(r.taxDc.incomeTax));
+    text($('res-rp-db-local'), won(r.taxDb.localTax));
+    text($('res-rp-dc-local'), won(r.taxDc.localTax));
+    text($('res-rp-db-total'), won(r.taxDb.totalTax));
+    text($('res-rp-dc-total'), won(r.taxDc.totalTax));
+    text($('res-rp-db-aftertax'), won(r.taxDb.afterTax));
+    text($('res-rp-dc-aftertax'), won(r.taxDc.afterTax));
+    text($('res-rp-db-eff'), pct(r.taxDb.effectiveRate, 2));
+    text($('res-rp-dc-eff'), pct(r.taxDc.effectiveRate, 2));
+
+    text($('res-rp-db-p10'), won(r.taxDb.pensionTax.upTo10));
+    text($('res-rp-dc-p10'), won(r.taxDc.pensionTax.upTo10));
+    text($('res-rp-db-p20'), won(r.taxDb.pensionTax.upTo20));
+    text($('res-rp-dc-p20'), won(r.taxDc.pensionTax.upTo20));
+    text($('res-rp-db-pover'), won(r.taxDb.pensionTax.over20));
+    text($('res-rp-dc-pover'), won(r.taxDc.pensionTax.over20));
+
+    var body = $('rp-schedule-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < r.schedule.length; i++) {
+        var row = r.schedule[i];
+        rows.push('<tr><td>' + row.year + '년</td><td>' + won(row.yearSalary) + '</td><td>' + won(row.contribution)
+          + '</td><td>' + won(row.dcBalance) + '</td><td>' + won(row.dbSeverance) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initRetirement() {
+    var form = $('retirement-pension-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateRetirement);
+    form.addEventListener('change', updateRetirement);
+    qsa('.quick-btn[data-rp-salary]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('rp-salary').value = Number(parseFloat(btn.getAttribute('data-rp-salary'))).toLocaleString('ko-KR');
+        updateRetirement();
+      });
+    });
+    qsa('.quick-btn[data-rp-years]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('rp-years').value = btn.getAttribute('data-rp-years');
+        updateRetirement();
+      });
+    });
+    qsa('.quick-btn[data-rp-growth]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('rp-growth').value = btn.getAttribute('data-rp-growth');
+        updateRetirement();
+      });
+    });
+    qsa('.quick-btn[data-rp-return]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('rp-return').value = btn.getAttribute('data-rp-return');
+        updateRetirement();
+      });
+    });
+    updateRetirement();
+  }
+
+  /* =====================================================================
+   * 26. 전세자금대출 이자·한도 비교 계산기 (버팀목·신생아 특례·청년·시중은행)
+   * ===================================================================== */
+  var JL_ORDER = ['buteumokGeneral', 'buteumokNewlywed', 'buteumokTwoChild', 'youth', 'newborn', 'bank'];
+  var JL_HOUSEHOLD = { general: '일반', newlywed: '신혼부부', twoChild: '2자녀 이상' };
+
+  function readJeonseLoanInput() {
+    var rEl = qs('input[name="jl-region"]:checked');
+    return {
+      deposit: numVal($('jl-deposit')),
+      region: rEl ? rEl.value : 'metro',
+      income: numVal($('jl-income')),
+      age: numVal($('jl-age')),
+      household: $('jl-household') ? $('jl-household').value : 'general',
+      newborn: $('jl-newborn') ? $('jl-newborn').checked : false,
+      netWorth: numVal($('jl-networth')),
+      bankRate: $('jl-bank-rate') ? (parseFloat($('jl-bank-rate').value) || 0) : 4.7,
+      termYears: $('jl-term') ? (parseFloat($('jl-term').value) || 2) : 2
+    };
+  }
+
+  function updateJeonseLoan() {
+    var input = readJeonseLoanInput();
+    var r = E.calcJeonseLoan(input);
+    var bestP = r.best ? r.products[r.best] : null;
+
+    text($('jl-badge'), '보증금 ' + won(r.deposit) + ' · ' + (r.region === 'other' ? '지방' : '수도권') + ' · 연소득 ' + won(r.income)
+      + ' · ' + JL_HOUSEHOLD[r.household] + (r.newborn ? ' · 신생아' : '') + ' · ' + r.termYears + '년 만기일시');
+
+    text($('res-jl-best'), bestP ? bestP.name : '해당 없음');
+    text($('res-jl-best-sub'), bestP ? '연 ' + bestP.ratePct.toFixed(2) + '% · 대출 비중 ' + pct(bestP.loanShare, 1) + ' (' + Math.round(bestP.ratio * 100) + '% 한도)' : '입력 조건에 맞는 상품이 없습니다');
+    text($('res-jl-limit'), won(r.bestLoan));
+    text($('res-jl-limit-sub'), bestP ? '호당 한도 ' + won(bestP.hoLimit) + ' · 보증금의 ' + Math.round(bestP.ratio * 100) + '% 이내' : '—');
+    text($('res-jl-monthly'), won(r.bestMonthly));
+    text($('res-jl-monthly-sub'), bestP ? won(r.bestLoan) + ' × 연 ' + bestP.ratePct.toFixed(2) + '% ÷ 12' : '—');
+    text($('res-jl-saving'), won(r.bestSavingVsBank));
+    text($('res-jl-saving-sub'), r.products.bank.eligible
+      ? r.termYears + '년 · 같은 대출액을 시중은행 ' + r.bankRate.toFixed(2) + '%로 빌렸을 때 대비'
+      : '시중은행 자격(보증금 상한) 미충족');
+
+    var alertEl = $('jl-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '전세보증금을 입력하면 상품별 한도·금리·이자를 비교합니다.';
+      } else if (!bestP) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '입력 조건에 맞는 전세자금대출 상품이 없습니다. 연소득·순자산·보증금을 확인하세요.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '가장 유리한 상품은 ' + bestP.name + ' — 연 ' + bestP.ratePct.toFixed(2) + '% · 최대 ' + won(bestP.loan)
+          + ' · 월 이자 ' + won(bestP.monthlyInterest) + ' · ' + r.termYears + '년 총 이자 ' + won(bestP.totalInterest)
+          + (r.products.bank.eligible ? ' (같은 대출액 시중은행 금리 대비 ' + won(r.bestSavingVsBank) + ' 절감)' : '')
+          + ' · 자기자금 ' + won(bestP.selfFunding) + ' 필요';
+      }
+    }
+
+    var body = $('jl-compare-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < JL_ORDER.length; i++) {
+        var p = r.products[JL_ORDER[i]];
+        var isBest = p.key === r.best;
+        var status = p.eligible
+          ? (isBest ? '최적 · 자격 충족' : '자격 충족')
+          : ('불가 — ' + p.reasons.join(', '));
+        rows.push('<tr' + (isBest ? ' class="is-active"' : '') + '><td style="min-width:112px"><strong>' + p.name + '</strong><br><span class="hint">' + status + '</span></td>'
+          + '<td class="nowrap">' + p.ratePct.toFixed(2) + '%</td>'
+          + '<td class="nowrap">' + (p.eligible ? won(p.loan) + '<br><span class="hint">' + pct(p.loanShare, 1) + '</span>' : '—') + '</td>'
+          + '<td class="nowrap">' + (p.eligible ? won(p.monthlyInterest) : '—') + '</td>'
+          + '<td class="nowrap">' + (p.eligible ? won(p.totalInterest) : '—')
+          + (p.eligible && r.products.bank.eligible ? '<br><span class="hint">시중 대비 −' + won(p.savingVsBank) + '</span>' : '') + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+
+    text($('res-jl-deposit'), won(r.deposit));
+    text($('res-jl-self'), won(r.bestSelfFunding));
+    text($('res-jl-share'), pct(r.bestLoan / (r.deposit || 1), 1));
+    text($('res-jl-income'), won(r.income));
+    text($('res-jl-networth'), won(r.netWorth) + (r.netWorthOk ? ' (3.45억 이하 충족)' : ' (3.45억 초과 · 정책대출 불가)'));
+    text($('res-jl-term'), r.termYears + '년 (만기일시상환 단리)');
+    text($('res-jl-bank-rate'), r.bankRate.toFixed(2) + '%');
+    text($('res-jl-bank-total'), r.products.bank.eligible ? won(r.products.bank.totalInterest) : '보증금 상한 초과');
+    text($('res-jl-best-total'), won(r.bestTotal));
+    text($('res-jl-best-saving'), won(r.bestSavingVsBank));
+  }
+
+  function initJeonseLoan() {
+    var form = $('jeonse-loan-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateJeonseLoan);
+    form.addEventListener('change', updateJeonseLoan);
+    qsa('.quick-btn[data-jl-deposit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('jl-deposit').value = Number(parseFloat(btn.getAttribute('data-jl-deposit'))).toLocaleString('ko-KR');
+        updateJeonseLoan();
+      });
+    });
+    qsa('.quick-btn[data-jl-income]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('jl-income').value = Number(parseFloat(btn.getAttribute('data-jl-income'))).toLocaleString('ko-KR');
+        updateJeonseLoan();
+      });
+    });
+    updateJeonseLoan();
+  }
+
+  /* =====================================================================
+   * 27. 증여세 면제한도·세율·절세 시뮬레이터 (10년 합산·혼인·출산 공제)
+   * ===================================================================== */
+  function readGiftTaxSimInput() {
+    return {
+      relation: $('gt-relation') ? $('gt-relation').value : 'childAdult',
+      giftAmount: numVal($('gt-amount')),
+      priorGift: numVal($('gt-prior')),
+      marriageEligible: $('gt-marriage') ? $('gt-marriage').checked : false,
+      marriageUsed: numVal($('gt-marriage-used')),
+      filingOnTime: $('gt-ontime') ? $('gt-ontime').checked : true
+    };
+  }
+
+  function updateGiftTaxSim() {
+    var input = readGiftTaxSimInput();
+    var r = E.calcGiftTaxSim(input);
+
+    text($('gt-badge'), r.relationName.split(' ')[0] + ' · 증여 ' + won(r.giftAmount) + ' · 10년 합산 ' + won(r.aggregate)
+      + (r.marriageEligible ? ' · 혼인·출산 공제 적용' : ''));
+
+    text($('res-gt-payable'), won(r.payableTax));
+    text($('res-gt-payable-sub'), '산출세액 ' + won(r.computedTax) + ' − 신고세액공제 ' + won(r.filingCredit));
+    text($('res-gt-taxable'), won(r.taxable));
+    text($('res-gt-taxable-sub'), '10년 합산 ' + won(r.aggregate) + ' − 공제 ' + won(r.totalDeduction));
+    text($('res-gt-remaining'), won(r.remainingTotal));
+    text($('res-gt-remaining-sub'), '기본 ' + won(r.remainingGeneral) + ' + 혼인·출산 ' + won(r.remainingMarriage));
+    text($('res-gt-save'), won(Math.max(r.simulator.savingSplit2, r.simulator.savingSplit3)));
+    text($('res-gt-save-sub'), '2회 분할 ' + won(r.simulator.savingSplit2) + ' · 3회 분할 ' + won(r.simulator.savingSplit3) + ' 절세');
+
+    var alertEl = $('gt-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '증여가액을 입력하면 증여세와 남은 면제 한도, 절세 시뮬레이션을 계산합니다.';
+      } else if (r.payableTax === 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = (r.belowMinimum ? '과세표준이 50만 원 미만이라 증여세가 0원입니다.' : '공제 한도 이내로 증여세가 0원입니다.')
+          + ' 남은 면제 한도는 ' + won(r.remainingTotal) + '입니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '과세표준 ' + won(r.taxable) + ' · 세율 ' + pct(r.appliedRate, 0) + ' → 산출세액 ' + won(r.computedTax)
+          + ' − 기한 내 신고 3% ' + won(r.filingCredit) + ' = 납부세액 ' + won(r.payableTax)
+          + (r.marriageSaving > 0 ? ' · 혼인·출산 공제로 ' + won(r.marriageSaving) + ' 절세' : '');
+      }
+    }
+
+    text($('res-gt-aggregate'), won(r.aggregate) + (r.priorGift > 0 ? ' (기증여 ' + won(r.priorGift) + ' + 이번 ' + won(r.giftAmount) + ')' : ''));
+    text($('res-gt-generallimit'), won(r.generalLimit) + ' (10년 합산)');
+    text($('res-gt-generald'), won(r.generalDeduction));
+    text($('res-gt-marriage'), r.marriageEligible
+      ? won(r.marriageDeduction) + ' (한도 1억 · 이미 사용 ' + won(r.marriageUsed) + ')'
+      : '해당 없음 (직계존속 증여 + 혼인·출산 요건)');
+    text($('res-gt-totalded'), won(r.totalDeduction));
+    text($('res-gt-taxable2'), won(r.taxable));
+    text($('res-gt-rate'), (r.taxable > 0 ? pct(r.appliedRate, 0) : '0%') + (r.progressiveDeduction > 0 ? ' · 누진공제 ' + won(r.progressiveDeduction) : ''));
+    text($('res-gt-computed'), won(r.computedTax));
+    text($('res-gt-credit'), won(r.filingCredit) + (r.filingOnTime ? '' : ' (기한 내 신고 아님)'));
+    text($('res-gt-payable2'), won(r.payableTax));
+    text($('res-gt-effective'), pct(r.effectiveRate, 2));
+
+    text($('res-gt-single'), won(r.single.payableTax));
+    text($('res-gt-additional'), won(r.additionalByAggregation) + (r.additionalByAggregation > 0 ? ' 추가 부담' : ''));
+    text($('res-gt-remgen'), won(r.remainingGeneral));
+    text($('res-gt-remmar'), won(r.remainingMarriage));
+
+    text($('res-gt-sim-lump'), won(r.simulator.lump));
+    text($('res-gt-sim-split2'), won(r.simulator.split2));
+    text($('res-gt-sim-split3'), won(r.simulator.split3));
+    text($('res-gt-sim-save2'), won(r.simulator.savingSplit2));
+    text($('res-gt-sim-save3'), won(r.simulator.savingSplit3));
+    text($('res-gt-sim-marriage-off'), won(r.marriageOff));
+    text($('res-gt-sim-marriage-saving'), won(r.marriageSaving));
+  }
+
+  function initGiftTaxSim() {
+    var form = $('gift-tax-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateGiftTaxSim);
+    form.addEventListener('change', updateGiftTaxSim);
+    qsa('.quick-btn[data-gt-amount]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('gt-amount').value = Number(parseFloat(btn.getAttribute('data-gt-amount'))).toLocaleString('ko-KR');
+        updateGiftTaxSim();
+      });
+    });
+    updateGiftTaxSim();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -2982,6 +3319,9 @@
     initCompound();
     initJeonseIns();
     initMortgageEarly();
+    initRetirement();
+    initJeonseLoan();
+    initGiftTaxSim();
     initToTop();
   }
 

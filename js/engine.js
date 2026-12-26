@@ -3726,6 +3726,587 @@
   }
 
   /* =====================================================================
+   * 25. 퇴직연금 DB형·DC형·퇴직소득세 비교 계산기
+   *    - 퇴직소득세: 소득세법 §48(근속연수공제·환산급여공제), §55(기본세율 6~45%)
+   *    - 2023.1.1. 개정 근속연수공제: 5년 이하 100만×n / 5~10년 500만+200만×(n−5)
+   *      / 10~20년 1,500만+250만×(n−10) / 20년 초과 4,000만+300만×(n−20)
+   *    - 환산급여 = (퇴직소득금액 − 근속연수공제) × 12 ÷ 근속연수
+   *    - 환산급여공제: 800만 이하 100% / 7,000만 이하 60% / 1억 이하 55%
+   *      / 3억 이하 45% / 3억 초과 35%
+   *    - 퇴직소득세 = (환산과세표준 × 기본세율 − 누진공제) ÷ 12 × 근속연수, 지방소득세 10%
+   *    - 연금수령 감면(소득세법 §129①5의3, 2026.1.1. 시행):
+   *      실제 수령연차 10년 이하 30% / 10년 초과 20년 이하 40% / 20년 초과 50% 감면
+   *    - DB형: 퇴직 직전 월 평균임금 × 근속연수 (운용수익은 회사 귀속)
+   *    - DC형: 매년 연간 임금총액의 1/12 납입 + 운용수익 (근로자 귀속)
+   * ===================================================================== */
+
+  var RETIREMENT = {
+    maxYears: 40,
+    localTaxRate: 0.10,
+    pensionReduction: { upTo10: 0.30, upTo20: 0.40, over20: 0.50 }
+  };
+
+  function retirementServiceDeduction(years) {
+    var n = Math.max(1, Math.floor(years));
+    if (n <= 5) { return n * 1000000; }
+    if (n <= 10) { return 5000000 + (n - 5) * 2000000; }
+    if (n <= 20) { return 15000000 + (n - 10) * 2500000; }
+    return 40000000 + (n - 20) * 3000000;
+  }
+
+  function retirementConvertedDeduction(converted) {
+    var x = Math.max(0, converted);
+    if (x <= 8000000) { return x; }
+    if (x <= 70000000) { return 8000000 + (x - 8000000) * 0.60; }
+    if (x <= 100000000) { return 45200000 + (x - 70000000) * 0.55; }
+    if (x <= 300000000) { return 61700000 + (x - 100000000) * 0.45; }
+    return 151700000 + (x - 300000000) * 0.35;
+  }
+
+  function retirementTaxDetail(severance, years) {
+    var n = Math.max(1, Math.floor(years));
+    var amount = nonNeg(severance);
+    var serviceDeduction = Math.min(amount, retirementServiceDeduction(n));
+    var afterService = Math.max(0, amount - serviceDeduction);
+    var convertedSalary = afterService * 12 / n;
+    var convertedDeduction = Math.min(convertedSalary, retirementConvertedDeduction(convertedSalary));
+    var taxableBase = Math.max(0, convertedSalary - convertedDeduction);
+    var appliedRate = 0;
+    var progressiveDeduction = 0;
+    if (taxableBase > 0) {
+      for (var i = 0; i < TAX_BRACKETS.length; i++) {
+        if (taxableBase <= TAX_BRACKETS[i].limit) {
+          appliedRate = TAX_BRACKETS[i].rate;
+          progressiveDeduction = TAX_BRACKETS[i].deduction;
+          break;
+        }
+      }
+    }
+    var convertedTax = roundWon(Math.max(0, taxableBase * appliedRate - progressiveDeduction));
+    var incomeTax = roundWon(convertedTax * n / 12);
+    var localTax = roundWon(incomeTax * RETIREMENT.localTaxRate);
+    var totalTax = incomeTax + localTax;
+    var r = RETIREMENT.pensionReduction;
+    return {
+      years: n,
+      severance: roundWon(amount),
+      serviceDeduction: roundWon(serviceDeduction),
+      convertedSalary: roundWon(convertedSalary),
+      convertedDeduction: roundWon(convertedDeduction),
+      taxableBase: roundWon(taxableBase),
+      appliedRate: appliedRate,
+      progressiveDeduction: progressiveDeduction,
+      convertedTax: convertedTax,
+      incomeTax: incomeTax,
+      localTax: localTax,
+      totalTax: totalTax,
+      effectiveRate: amount > 0 ? totalTax / amount : 0,
+      afterTax: roundWon(amount - totalTax),
+      pensionTax: {
+        upTo10: roundWon(totalTax * (1 - r.upTo10)),
+        upTo20: roundWon(totalTax * (1 - r.upTo20)),
+        over20: roundWon(totalTax * (1 - r.over20))
+      },
+      pensionSaving: {
+        upTo10: roundWon(totalTax * r.upTo10),
+        upTo20: roundWon(totalTax * r.upTo20),
+        over20: roundWon(totalTax * r.over20)
+      }
+    };
+  }
+
+  // DC형 적립금: 매년 말 연간 임금총액의 1/12 납입, 다음 해부터 운용수익률만큼 복리
+  function dcRetirementBalance(annualSalary, years, salaryGrowth, dcReturn) {
+    var bal = 0;
+    for (var t = 1; t <= years; t++) {
+      var yearSalary = annualSalary * Math.pow(1 + salaryGrowth, t - 1);
+      bal = bal * (1 + dcReturn) + yearSalary / 12;
+    }
+    return bal;
+  }
+
+  /**
+   * calcRetirementPension(input)
+   * input: {
+   *   annualSalary: 60000000,  // 입사 첫해 연봉(원)
+   *   years: 15,               // 근속연수(년)
+   *   salaryGrowth: 3,         // 연봉 상승률(%) — 3 또는 0.03
+   *   dcReturn: 4.5            // DC형 연 운용수익률(%) — 4.5 또는 0.045
+   * }
+   */
+  function calcRetirementPension(input) {
+    input = input || {};
+    var annualSalary = nonNeg(input.annualSalary);
+    var years = Math.floor(nonNeg(input.years));
+    if (years > RETIREMENT.maxYears) { years = RETIREMENT.maxYears; }
+    var salaryGrowth = num(input.salaryGrowth, 3);
+    if (salaryGrowth > 1) { salaryGrowth = salaryGrowth / 100; }
+    if (salaryGrowth < -0.5) { salaryGrowth = -0.5; }
+    var dcReturn = num(input.dcReturn, 4.5);
+    if (dcReturn > 1) { dcReturn = dcReturn / 100; }
+    if (dcReturn < -0.5) { dcReturn = -0.5; }
+
+    var valid = annualSalary > 0 && years > 0;
+    var finalYearSalary = years > 0 ? annualSalary * Math.pow(1 + salaryGrowth, years - 1) : 0;
+    var finalMonthlyWage = finalYearSalary / 12;
+    var dbSeverance = valid ? finalMonthlyWage * years : 0;
+
+    var dcBalance = 0;
+    var dcContributions = 0;
+    var schedule = [];
+    if (valid) {
+      for (var t = 1; t <= years; t++) {
+        var ys = annualSalary * Math.pow(1 + salaryGrowth, t - 1);
+        var contribution = ys / 12;
+        dcContributions += contribution;
+        dcBalance = dcBalance * (1 + dcReturn) + contribution;
+        schedule.push({
+          year: t,
+          yearSalary: roundWon(ys),
+          contribution: roundWon(contribution),
+          dcBalance: roundWon(dcBalance),
+          dbSeverance: roundWon(ys / 12 * t)
+        });
+      }
+    }
+    var dcGain = dcBalance - dcContributions;
+    var diff = dcBalance - dbSeverance;
+    var winner = diff > 0 ? 'dc' : (diff < 0 ? 'db' : 'even');
+
+    var dcBreakEvenReturn = null;
+    if (valid) {
+      var lo = -0.5;
+      var hi = 1.0;
+      var fLo = dcRetirementBalance(annualSalary, years, salaryGrowth, lo) - dbSeverance;
+      var fHi = dcRetirementBalance(annualSalary, years, salaryGrowth, hi) - dbSeverance;
+      if (fLo <= 0 && fHi >= 0) {
+        for (var k = 0; k < 80; k++) {
+          var mid = (lo + hi) / 2;
+          var fm = dcRetirementBalance(annualSalary, years, salaryGrowth, mid) - dbSeverance;
+          if (fm >= 0) { hi = mid; } else { lo = mid; }
+        }
+        dcBreakEvenReturn = (lo + hi) / 2;
+      } else if (fLo > 0) {
+        dcBreakEvenReturn = lo;
+      }
+    }
+
+    var taxDb = retirementTaxDetail(dbSeverance, years);
+    var taxDc = retirementTaxDetail(dcBalance, years);
+
+    return {
+      valid: valid,
+      annualSalary: roundWon(annualSalary),
+      years: years,
+      salaryGrowth: salaryGrowth,
+      dcReturn: dcReturn,
+      finalYearSalary: roundWon(finalYearSalary),
+      finalMonthlyWage: roundWon(finalMonthlyWage),
+      dbSeverance: roundWon(dbSeverance),
+      dcContributions: roundWon(dcContributions),
+      dcGain: roundWon(dcGain),
+      dcBalance: roundWon(dcBalance),
+      diff: roundWon(diff),
+      winner: winner,
+      dcBreakEvenReturn: dcBreakEvenReturn,
+      taxDb: taxDb,
+      taxDc: taxDc,
+      schedule: schedule
+    };
+  }
+
+  /* =====================================================================
+   * 26. 전세자금대출 이자·한도 비교 계산기 (버팀목·신생아 특례·청년·시중은행)
+   *    - 버팀목 전세자금대출(2026.10.19. 국토교통부 고시, 유효 2026.10.19.~2027.09.30.)
+   *      · 일반: 연소득 5천만 이하, 수도권 보증금 3억·한도 1.2억 / 그 외 2억·8,000만, 70%
+   *      · 신혼·2자녀 이상: 연소득 7.5천만·6천만 이하, 수도권 4억·한도 2.5억 / 그 외 3억·1.6억, 80%
+   *      · 기본금리 소득×보증금 구간 2.5~3.5% (신혼 1.9~3.3%), 지방 −0.2%p
+   *    - 청년전용 버팀목(2026년): 만 19~34세, 연소득 5천만(신혼 7.5천만·2자녀 6천만) 이하,
+   *      보증금 3억 이하, 한도 1.5억(만 25세 미만 단독세대주 1.2억), 80%, 2.2~3.3%, 지방 −0.2%p
+   *    - 신생아 특례 버팀목(2026.11.26. 국토교통부 고시): 2년 내 출산·입양,
+   *      연소득 1.3억(맞벌이 2억·각 1.3억 이하) 이하, 수도권 보증금 5억·한도 2.4억 / 그 외 4억, 80%,
+   *      특례금리 1.3~4.3%, 지방 −0.2%p (2025.6.28. 이후 계약 한도 2.4억)
+   *    - 순자산 3.45억 원 이하(2026년도 기준), 우대금리 후 최저 연 1.0%
+   *    - 시중은행: HF 일반전세자금보증 가정 — 보증금의 80%, 보증한도 4억, 수도권은 8/9 인정
+   *      금리는 2026년 12월 금감원 공시(최저 3.60% ~ 5대 은행 평균 4.4~4.9%)를 참고해 직접 입력
+   *    - 이자는 만기일시상환(2년 단위) 단리 가정
+   * ===================================================================== */
+
+  var JEONSE_LOAN = {
+    netWorthCap: 345000000,
+    regionalCut: 0.2,
+    minRatePct: 1.0,
+    buteumok: {
+      general: {
+        incomeCap: 50000000,
+        depositCap: { metro: 300000000, other: 200000000 },
+        limit: { metro: 120000000, other: 80000000 },
+        ratio: 0.70,
+        incomeTiers: [20000000, 40000000, 60000000, 75000000],
+        depositTiers: [50000000, 100000000, Infinity],
+        rates: [[2.5, 2.6, 2.7], [2.7, 2.8, 2.9], [3.0, 3.1, 3.2], [3.3, 3.4, 3.5]]
+      },
+      newlywed: {
+        incomeCap: 75000000,
+        depositCap: { metro: 400000000, other: 300000000 },
+        limit: { metro: 250000000, other: 160000000 },
+        ratio: 0.80,
+        incomeTiers: [20000000, 40000000, 60000000, 75000000],
+        depositTiers: [50000000, 100000000, 150000000, Infinity],
+        rates: [[1.9, 2.0, 2.1, 2.2], [2.2, 2.3, 2.4, 2.5], [2.6, 2.7, 2.8, 2.9], [3.0, 3.1, 3.2, 3.3]]
+      },
+      twoChild: {
+        incomeCap: 60000000,
+        depositCap: { metro: 400000000, other: 300000000 },
+        limit: { metro: 250000000, other: 160000000 },
+        ratio: 0.80,
+        incomeTiers: [20000000, 40000000, 60000000],
+        depositTiers: [50000000, 100000000, Infinity],
+        rates: [[2.5, 2.6, 2.7], [2.7, 2.8, 2.9], [3.0, 3.1, 3.2]]
+      },
+      youth: {
+        ageMin: 19,
+        ageMax: 34,
+        incomeCap: 50000000,
+        depositCap: { metro: 300000000, other: 300000000 },
+        limit: 150000000,
+        ratio: 0.80,
+        incomeTiers: [20000000, 40000000, 60000000, 75000000],
+        rates: [2.2, 2.5, 2.9, 3.3]
+      },
+      newborn: {
+        incomeCap: 130000000,
+        incomeCapDual: 200000000,
+        depositCap: { metro: 500000000, other: 400000000 },
+        limit: 240000000,
+        ratio: 0.80,
+        incomeTiers: [20000000, 40000000, 60000000, 75000000, 100000000, 130000000, 150000000, 170000000, 200000000],
+        depositTiers: [50000000, 100000000, 150000000, Infinity],
+        rates: [[1.3, 1.4, 1.5, 1.6], [1.6, 1.7, 1.8, 1.9], [1.9, 2.0, 2.1, 2.2], [2.2, 2.3, 2.4, 2.5],
+                [2.55, 2.65, 2.75, 2.85], [2.9, 3.0, 3.1, 3.2], [3.25, 3.35, 3.45, 3.55],
+                [3.6, 3.7, 3.8, 3.9], [4.0, 4.1, 4.2, 4.3]]
+      }
+    },
+    bank: {
+      depositCap: { metro: 700000000, other: 500000000 },
+      cap: 400000000,
+      ratio: 0.80,
+      metroFactor: 8 / 9
+    }
+  };
+
+  function jeonseLoanTier(value, tiers) {
+    for (var i = 0; i < tiers.length; i++) {
+      if (value <= tiers[i] + 1e-6) { return i; }
+    }
+    return tiers.length - 1;
+  }
+
+  function calcJeonseLoan(input) {
+    input = input || {};
+    var deposit = nonNeg(input.deposit);
+    var region = input.region === 'other' ? 'other' : 'metro';
+    var income = nonNeg(input.income);
+    var age = Math.floor(num(input.age, 30));
+    var household = (input.household === 'newlywed' || input.household === 'twoChild') ? input.household : 'general';
+    var newborn = !!input.newborn;
+    var netWorth = nonNeg(input.netWorth);
+    var bankRate = num(input.bankRate, 4.7);
+    if (bankRate < 0) { bankRate = 0; }
+    if (bankRate < JEONSE_LOAN.minRatePct) { bankRate = JEONSE_LOAN.minRatePct; }
+    var termYears = num(input.termYears, 2);
+    if (termYears <= 0) { termYears = 2; }
+    if (termYears > 10) { termYears = 10; }
+    var netWorthOk = netWorth <= JEONSE_LOAN.netWorthCap + 1e-6;
+    var cut = region === 'other' ? JEONSE_LOAN.regionalCut : 0;
+    var valid = deposit > 0;
+    var products = {};
+
+    function finish(key, name, eligible, reasons, hoLimit, ratio, ratePct) {
+      var maxLoan = Math.max(0, Math.min(hoLimit, deposit * ratio));
+      var rate = Math.max(JEONSE_LOAN.minRatePct, ratePct);
+      var loan = eligible ? maxLoan : 0;
+      products[key] = {
+        key: key,
+        name: name,
+        eligible: eligible,
+        reasons: reasons,
+        hoLimit: roundWon(hoLimit),
+        ratio: ratio,
+        maxLoan: roundWon(maxLoan),
+        ratePct: rate,
+        loan: roundWon(loan),
+        monthlyInterest: roundWon(loan * rate / 100 / 12),
+        totalInterest: roundWon(loan * rate / 100 * termYears),
+        selfFunding: roundWon(deposit - loan),
+        loanShare: deposit > 0 ? loan / deposit : 0
+      };
+    }
+
+    // 1) 버팀목 일반
+    (function () {
+      var c = JEONSE_LOAN.buteumok.general;
+      var reasons = [];
+      if (income > c.incomeCap + 1e-6) { reasons.push('연소득 상한(5,000만 원) 초과'); }
+      if (!netWorthOk) { reasons.push('순자산 3.45억 원 초과'); }
+      if (deposit > c.depositCap[region] + 1e-6) { reasons.push('보증금 상한 초과'); }
+      var it = jeonseLoanTier(income, c.incomeTiers);
+      var dt = jeonseLoanTier(deposit, c.depositTiers);
+      finish('buteumokGeneral', '버팀목 일반', reasons.length === 0, reasons,
+        c.limit[region], c.ratio, c.rates[it][dt] - cut);
+    })();
+
+    // 2) 버팀목 신혼부부
+    (function () {
+      var c = JEONSE_LOAN.buteumok.newlywed;
+      var reasons = [];
+      if (household !== 'newlywed') { reasons.push('신혼부부 가구만 해당'); }
+      if (income > c.incomeCap + 1e-6) { reasons.push('연소득 상한(7,500만 원) 초과'); }
+      if (!netWorthOk) { reasons.push('순자산 3.45억 원 초과'); }
+      if (deposit > c.depositCap[region] + 1e-6) { reasons.push('보증금 상한 초과'); }
+      var it = jeonseLoanTier(income, c.incomeTiers);
+      var dt = jeonseLoanTier(deposit, c.depositTiers);
+      finish('buteumokNewlywed', '버팀목 신혼부부', reasons.length === 0, reasons,
+        c.limit[region], c.ratio, c.rates[it][dt] - cut);
+    })();
+
+    // 3) 버팀목 2자녀 이상
+    (function () {
+      var c = JEONSE_LOAN.buteumok.twoChild;
+      var reasons = [];
+      if (household !== 'twoChild') { reasons.push('2자녀 이상 가구만 해당'); }
+      if (income > c.incomeCap + 1e-6) { reasons.push('연소득 상한(6,000만 원) 초과'); }
+      if (!netWorthOk) { reasons.push('순자산 3.45억 원 초과'); }
+      if (deposit > c.depositCap[region] + 1e-6) { reasons.push('보증금 상한 초과'); }
+      var it = jeonseLoanTier(income, c.incomeTiers);
+      var dt = jeonseLoanTier(deposit, c.depositTiers);
+      finish('buteumokTwoChild', '버팀목 2자녀 이상', reasons.length === 0, reasons,
+        c.limit[region], c.ratio, c.rates[it][dt] - cut);
+    })();
+
+    // 4) 청년전용 버팀목
+    (function () {
+      var c = JEONSE_LOAN.buteumok.youth;
+      var reasons = [];
+      if (age < c.ageMin || age > c.ageMax) { reasons.push('만 19~34세가 아님'); }
+      var incomeCap = household === 'newlywed' ? 75000000 : (household === 'twoChild' ? 60000000 : c.incomeCap);
+      if (income > incomeCap + 1e-6) { reasons.push('연소득 상한 초과'); }
+      if (!netWorthOk) { reasons.push('순자산 3.45억 원 초과'); }
+      if (deposit > c.depositCap[region] + 1e-6) { reasons.push('보증금 상한(3억 원) 초과'); }
+      var it = jeonseLoanTier(income, c.incomeTiers);
+      finish('youth', '청년전용 버팀목', reasons.length === 0, reasons,
+        c.limit, c.ratio, c.rates[it] - cut);
+    })();
+
+    // 5) 신생아 특례 버팀목
+    (function () {
+      var c = JEONSE_LOAN.buteumok.newborn;
+      var reasons = [];
+      if (!newborn) { reasons.push('2년 내 출산·입양 가구만 해당'); }
+      if (income > c.incomeCapDual + 1e-6) { reasons.push('연소득 상한(맞벌이 2억 원) 초과'); }
+      if (!netWorthOk) { reasons.push('순자산 3.45억 원 초과'); }
+      if (deposit > c.depositCap[region] + 1e-6) { reasons.push('보증금 상한 초과'); }
+      var it = jeonseLoanTier(income, c.incomeTiers);
+      var dt = jeonseLoanTier(deposit, c.depositTiers);
+      finish('newborn', '신생아 특례 버팀목', reasons.length === 0, reasons,
+        c.limit, c.ratio, c.rates[it][dt] - cut);
+    })();
+
+    // 6) 시중은행 (HF 일반전세자금보증 가정)
+    (function () {
+      var b = JEONSE_LOAN.bank;
+      var reasons = [];
+      if (deposit > b.depositCap[region] + 1e-6) { reasons.push('보증금 상한 초과(수도권 7억·그 외 5억)'); }
+      var raw = Math.min(deposit * b.ratio, b.cap);
+      var hoLimit = region === 'metro' ? roundWon(raw * b.metroFactor) : roundWon(raw);
+      finish('bank', '시중은행 (HF 보증)', reasons.length === 0, reasons, hoLimit, 1, bankRate);
+    })();
+
+    // 시중은행 대비 절감액 — 같은 대출액을 시중은행 금리로 빌렸을 때와 비교
+    var keys = ['buteumokGeneral', 'buteumokNewlywed', 'buteumokTwoChild', 'youth', 'newborn', 'bank'];
+    for (var ki = 0; ki < keys.length; ki++) {
+      var p = products[keys[ki]];
+      if (p.eligible && p.key !== 'bank' && products.bank.eligible) {
+        p.savingVsBank = roundWon(p.loan * bankRate / 100 * termYears) - p.totalInterest;
+        p.monthlySavingVsBank = roundWon(p.loan * bankRate / 100 / 12) - p.monthlyInterest;
+      } else {
+        p.savingVsBank = 0;
+        p.monthlySavingVsBank = 0;
+      }
+    }
+
+    var best = null;
+    for (var i = 0; i < keys.length; i++) {
+      var q = products[keys[i]];
+      if (!q.eligible || q.loan <= 0) { continue; }
+      if (best === null || q.ratePct < products[best].ratePct - 1e-9
+        || (Math.abs(q.ratePct - products[best].ratePct) <= 1e-9 && q.loan > products[best].loan)) {
+        best = q.key;
+      }
+    }
+    var bestP = best ? products[best] : null;
+
+    return {
+      valid: valid,
+      deposit: roundWon(deposit),
+      region: region,
+      income: roundWon(income),
+      age: age,
+      household: household,
+      newborn: newborn,
+      netWorth: roundWon(netWorth),
+      bankRate: bankRate,
+      termYears: termYears,
+      netWorthOk: netWorthOk,
+      products: products,
+      best: best,
+      bestRate: bestP ? bestP.ratePct : 0,
+      bestLoan: bestP ? bestP.loan : 0,
+      bestMonthly: bestP ? bestP.monthlyInterest : 0,
+      bestTotal: bestP ? bestP.totalInterest : 0,
+      bestSelfFunding: bestP ? bestP.selfFunding : roundWon(deposit),
+      bestSavingVsBank: bestP ? bestP.savingVsBank : 0,
+      bestMonthlySavingVsBank: bestP ? bestP.monthlySavingVsBank : 0
+    };
+  }
+
+  /* =====================================================================
+   * 27. 증여세 면제한도·세율·절세 시뮬레이터 (10년 합산·혼인·출산 공제)
+   *    - 상속세 및 증여세법 §53(증여재산공제, 10년 합산): 배우자 6억 /
+   *      직계존속 5,000만(미성년 2,000만) / 직계비속 5,000만 / 4촌 이내 혈족·3촌 이내 인척 1,000만
+   *    - §53의2(혼인·출산 증여재산공제, 2024.1.1. 이후 증여분): 직계존속으로부터
+   *      혼인일 전후 2년 또는 자녀 출생일·입양일부터 2년 이내 증여 → 1억 원
+   *      (혼인·출산 합산 평생 1억 원, 기본공제와 별개)
+   *    - §55 증여세율 10~50% 누진, §56 비과세(과세표준 50만 원 미만),
+   *      §69 신고세액공제 3%(기한 내 신고)
+   *    - 세액: 같은 증여자에게서 10년 이내 받은 증여가액 합산 과세(기납부세액 공제는 단순화)
+   * ===================================================================== */
+
+  var GIFT_SIM = {
+    marriageDeduction: 100000000,
+    generalDeduction: {
+      spouse: 600000000,
+      childAdult: 50000000,
+      childMinor: 20000000,
+      descendant: 50000000,
+      relative: 10000000,
+      other: 0
+    },
+    marriageRelations: { childAdult: true, childMinor: true }
+  };
+
+  function giftTaxOnAmount(amount, deduction, filingOnTime) {
+    var taxable = Math.max(0, amount - deduction);
+    var belowMinimum = taxable > 0 && taxable < GIFT.minimumTaxable;
+    var br = giftBracket(taxable);
+    var rate = (taxable > 0 && !belowMinimum) ? br.rate : 0;
+    var progDed = (taxable > 0 && !belowMinimum) ? br.deduction : 0;
+    var computedTax = (taxable <= 0 || belowMinimum) ? 0 : roundWon(Math.max(0, taxable * br.rate - br.deduction));
+    var filingCredit = filingOnTime ? roundWon(computedTax * GIFT.filingCreditRate) : 0;
+    return {
+      taxable: roundWon(taxable),
+      appliedRate: rate,
+      progressiveDeduction: progDed,
+      computedTax: computedTax,
+      filingCredit: filingCredit,
+      payableTax: computedTax - filingCredit,
+      belowMinimum: belowMinimum
+    };
+  }
+
+  // 10년 간격으로 parts회 나눠 증여할 때 총 납부세액
+  // (매 회 기본공제 한도는 10년마다 새로 적용, 혼인·출산 공제는 평생 1억 한도를 회차별로 이월)
+  function giftSimSplit(total, parts, generalLimit, marriageRemaining, filingOnTime) {
+    var each = total / parts;
+    var marLeft = marriageRemaining;
+    var sum = 0;
+    for (var i = 0; i < parts; i++) {
+      var general = Math.min(each, generalLimit);
+      var marriage = Math.min(Math.max(0, each - general), marLeft);
+      marLeft -= marriage;
+      sum += giftTaxOnAmount(each, general + marriage, filingOnTime).payableTax;
+    }
+    return sum;
+  }
+
+  function calcGiftTaxSim(input) {
+    input = input || {};
+    var relation = GIFT.relations[input.relation] ? input.relation : 'childAdult';
+    var rel = GIFT.relations[relation];
+    var generalLimit = GIFT_SIM.generalDeduction[relation];
+    var gift = nonNeg(input.giftAmount);
+    var priorGift = nonNeg(input.priorGift);
+    var marriageEligible = !!input.marriageEligible && !!GIFT_SIM.marriageRelations[relation];
+    var marriageUsed = Math.min(GIFT_SIM.marriageDeduction, nonNeg(input.marriageUsed));
+    var marriageRemaining = marriageEligible ? Math.max(0, GIFT_SIM.marriageDeduction - marriageUsed) : 0;
+    var filingOnTime = input.filingOnTime !== false;
+
+    var aggregate = priorGift + gift;
+    var generalDeduction = Math.min(aggregate, generalLimit);
+    var marriageDeduction = Math.min(Math.max(0, aggregate - generalDeduction), marriageRemaining);
+    var totalDeduction = generalDeduction + marriageDeduction;
+    var calc = giftTaxOnAmount(aggregate, totalDeduction, filingOnTime);
+
+    // 이번 증여만 단독으로 신고한다고 가정(10년 합산 미반영, 공제 잔액만 적용)
+    var singleBase = Math.min(gift, generalLimit);
+    var singleMarriage = Math.min(Math.max(0, gift - singleBase), marriageRemaining);
+    var single = giftTaxOnAmount(gift, singleBase + singleMarriage, filingOnTime);
+    var additionalByAggregation = calc.payableTax - single.payableTax;
+
+    // 혼인·출산 공제를 적용하지 않았을 때
+    var marriageOff = giftTaxOnAmount(aggregate, generalDeduction, filingOnTime).payableTax;
+    var marriageSaving = marriageOff - calc.payableTax;
+
+    // 이번 증여 후 남은 면제 한도
+    var remainingGeneral = Math.max(0, generalLimit - Math.min(aggregate, generalLimit));
+    var remainingMarriage = marriageEligible ? Math.max(0, marriageRemaining - marriageDeduction) : 0;
+
+    // 분할 증여 시뮬레이터 (이번 증여가액 기준, 10년 간격)
+    var lump = single.payableTax;
+    var split2 = giftSimSplit(gift, 2, generalLimit, marriageRemaining, filingOnTime);
+    var split3 = giftSimSplit(gift, 3, generalLimit, marriageRemaining, filingOnTime);
+
+    return {
+      valid: gift > 0 || priorGift > 0,
+      relation: relation,
+      relationName: rel.name,
+      giftAmount: roundWon(gift),
+      priorGift: roundWon(priorGift),
+      aggregate: roundWon(aggregate),
+      generalLimit: generalLimit,
+      generalDeduction: roundWon(generalDeduction),
+      marriageEligible: marriageEligible,
+      marriageUsed: roundWon(marriageUsed),
+      marriageRemaining: roundWon(marriageRemaining),
+      marriageDeduction: roundWon(marriageDeduction),
+      totalDeduction: roundWon(totalDeduction),
+      taxable: calc.taxable,
+      belowMinimum: calc.belowMinimum,
+      appliedRate: calc.appliedRate,
+      progressiveDeduction: calc.progressiveDeduction,
+      computedTax: calc.computedTax,
+      filingOnTime: filingOnTime,
+      filingCredit: calc.filingCredit,
+      payableTax: calc.payableTax,
+      effectiveRate: aggregate > 0 ? calc.payableTax / aggregate : 0,
+      single: single,
+      additionalByAggregation: roundWon(additionalByAggregation),
+      marriageOff: roundWon(marriageOff),
+      marriageSaving: roundWon(marriageSaving),
+      remainingGeneral: roundWon(remainingGeneral),
+      remainingMarriage: roundWon(remainingMarriage),
+      remainingTotal: roundWon(remainingGeneral + remainingMarriage),
+      simulator: {
+        lump: roundWon(lump),
+        split2: roundWon(split2),
+        split3: roundWon(split3),
+        savingSplit2: roundWon(lump - split2),
+        savingSplit3: roundWon(lump - split3)
+      }
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -3759,6 +4340,9 @@
     COMPOUND: COMPOUND,
     JEONSE_INS: JEONSE_INS,
     MORTGAGE_EARLY: MORTGAGE_EARLY,
+    RETIREMENT: RETIREMENT,
+    JEONSE_LOAN: JEONSE_LOAN,
+    GIFT_SIM: GIFT_SIM,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -3790,6 +4374,9 @@
     calcCompound: calcCompound,
     calcJeonseInsurance: calcJeonseInsurance,
     calcMortgageEarly: calcMortgageEarly,
+    calcRetirementPension: calcRetirementPension,
+    calcJeonseLoan: calcJeonseLoan,
+    calcGiftTaxSim: calcGiftTaxSim,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -3812,7 +4399,12 @@
     compoundTaxOf: compoundTaxOf,
     compoundTaxRate: compoundTaxRate,
     jeonseHugBucket: jeonseHugBucket,
-    amortFixed: amortFixed
+    amortFixed: amortFixed,
+    retirementServiceDeduction: retirementServiceDeduction,
+    retirementConvertedDeduction: retirementConvertedDeduction,
+    retirementTaxDetail: retirementTaxDetail,
+    jeonseLoanTier: jeonseLoanTier,
+    giftTaxOnAmount: giftTaxOnAmount
   };
 
   root.MoneyEngine = api;
