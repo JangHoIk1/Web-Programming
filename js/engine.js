@@ -4307,6 +4307,404 @@
   }
 
   /* =====================================================================
+   * 28. 간이과세자 vs 일반과세자 부가가치세·세부담 비교 계산기 (2026~2027)
+   *    - 간이과세 기준: 직전 연도 공급대가 1억 400만 원 미만
+   *      [부가가치세법 §61①, 시행령 §109①] — 부동산임대업·과세유흥장소는 4,800만 원 미만
+   *    - 간이과세 납부세액 = 공급대가 × 업종별 부가가치율 × 10% − 공제세액
+   *      [부가가치세법 §63②, 시행령 §111②]
+   *      · 공제세액 = 세금계산서등 수취분 공급대가 × 0.5% [§63③1]
+   *      · 해당 과세기간 공급대가 4,800만 원 미만 → 납부의무 면제 [§69①]
+   *    - 업종별 부가가치율(2021.7.1.~): 소매·음식점 15% / 제조·농림어업·소화물운송 20%
+   *      / 숙박업 25% / 건설·운수창고·정보통신업 30% / 그 밖의 서비스업 30%
+   *      / 금융·보험·전문과학기술·사업시설관리·부동산 관련 서비스·부동산임대업 40%
+   *    - 일반과세 납부세액 = 공급대가 × 10/110 − 매입 공급대가 × 10/110 (음수면 환급)
+   *    - 7월 예정부과 고지 = 직전 과세기간 납부세액의 50% (50만 원 미만 미징수) [§66①]
+   *    - 세금계산서 발급 의무: 직전 연도 공급대가 4,800만 원 이상 간이과세자 [§36①]
+   * ===================================================================== */
+
+  var VAT_SELLER = {
+    simpleThreshold: 104000000,
+    specialThreshold: 48000000,
+    exemptionLimit: 48000000,
+    receiptLimit: 48000000,
+    vatRate: 0.10,
+    purchaseCreditRate: 0.005,
+    industries: {
+      retail: { key: 'retail', name: '소매업·음식점업 등', rate: 0.15,
+        desc: '소매업, 재생용 재료 수집·판매업, 음식점업' },
+      manufacture: { key: 'manufacture', name: '제조업·농림어업 등', rate: 0.20,
+        desc: '제조업, 농업·임업 및 어업, 소화물 전문 운송업' },
+      lodging: { key: 'lodging', name: '숙박업', rate: 0.25,
+        desc: '숙박업' },
+      construction: { key: 'construction', name: '건설·운수창고·정보통신업', rate: 0.30,
+        desc: '건설업, 운수 및 창고업, 정보통신업' },
+      service: { key: 'service', name: '그 밖의 서비스업', rate: 0.30,
+        desc: '그 밖의 서비스업' },
+      finance: { key: 'finance', name: '금융·보험·부동산임대업 등', rate: 0.40,
+        desc: '금융 및 보험 관련 서비스업, 전문·과학 및 기술서비스업, 사업시설관리·사업지원 및 임대서비스업, 부동산 관련 서비스업, 부동산임대업' }
+    },
+    industryOrder: ['retail', 'manufacture', 'lodging', 'construction', 'service', 'finance']
+  };
+
+  /**
+   * calcVatSeller(input)
+   * input: {
+   *   industry: 'retail' | 'manufacture' | 'lodging' | 'construction' | 'service' | 'finance',
+   *   annualSales: 80000000,     // 연간 매출 공급대가(부가세 포함)
+   *   annualPurchase: 40000000,  // 연간 매입 공급대가(세금계산서·카드 수취분)
+   *   specialIndustry: false     // 부동산임대업·과세유흥장소 여부 (간이 기준 4,800만 원)
+   * }
+   */
+  function calcVatSeller(input) {
+    input = input || {};
+    var sales = nonNeg(input.annualSales);
+    var purchase = nonNeg(input.annualPurchase);
+    var industryKey = VAT_SELLER.industries[input.industry] ? input.industry : 'retail';
+    var ind = VAT_SELLER.industries[industryKey];
+    var special = !!input.specialIndustry;
+    var threshold = special ? VAT_SELLER.specialThreshold : VAT_SELLER.simpleThreshold;
+    var valid = sales > 0;
+
+    // 간이과세
+    var simpleOutput = roundWon(sales * ind.rate * VAT_SELLER.vatRate);
+    var simplePurchaseCredit = roundWon(purchase * VAT_SELLER.purchaseCreditRate);
+    var simpleBeforeExempt = Math.max(0, simpleOutput - simplePurchaseCredit);
+    var exempt = sales < VAT_SELLER.exemptionLimit;
+    var simpleTax = exempt ? 0 : simpleBeforeExempt;
+    var simpleEligible = sales < threshold;
+    var simplePrepaid = (!exempt && simpleTax * 0.5 >= 500000)
+      ? Math.floor(simpleTax * 0.5 / 1000) * 1000 : 0;
+
+    // 일반과세
+    var generalOutput = roundWon(sales * 10 / 110);
+    var generalInput = roundWon(purchase * 10 / 110);
+    var generalTax = generalOutput - generalInput;
+
+    var diff = generalTax - simpleTax;
+    var winner;
+    if (!simpleEligible) { winner = 'general'; }
+    else if (diff > 0) { winner = 'simple'; }
+    else if (diff < 0) { winner = 'general'; }
+    else { winner = 'even'; }
+
+    // 손익분기 매입 비율: (매출 − 매입) ÷ 11 = 매출 × 부가가치율 × 10% − 매입 × 0.5%
+    var breakEvenPurchaseRatio = null;
+    if (simpleEligible && !exempt) {
+      var denom = (1 / 11) - VAT_SELLER.purchaseCreditRate;
+      if (denom > 0) {
+        breakEvenPurchaseRatio = ((1 / 11) - ind.rate * VAT_SELLER.vatRate) / denom;
+        if (breakEvenPurchaseRatio < 0) { breakEvenPurchaseRatio = 0; }
+        if (breakEvenPurchaseRatio > 1) { breakEvenPurchaseRatio = null; }
+      }
+    }
+    var breakEvenPurchase = (breakEvenPurchaseRatio === null) ? null : roundWon(sales * breakEvenPurchaseRatio);
+
+    // 매출 규모별 비교 (입력한 매입 비중이 그대로 유지된다고 가정)
+    var purchaseRatio = sales > 0 ? purchase / sales : 0;
+    var scenarioSales = [30000000, 48000000, 60000000, 80000000, 100000000, 120000000];
+    var scenarios = [];
+    for (var i = 0; i < scenarioSales.length; i++) {
+      var s = scenarioSales[i];
+      var p = s * purchaseRatio;
+      var sBefore = Math.max(0, roundWon(s * ind.rate * VAT_SELLER.vatRate) - roundWon(p * VAT_SELLER.purchaseCreditRate));
+      var sEx = s < VAT_SELLER.exemptionLimit;
+      var sTax = sEx ? 0 : sBefore;
+      var gTax = roundWon(s * 10 / 110) - roundWon(p * 10 / 110);
+      var sEligible = s < threshold;
+      var sWinner;
+      if (!sEligible) { sWinner = 'general'; }
+      else if (gTax > sTax) { sWinner = 'simple'; }
+      else if (gTax < sTax) { sWinner = 'general'; }
+      else { sWinner = 'even'; }
+      scenarios.push({
+        sales: s,
+        purchase: roundWon(p),
+        simpleEligible: sEligible,
+        exempt: sEx,
+        simpleTax: sTax,
+        generalTax: gTax,
+        diff: gTax - sTax,
+        winner: sWinner
+      });
+    }
+
+    return {
+      valid: valid,
+      annualSales: roundWon(sales),
+      annualPurchase: roundWon(purchase),
+      purchaseRatio: purchaseRatio,
+      industry: industryKey,
+      industryName: ind.name,
+      industryDesc: ind.desc,
+      valueAddedRate: ind.rate,
+      effectiveSimpleRate: ind.rate * VAT_SELLER.vatRate,
+      specialIndustry: special,
+      threshold: threshold,
+      simpleEligible: simpleEligible,
+      exempt: exempt,
+      simpleOutputTax: simpleOutput,
+      simplePurchaseCredit: simplePurchaseCredit,
+      simpleTaxBeforeExempt: simpleBeforeExempt,
+      simpleTax: simpleTax,
+      simpleEffectiveRate: sales > 0 ? simpleTax / sales : 0,
+      simplePrepaid: simplePrepaid,
+      receiptRequired: sales >= VAT_SELLER.receiptLimit,
+      generalOutputTax: generalOutput,
+      generalInputTax: generalInput,
+      generalTax: generalTax,
+      generalRefund: generalTax < 0 ? -generalTax : 0,
+      generalEffectiveRate: sales > 0 ? generalTax / sales : 0,
+      diff: diff,
+      simpleSaving: diff > 0 ? diff : 0,
+      winner: winner,
+      breakEvenPurchaseRatio: breakEvenPurchaseRatio,
+      breakEvenPurchase: breakEvenPurchase,
+      scenarios: scenarios
+    };
+  }
+
+  /* =====================================================================
+   * 29. 시급·일급·주급·월급·연봉 실시간 환산기 (주휴수당 포함/미포함)
+   *    - 주휴수당: 주 15시간 이상 근로자 → min(주 소정근로시간, 40) ÷ 40 × 8 × 시급
+   *      [근로기준법 §55, 시행령 §30]
+   *    - 월 평균 주수 = 365 ÷ 7 ÷ 12 = 4.345238… (365 ÷ 84)
+   *    - 월 급여 = (시급 × 주 소정근로시간 + 주휴수당) × 4.345238…
+   *      · 주 40시간 → 월 208.57시간(표준 209시간)
+   *    - 최저임금: 2026년 10,320원 · 2027년 10,700원
+   *      [고용노동부 고시 제2025-47호 · 제2026-60호]
+   * ===================================================================== */
+
+  var PAY_CONVERT = {
+    years: { '2026': 10320, '2027': 10700 },
+    weeksPerMonth: 365 / 84,
+    weeklyMinHours: 15,
+    weeklyCapHours: 40,
+    bases: { hourly: '시급', daily: '일급', weekly: '주급', monthly: '월급', annual: '연봉' }
+  };
+
+  /**
+   * calcPayConvert(input)
+   * input: {
+   *   basis: 'hourly' | 'daily' | 'weekly' | 'monthly' | 'annual',
+   *   amount: 10320,          // 기준 유형의 금액
+   *   hoursPerDay: 8,         // 1일 소정근로시간
+   *   daysPerWeek: 5,         // 주 근무일수
+   *   includeHoliday: true    // 주휴수당 포함 여부
+   * }
+   */
+  function calcPayConvert(input) {
+    input = input || {};
+    var basis = PAY_CONVERT.bases[input.basis] ? input.basis : 'hourly';
+    var amount = nonNeg(input.amount);
+    var hoursPerDay = Math.min(24, nonNeg(input.hoursPerDay));
+    var daysPerWeek = Math.min(7, nonNeg(input.daysPerWeek));
+    var includeHoliday = input.includeHoliday !== false;
+    var valid = amount > 0 && hoursPerDay > 0 && daysPerWeek > 0;
+
+    var weeklyHours = hoursPerDay * daysPerWeek;
+    var holidayEligible = includeHoliday && weeklyHours >= PAY_CONVERT.weeklyMinHours;
+    var weeklyHolidayHours = holidayEligible
+      ? (Math.min(weeklyHours, PAY_CONVERT.weeklyCapHours) / PAY_CONVERT.weeklyCapHours) * 8 : 0;
+    var paidWeeklyHours = weeklyHours + weeklyHolidayHours;
+    var wpm = PAY_CONVERT.weeksPerMonth;
+    var monthlyWorkHours = weeklyHours * wpm;
+    var monthlyPaidHours = paidWeeklyHours * wpm;
+
+    var hourly = 0;
+    if (valid) {
+      if (basis === 'hourly') { hourly = amount; }
+      else if (basis === 'daily') { hourly = amount / hoursPerDay; }
+      else if (basis === 'weekly') { hourly = amount / paidWeeklyHours; }
+      else if (basis === 'monthly') { hourly = amount / monthlyPaidHours; }
+      else { hourly = amount / 12 / monthlyPaidHours; }
+    }
+
+    var dailyPay = hourly * hoursPerDay;
+    var weeklyBasePay = hourly * weeklyHours;
+    var weeklyHolidayPay = hourly * weeklyHolidayHours;
+    var weeklyTotal = weeklyBasePay + weeklyHolidayPay;
+    var monthlyBaseRaw = hourly * monthlyWorkHours;
+    var monthlyHolidayRaw = hourly * weeklyHolidayHours * wpm;
+    var monthlyTotalRaw = monthlyBaseRaw + monthlyHolidayRaw;
+    var annualTotal = monthlyTotalRaw * 12;
+    var effectiveHourly = monthlyWorkHours > 0 ? monthlyTotalRaw / monthlyWorkHours : 0;
+
+    var min2026 = PAY_CONVERT.years['2026'];
+    var min2027 = PAY_CONVERT.years['2027'];
+    var belowMin2026 = valid && hourly < min2026;
+    var belowMin2027 = valid && hourly < min2027;
+
+    return {
+      valid: valid,
+      basis: basis,
+      basisName: PAY_CONVERT.bases[basis],
+      amount: roundWon(amount),
+      hoursPerDay: hoursPerDay,
+      daysPerWeek: daysPerWeek,
+      weeklyHours: weeklyHours,
+      includeHoliday: includeHoliday,
+      holidayEligible: holidayEligible,
+      weeklyHolidayHours: weeklyHolidayHours,
+      paidWeeklyHours: paidWeeklyHours,
+      monthlyWorkHours: roundWon(monthlyWorkHours),
+      monthlyPaidHours: roundWon(monthlyPaidHours),
+      hourly: Math.round(hourly * 100) / 100,
+      hourlyRounded: roundWon(hourly),
+      dailyPay: roundWon(dailyPay),
+      weeklyBasePay: roundWon(weeklyBasePay),
+      weeklyHolidayPay: roundWon(weeklyHolidayPay),
+      weeklyTotal: roundWon(weeklyTotal),
+      monthlyBasePay: roundWon(monthlyBaseRaw),
+      monthlyHolidayPay: roundWon(monthlyHolidayRaw),
+      monthlyTotal: roundWon(monthlyTotalRaw),
+      annualTotal: roundWon(annualTotal),
+      effectiveHourly: Math.round(effectiveHourly * 100) / 100,
+      minWage2026: min2026,
+      minWage2027: min2027,
+      belowMin2026: belowMin2026,
+      belowMin2027: belowMin2027,
+      gap2026: belowMin2026 ? roundWon(min2026 - hourly) : 0,
+      gap2027: belowMin2027 ? roundWon(min2027 - hourly) : 0,
+      ratio2026: min2026 > 0 ? hourly / min2026 : 0,
+      ratio2027: min2027 > 0 ? hourly / min2027 : 0
+    };
+  }
+
+  /* =====================================================================
+   * 30. 배당금 월수령 · 은퇴 FIRE 목표자산 계산기
+   *    - 배당소득세 15.4% = 소득세 14% + 지방소득세 1.4% [소득세법 §17, §129]
+   *      · 연간 금융소득(이자+배당) 합계 2,000만 원 초과 시 금융소득종합과세 대상
+   *    - 목표자산 = 목표 월 배당(세후) × 12 ÷ (배당수익률 × (1 − 15.4%))
+   *    - 목표 달성 기간: 매월 적립 + 월 복리(배당 재투자 가정, 월 수익률 = 연 배당수익률 ÷ 12)
+   * ===================================================================== */
+
+  var DIVIDEND_FIRE = {
+    dividendTax: 0.154,
+    comprehensiveThreshold: 20000000,
+    maxYears: 60,
+    alternateYields: [0.03, 0.035, 0.04, 0.045, 0.05]
+  };
+
+  // 매월 적립(기말) + 월 복리로 목표자산에 도달하는 개월 수 (최대 60년, 불가능하면 null)
+  function dividendFireMonths(current, monthly, annualYield, target) {
+    if (target <= current) { return 0; }
+    var mr = annualYield / 12;
+    if (monthly <= 0 && mr <= 0) { return null; }
+    var bal = current;
+    var maxMonths = DIVIDEND_FIRE.maxYears * 12;
+    for (var m = 1; m <= maxMonths; m++) {
+      bal = bal * (1 + mr) + monthly;
+      if (bal >= target) { return m; }
+    }
+    return null;
+  }
+
+  /**
+   * calcDividendFire(input)
+   * input: {
+   *   targetMonthly: 3000000,   // 목표 월 배당금(세후, 원)
+   *   currentAssets: 50000000,  // 현재 투자 자산
+   *   monthlyInvest: 1000000,   // 월 추가 투자금
+   *   dividendYield: 3.5,       // 배당수익률(연 %)
+   *   currentAge: 30            // 현재 만 나이
+   * }
+   */
+  function calcDividendFire(input) {
+    input = input || {};
+    var targetMonthly = nonNeg(input.targetMonthly);
+    var current = nonNeg(input.currentAssets);
+    var monthly = nonNeg(input.monthlyInvest);
+    var y = num(input.dividendYield, 3.5);
+    if (y > 1) { y = y / 100; }
+    if (y < 0) { y = 0; }
+    if (y > 1) { y = 1; }
+    var age = Math.floor(nonNeg(input.currentAge));
+    var afterTax = 1 - DIVIDEND_FIRE.dividendTax;
+    var valid = targetMonthly > 0 && y > 0;
+
+    var targetAnnualAfterTax = targetMonthly * 12;
+    var targetAnnualGross = targetAnnualAfterTax / afterTax;
+    var targetAnnualTax = targetAnnualGross - targetAnnualAfterTax;
+    var targetAssets = y > 0 ? targetAnnualGross / y : 0;
+
+    var currentAnnualGross = current * y;
+    var currentAnnualAfterTax = currentAnnualGross * afterTax;
+    var currentMonthlyAfterTax = currentAnnualAfterTax / 12;
+    var shortfall = Math.max(0, targetAssets - current);
+    var progress = targetAssets > 0 ? Math.min(1, current / targetAssets) : 0;
+
+    var months = valid ? dividendFireMonths(current, monthly, y, targetAssets) : null;
+    var achieved = months !== null;
+    var years = achieved ? Math.floor(months / 12) : null;
+    var monthsPart = achieved ? (months % 12) : null;
+    var reachedAge = (achieved && age > 0) ? age + Math.floor(months / 12) : null;
+
+    // 연차별 추이 (달성 연도까지, 불가능하면 30년)
+    var schedule = [];
+    if (valid) {
+      var endYear = achieved ? Math.max(1, Math.ceil(months / 12)) : 30;
+      var bal = current;
+      var mr = y / 12;
+      for (var yy = 1; yy <= endYear; yy++) {
+        for (var k = 0; k < 12; k++) { bal = bal * (1 + mr) + monthly; }
+        var gross = bal * y;
+        schedule.push({
+          year: yy,
+          balance: roundWon(bal),
+          annualGross: roundWon(gross),
+          annualAfterTax: roundWon(gross * afterTax),
+          monthlyAfterTax: roundWon(gross * afterTax / 12)
+        });
+      }
+    }
+
+    // 수익률별 목표자산·달성 기간 비교
+    var yieldTable = [];
+    var ys = DIVIDEND_FIRE.alternateYields;
+    for (var i = 0; i < ys.length; i++) {
+      var ay = ys[i];
+      var tgt = targetAnnualGross / ay;
+      var mm = dividendFireMonths(current, monthly, ay, tgt);
+      yieldTable.push({
+        yield: ay,
+        targetAssets: roundWon(tgt),
+        months: mm,
+        years: mm === null ? null : Math.floor(mm / 12),
+        monthsPart: mm === null ? null : (mm % 12)
+      });
+    }
+
+    return {
+      valid: valid,
+      targetMonthly: roundWon(targetMonthly),
+      dividendYield: y,
+      dividendTax: DIVIDEND_FIRE.dividendTax,
+      afterTaxRate: afterTax,
+      currentAssets: roundWon(current),
+      monthlyInvest: roundWon(monthly),
+      currentAge: age,
+      targetAnnualAfterTax: roundWon(targetAnnualAfterTax),
+      targetAnnualGross: roundWon(targetAnnualGross),
+      targetAnnualTax: roundWon(targetAnnualTax),
+      targetAssets: roundWon(targetAssets),
+      currentAnnualGross: roundWon(currentAnnualGross),
+      currentAnnualAfterTax: roundWon(currentAnnualAfterTax),
+      currentMonthlyAfterTax: roundWon(currentMonthlyAfterTax),
+      shortfall: roundWon(shortfall),
+      progress: progress,
+      monthsToGoal: months,
+      yearsToGoal: years,
+      monthsPart: monthsPart,
+      reachedAge: reachedAge,
+      achieved: achieved,
+      comprehensive: targetAnnualGross > DIVIDEND_FIRE.comprehensiveThreshold,
+      comprehensiveThreshold: DIVIDEND_FIRE.comprehensiveThreshold,
+      schedule: schedule,
+      yieldTable: yieldTable
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -4343,6 +4741,9 @@
     RETIREMENT: RETIREMENT,
     JEONSE_LOAN: JEONSE_LOAN,
     GIFT_SIM: GIFT_SIM,
+    VAT_SELLER: VAT_SELLER,
+    PAY_CONVERT: PAY_CONVERT,
+    DIVIDEND_FIRE: DIVIDEND_FIRE,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -4377,6 +4778,9 @@
     calcRetirementPension: calcRetirementPension,
     calcJeonseLoan: calcJeonseLoan,
     calcGiftTaxSim: calcGiftTaxSim,
+    calcVatSeller: calcVatSeller,
+    calcPayConvert: calcPayConvert,
+    calcDividendFire: calcDividendFire,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -4404,7 +4808,8 @@
     retirementConvertedDeduction: retirementConvertedDeduction,
     retirementTaxDetail: retirementTaxDetail,
     jeonseLoanTier: jeonseLoanTier,
-    giftTaxOnAmount: giftTaxOnAmount
+    giftTaxOnAmount: giftTaxOnAmount,
+    dividendFireMonths: dividendFireMonths
   };
 
   root.MoneyEngine = api;

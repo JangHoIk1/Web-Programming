@@ -3268,6 +3268,339 @@
   }
 
   /* =====================================================================
+   * 28. 간이과세자 vs 일반과세자 부가세·세부담 비교 계산기
+   * ===================================================================== */
+  function readVatSellerInput() {
+    return {
+      industry: $('vs-industry') ? $('vs-industry').value : 'retail',
+      annualSales: numVal($('vs-sales')),
+      annualPurchase: numVal($('vs-purchase')),
+      specialIndustry: $('vs-special') ? $('vs-special').checked : false
+    };
+  }
+
+  function updateVatSeller() {
+    var input = readVatSellerInput();
+    var r = E.calcVatSeller(input);
+
+    text($('vs-badge'), r.industryName + ' · 부가가치율 ' + pct(r.valueAddedRate, 0) + ' (간이 부가세율 '
+      + pct(r.effectiveSimpleRate, 1) + ') · 매출 ' + won(r.annualSales) + ' · 매입 ' + won(r.annualPurchase));
+
+    text($('res-vs-simple'), won(r.simpleTax));
+    text($('res-vs-simple-sub'), r.exempt ? '납부의무 면제 (공급대가 4,800만 원 미만)'
+      : '산출 ' + won(r.simpleOutputTax) + ' − 매입공제 ' + won(r.simplePurchaseCredit));
+    text($('res-vs-general'), won(r.generalTax));
+    text($('res-vs-general-sub'), '매출세액 ' + won(r.generalOutputTax) + ' − 매입세액 ' + won(r.generalInputTax)
+      + (r.generalRefund > 0 ? ' (환급 ' + won(r.generalRefund) + ')' : ''));
+
+    var wName = r.winner === 'simple' ? '간이과세' : (r.winner === 'general' ? '일반과세' : '동일');
+    text($('res-vs-winner'), wName);
+    text($('res-vs-winner-sub'), r.winner === 'even' ? '두 유형의 납부세액이 같습니다'
+      : (r.winner === 'simple' ? '일반과세보다 ' + won(Math.abs(r.diff)) + ' 적음'
+        : (r.simpleEligible ? '간이과세보다 ' + won(Math.abs(r.diff)) + ' 적음' : '간이과세 불가(기준 초과) — 일반과세 적용')));
+
+    text($('res-vs-breakeven'), r.breakEvenPurchaseRatio === null ? '—' : pct(r.breakEvenPurchaseRatio, 1));
+    text($('res-vs-breakeven-sub'), r.breakEvenPurchase === null
+      ? (r.exempt ? '납부의무 면제 구간 — 간이과세가 항상 유리' : '간이과세 기준 초과 — 손익분기 없음')
+      : '매입이 매출의 ' + pct(r.breakEvenPurchaseRatio, 1) + '(' + won(r.breakEvenPurchase) + ')를 넘으면 일반과세가 유리');
+
+    var alertEl = $('vs-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '연간 매출(공급대가)을 입력하면 간이과세와 일반과세의 부가세 부담을 비교합니다.';
+      } else if (!r.simpleEligible) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '연간 공급대가 ' + won(r.annualSales) + '이 간이과세 기준 ' + won(r.threshold)
+          + ' 이상이므로 일반과세 대상입니다. 일반과세 납부세액은 ' + won(r.generalTax) + '입니다.';
+      } else if (r.exempt) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '연간 공급대가가 4,800만 원 미만이라 간이과세 납부의무가 면제됩니다(신고는 필요). 일반과세라면 '
+          + won(r.generalTax) + '을 납부합니다.';
+      } else if (r.winner === 'simple') {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '간이과세가 유리합니다 — 간이과세 ' + won(r.simpleTax) + ' vs 일반과세 ' + won(r.generalTax)
+          + ' (차이 ' + won(r.diff) + '). 매입이 매출의 ' + pct(r.breakEvenPurchaseRatio, 1) + '를 넘으면 일반과세가 유리합니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '일반과세가 유리합니다 — 일반과세 ' + won(r.generalTax) + ' vs 간이과세 ' + won(r.simpleTax)
+          + ' (차이 ' + won(-r.diff) + '). 매입 비중이 매출의 ' + pct(r.breakEvenPurchaseRatio, 1) + '를 넘으면 일반과세가 유리합니다.';
+      }
+    }
+
+    text($('res-vs-sales'), won(r.annualSales));
+    text($('res-vs-purchase'), won(r.annualPurchase) + ' (매출의 ' + pct(r.purchaseRatio, 1) + ')');
+    text($('res-vs-industry'), r.industryName + ' — 부가가치율 ' + pct(r.valueAddedRate, 0) + ' → 간이 부가세율 ' + pct(r.effectiveSimpleRate, 1));
+    text($('res-vs-simple-output'), won(r.simpleOutputTax) + ' (' + won(r.annualSales) + ' × ' + pct(r.valueAddedRate, 0) + ' × 10%)');
+    text($('res-vs-simple-credit'), '−' + won(r.simplePurchaseCredit) + ' (매입 ' + won(r.annualPurchase) + ' × 0.5%)');
+    text($('res-vs-simple-tax'), won(r.simpleTaxBeforeExempt) + (r.exempt ? ' → 납부의무 면제 0원' : ''));
+    text($('res-vs-simple-exempt'), r.exempt ? '면제 (공급대가 4,800만 원 미만)' : '해당 없음');
+    text($('res-vs-simple-prepaid'), r.simplePrepaid > 0 ? won(r.simplePrepaid) + ' (7월 예정부과 · 전기 납부세액의 50% 가정)' : '없음 (50만 원 미만)');
+    text($('res-vs-simple-eff'), pct(r.simpleEffectiveRate, 2));
+    text($('res-vs-general-output'), won(r.generalOutputTax) + ' (' + won(r.annualSales) + ' ÷ 11)');
+    text($('res-vs-general-input'), '−' + won(r.generalInputTax) + ' (' + won(r.annualPurchase) + ' ÷ 11)');
+    text($('res-vs-general-tax'), won(r.generalTax) + (r.generalRefund > 0 ? ' (환급 ' + won(r.generalRefund) + ')' : ''));
+    text($('res-vs-general-eff'), pct(r.generalEffectiveRate, 2));
+    text($('res-vs-diff'), wonSigned(r.diff) + ' (일반과세 − 간이과세)');
+    text($('res-vs-eligibility'), r.simpleEligible
+      ? '충족 — 공급대가 ' + won(r.annualSales) + ' < 기준 ' + won(r.threshold)
+      : '초과 — 공급대가 ' + won(r.annualSales) + ' ≥ 기준 ' + won(r.threshold) + ' (일반과세로 전환)');
+    text($('res-vs-receipt'), r.receiptRequired ? '발급 의무 있음 (직전 연도 공급대가 4,800만 원 이상)' : '의무 없음 — 영수증만 발급 (4,800만 원 미만)');
+
+    var body = $('vs-scenario-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < r.scenarios.length; i++) {
+        var s = r.scenarios[i];
+        var w = s.winner === 'simple' ? '간이과세' : (s.winner === 'general' ? '일반과세' : '동일');
+        var note = '';
+        if (!s.simpleEligible) { note = ' <span class="hint">(간이 기준 초과)</span>'; }
+        else if (s.exempt) { note = ' <span class="hint">(납부의무 면제)</span>'; }
+        rows.push('<tr' + (s.sales === r.annualSales ? ' class="is-active"' : '') + '><td class="nowrap">' + won(s.sales) + '</td>'
+          + '<td class="nowrap">' + won(s.simpleTax) + note + '</td>'
+          + '<td class="nowrap">' + won(s.generalTax) + '</td>'
+          + '<td class="nowrap">' + won(s.diff > 0 ? s.diff : -s.diff) + (s.diff > 0 ? ' (간이 유리)' : (s.diff < 0 ? ' (일반 유리)' : '')) + '</td>'
+          + '<td class="nowrap">' + w + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initVatSeller() {
+    var form = $('vat-seller-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateVatSeller);
+    form.addEventListener('change', updateVatSeller);
+    qsa('.quick-btn[data-vs-sales]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('vs-sales').value = Number(parseFloat(btn.getAttribute('data-vs-sales'))).toLocaleString('ko-KR');
+        updateVatSeller();
+      });
+    });
+    qsa('.quick-btn[data-vs-purchase]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('vs-purchase').value = Number(parseFloat(btn.getAttribute('data-vs-purchase'))).toLocaleString('ko-KR');
+        updateVatSeller();
+      });
+    });
+    updateVatSeller();
+  }
+
+  /* =====================================================================
+   * 29. 시급·일급·주급·월급·연봉 실시간 환산기 (주휴수당 포함/미포함)
+   * ===================================================================== */
+  var PC_BASIS_LABEL = { hourly: '시급', daily: '일급', weekly: '주급', monthly: '월급', annual: '연봉' };
+
+  function readPayConvertInput() {
+    return {
+      basis: $('pc-basis') ? $('pc-basis').value : 'hourly',
+      amount: numVal($('pc-amount')),
+      hoursPerDay: $('pc-hours') ? (parseFloat($('pc-hours').value) || 0) : 8,
+      daysPerWeek: $('pc-days') ? (parseFloat($('pc-days').value) || 0) : 5,
+      includeHoliday: $('pc-holiday') ? $('pc-holiday').checked : true
+    };
+  }
+
+  function updatePayConvert() {
+    var input = readPayConvertInput();
+    var r = E.calcPayConvert(input);
+
+    text($('pc-badge'), r.basisName + ' ' + won(r.amount) + ' → 시급 ' + won(r.hourlyRounded) + ' · 주 ' + r.weeklyHours + '시간 · '
+      + (r.includeHoliday ? (r.holidayEligible ? '주휴수당 포함' : '주휴수당 대상 아님(주 15시간 미만)') : '주휴수당 미포함'));
+
+    text($('res-pc-hourly'), won(r.hourlyRounded));
+    text($('res-pc-hourly-sub'), r.holidayEligible ? '주휴 반영 실질 시급 ' + won(r.effectiveHourly) : '주휴수당 미포함 기준 시급');
+    text($('res-pc-daily'), won(r.dailyPay));
+    text($('res-pc-daily-sub'), '시급 × ' + r.hoursPerDay + '시간');
+    text($('res-pc-weekly'), won(r.weeklyTotal));
+    text($('res-pc-weekly-sub'), '기본 ' + won(r.weeklyBasePay) + ' + 주휴 ' + won(r.weeklyHolidayPay));
+    text($('res-pc-monthly'), won(r.monthlyTotal));
+    text($('res-pc-monthly-sub'), '기본 ' + won(r.monthlyBasePay) + ' + 주휴 ' + won(r.monthlyHolidayPay));
+
+    var alertEl = $('pc-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '금액과 근무시간(1일 시간·주 근무일수)을 확인하세요.';
+      } else if (r.belowMin2027) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '환산 시급 ' + won(r.hourlyRounded) + '은 ' + (r.belowMin2026 ? '2026년 최저임금 ' + won(r.minWage2026) + '(부족 '
+          + won(r.gap2026) + ')과 ' : '') + '2027년 최저임금 ' + won(r.minWage2027) + '보다 ' + won(r.gap2027) + ' 낮습니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '환산 시급 ' + won(r.hourlyRounded) + '은 2026년 최저임금 ' + won(r.minWage2026) + '('
+          + pct(r.ratio2026, 1) + '), 2027년 최저임금 ' + won(r.minWage2027) + '(' + pct(r.ratio2027, 1) + ') 이상입니다 · 월급 '
+          + won(r.monthlyTotal) + ' · 연봉 ' + won(r.annualTotal);
+      }
+    }
+
+    text($('res-pc-basis'), r.basisName + ' ' + won(r.amount) + ' 기준');
+    text($('res-pc-annual'), won(r.annualTotal));
+    text($('res-pc-weekly-base'), won(r.weeklyBasePay));
+    text($('res-pc-weekly-holiday'), won(r.weeklyHolidayPay) + ' (' + r.weeklyHolidayHours + '시간)');
+    text($('res-pc-monthly-base'), won(r.monthlyBasePay));
+    text($('res-pc-monthly-holiday'), won(r.monthlyHolidayPay));
+    text($('res-pc-weeklyhours'), r.weeklyHours + '시간 (' + r.hoursPerDay + '시간 × ' + r.daysPerWeek + '일)');
+    text($('res-pc-holidayhours'), r.weeklyHolidayHours + '시간' + (r.holidayEligible ? '' : ' — 주 15시간 미만이거나 미포함'));
+    text($('res-pc-monthlyhours'), r.monthlyPaidHours + '시간 (월 평균 4.345주)');
+    text($('res-pc-effective'), won(r.effectiveHourly));
+    text($('res-pc-min2026'), (r.belowMin2026 ? '미달 — 부족 ' + won(r.gap2026) : '이상') + ' · 최저임금 대비 ' + pct(r.ratio2026, 1));
+    text($('res-pc-min2027'), (r.belowMin2027 ? '미달 — 부족 ' + won(r.gap2027) : '이상') + ' · 최저임금 대비 ' + pct(r.ratio2027, 1));
+  }
+
+  function initPayConvert() {
+    var form = $('pay-convert-form');
+    if (!form) { return; }
+    form.addEventListener('input', updatePayConvert);
+    form.addEventListener('change', updatePayConvert);
+    qsa('.quick-btn[data-pc-amount]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if ($('pc-basis')) { $('pc-basis').value = 'hourly'; }
+        $('pc-amount').value = Number(parseFloat(btn.getAttribute('data-pc-amount'))).toLocaleString('ko-KR');
+        updatePayConvert();
+      });
+    });
+    updatePayConvert();
+  }
+
+  /* =====================================================================
+   * 30. 배당금 월수령 · 은퇴 FIRE 목표자산 계산기
+   * ===================================================================== */
+  function readDividendFireInput() {
+    return {
+      targetMonthly: numVal($('df-target')),
+      currentAssets: numVal($('df-current')),
+      monthlyInvest: numVal($('df-monthly')),
+      dividendYield: $('df-yield') ? (parseFloat($('df-yield').value) || 0) : 3.5,
+      currentAge: $('df-age') ? (parseInt($('df-age').value, 10) || 0) : 30
+    };
+  }
+
+  function dfPeriodText(r) {
+    if (!r.achieved) { return '달성 불가'; }
+    if (r.monthsToGoal === 0) { return '이미 달성'; }
+    return r.yearsToGoal + '년 ' + r.monthsPart + '개월';
+  }
+
+  function updateDividendFire() {
+    var input = readDividendFireInput();
+    var r = E.calcDividendFire(input);
+
+    text($('df-badge'), '목표 월 ' + won(r.targetMonthly) + '(세후) · 수익률 ' + pct(r.dividendYield, 1)
+      + ' · 현재 ' + won(r.currentAssets) + ' · 월 ' + won(r.monthlyInvest) + ' 적립');
+
+    text($('res-df-target-assets'), won(r.targetAssets));
+    text($('res-df-target-assets-sub'), '목표 월 ' + won(r.targetMonthly) + '(세후) · 연 세전 배당 ' + won(r.targetAnnualGross));
+    text($('res-df-current-monthly'), won(r.currentMonthlyAfterTax));
+    text($('res-df-current-monthly-sub'), '현재 자산 ' + won(r.currentAssets) + ' × ' + pct(r.dividendYield, 1) + ' × (1 − 15.4%) ÷ 12');
+    text($('res-df-shortfall'), won(r.shortfall));
+    text($('res-df-shortfall-sub'), '목표의 ' + pct(r.progress, 1) + ' 달성');
+    text($('res-df-time'), dfPeriodText(r));
+    text($('res-df-time-sub'), r.achieved
+      ? (r.reachedAge !== null ? '만 ' + r.reachedAge + '세 무렵 · ' + r.monthsToGoal + '개월' : r.monthsToGoal + '개월')
+      : '60년 안에 도달하지 못합니다 — 월 투자금을 늘려 보세요');
+
+    var alertEl = $('df-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '목표 월 배당금과 배당수익률(0% 초과)을 입력하세요.';
+      } else if (!r.achieved) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '현재 자산 ' + won(r.currentAssets) + '과 월 투자금 ' + won(r.monthlyInvest)
+          + '으로는 60년 안에 목표 자산 ' + won(r.targetAssets) + '에 도달하지 못합니다. 월 투자금이나 배당수익률을 높여 보세요.';
+      } else if (r.monthsToGoal === 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '이미 목표 자산 ' + won(r.targetAssets) + '을 넘었습니다 — 현재 자산 ' + won(r.currentAssets)
+          + '으로 월 배당 ' + won(r.currentMonthlyAfterTax) + '(세후)을 받습니다.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '목표 월 배당 ' + won(r.targetMonthly) + '(세후) → 목표 자산 ' + won(r.targetAssets)
+          + ' · 현재 자산 ' + won(r.currentAssets) + ' + 월 ' + won(r.monthlyInvest) + ' 적립 시 ' + dfPeriodText(r)
+          + (r.reachedAge !== null ? ' (만 ' + r.reachedAge + '세 무렵)' : '') + ' · 세전 연 배당 ' + won(r.targetAnnualGross);
+      }
+    }
+
+    var compEl = $('df-comprehensive');
+    if (compEl) {
+      compEl.hidden = !(r.valid && r.comprehensive);
+      compEl.textContent = '목표 연간 세전 배당 ' + won(r.targetAnnualGross) + '원은 금융소득종합과세 기준(연 2,000만 원)을 넘습니다. '
+        + '이자·배당 등 금융소득 합계가 2,000만 원을 초과하면 다른 소득과 합산해 종합과세될 수 있어 실제 세부담은 15.4%보다 커질 수 있습니다.';
+    }
+
+    text($('res-df-target-monthly'), won(r.targetMonthly) + ' (세후)');
+    text($('res-df-target-annual-gross'), won(r.targetAnnualGross));
+    text($('res-df-tax'), won(r.targetAnnualTax) + ' (15.4%)');
+    text($('res-df-target-assets2'), won(r.targetAssets));
+    text($('res-df-current'), won(r.currentAssets));
+    text($('res-df-progress'), pct(r.progress, 2));
+    text($('res-df-shortfall2'), won(r.shortfall));
+    text($('res-df-monthly'), won(r.monthlyInvest));
+    text($('res-df-yield'), pct(r.dividendYield, 1));
+    text($('res-df-months'), r.achieved ? (r.monthsToGoal + '개월 (' + dfPeriodText(r) + ')') : '달성 불가 (60년 초과)');
+    text($('res-df-age'), r.achieved && r.reachedAge !== null ? '만 ' + r.reachedAge + '세' : '—');
+    text($('res-df-current-annual'), won(r.currentAnnualGross));
+    text($('res-df-current-monthly2'), won(r.currentMonthlyAfterTax));
+
+    var yieldBody = $('df-yield-body');
+    if (yieldBody) {
+      var rows = [];
+      for (var i = 0; i < r.yieldTable.length; i++) {
+        var y = r.yieldTable[i];
+        var period = y.months === null ? '달성 불가' : (y.years + '년 ' + y.monthsPart + '개월');
+        rows.push('<tr' + (Math.abs(y.yield - r.dividendYield) < 1e-9 ? ' class="is-active"' : '') + '>'
+          + '<td class="nowrap">연 ' + pct(y.yield, 1) + '</td><td class="nowrap">' + won(y.targetAssets) + '</td>'
+          + '<td class="nowrap">' + period + '</td></tr>');
+      }
+      yieldBody.innerHTML = rows.join('');
+    }
+
+    var schedBody = $('df-schedule-body');
+    if (schedBody) {
+      var srows = [];
+      for (var j = 0; j < r.schedule.length; j++) {
+        var s = r.schedule[j];
+        srows.push('<tr><td class="nowrap">' + s.year + '년</td><td class="nowrap">' + won(s.balance) + '</td>'
+          + '<td class="nowrap">' + won(s.annualGross) + '</td><td class="nowrap">' + won(s.annualAfterTax) + '</td>'
+          + '<td class="nowrap">' + won(s.monthlyAfterTax) + '</td></tr>');
+      }
+      schedBody.innerHTML = srows.join('');
+    }
+  }
+
+  function initDividendFire() {
+    var form = $('dividend-fire-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateDividendFire);
+    form.addEventListener('change', updateDividendFire);
+    qsa('.quick-btn[data-df-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('df-target').value = Number(parseFloat(btn.getAttribute('data-df-target'))).toLocaleString('ko-KR');
+        updateDividendFire();
+      });
+    });
+    qsa('.quick-btn[data-df-current]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('df-current').value = Number(parseFloat(btn.getAttribute('data-df-current'))).toLocaleString('ko-KR');
+        updateDividendFire();
+      });
+    });
+    updateDividendFire();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   function initNumberInputs() {
@@ -3322,6 +3655,9 @@
     initRetirement();
     initJeonseLoan();
     initGiftTaxSim();
+    initVatSeller();
+    initPayConvert();
+    initDividendFire();
     initToTop();
   }
 

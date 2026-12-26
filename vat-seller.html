@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>간이과세자 vs 일반과세자 부가세 비교 계산기 — 세부담·손익분기 | 머니툴스</title>
+  <meta name="description" content="연간 매출(공급대가)과 매입액, 업종을 넣으면 2026~2027년 기준 간이과세자와 일반과세자의 부가가치세 부담을 나란히 비교합니다. 업종별 부가가치율(소매 15%→1.5%), 매입세액 공제(0.5% vs 10%), 납부의무 면제(4,800만 원 미만), 간이과세 기준(1억 400만 원), 손익분기 매입 비율까지 계산합니다.">
+  <meta name="keywords" content="간이과세 일반과세 비교, 간이과세자 부가세 계산, 간이과세 부가가치율, 부가세 계산기, 간이과세 기준 1억 400만, 납부의무 면제 4800만, 간이과세 매입세액 공제 0.5%, 일반과세 부가세, 업종별 부가가치율, 간이과세 세금계산서, 부가세 예정부과 7월, 간이과세 vs 일반과세 유리, 간이과세자 세부담, 소매업 부가세 1.5%">
+  <meta name="author" content="머니툴스">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://janghoik1.github.io/Web-Programming/vat-seller.html">
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="머니툴스">
+  <meta property="og:title" content="간이과세자 vs 일반과세자 부가세 비교 계산기 — 세부담·손익분기 | 머니툴스">
+  <meta property="og:description" content="연간 매출(공급대가)과 매입액, 업종을 넣으면 2026~2027년 기준 간이과세자와 일반과세자의 부가가치세 부담을 나란히 비교합니다. 업종별 부가가치율(소매 15%→1.5%), 매입세액 공제(0.5% vs 10%), 납부의무 면제(4,800만 원 미만), 간이과세 기준(1억 400만 원), 손익분기 매입 비율까지 계산합니다.">
+  <meta property="og:url" content="https://janghoik1.github.io/Web-Programming/vat-seller.html">
+  <meta property="og:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="간이과세자 vs 일반과세자 부가세 비교 계산기 — 세부담·손익분기 | 머니툴스">
+  <meta name="twitter:description" content="연간 매출(공급대가)과 매입액, 업종을 넣으면 2026~2027년 기준 간이과세자와 일반과세자의 부가가치세 부담을 나란히 비교합니다. 업종별 부가가치율(소매 15%→1.5%), 매입세액 공제(0.5% vs 10%), 납부의무 면제(4,800만 원 미만), 간이과세 기준(1억 400만 원), 손익분기 매입 비율까지 계산합니다.">
+  <meta name="twitter:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/Pretendard-subset-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Google Search Console 소유 확인 (URL 접두어 속성: https://janghoik1.github.io/Web-Programming/) -->
+  <meta name="google-site-verification" content="25PuWqYcoiH5q-2n-jmmhUEsdO1mvoq5W7V7WYEtHM0" />
+
+  <!-- Google AdSense 사이트 소유 확인·광고 로더 (게시자 ID: pub-8363592531094246).
+       광고 유닛(<ins class="adsbygoogle">)은 AdSense 승인 후 광고 슬롯 주석을 풀어 활성화 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8363592531094246" crossorigin="anonymous"></script>
+
+  <!-- 구조화 데이터: WebSite + BreadcrumbList + WebApplication + FAQPage -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://janghoik1.github.io/Web-Programming/#website",
+      "url": "https://janghoik1.github.io/Web-Programming/",
+      "name": "머니툴스",
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://janghoik1.github.io/Web-Programming/vat-seller.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "머니툴스",
+          "item": "https://janghoik1.github.io/Web-Programming/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "간이과세자 vs 일반과세자 부가세 비교 계산기",
+          "item": "https://janghoik1.github.io/Web-Programming/vat-seller.html"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://janghoik1.github.io/Web-Programming/vat-seller.html#app",
+      "name": "머니툴스 간이과세자 vs 일반과세자 부가가치세·세부담 비교 계산기",
+      "url": "https://janghoik1.github.io/Web-Programming/vat-seller.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All (웹 브라우저)",
+      "browserRequirements": "JavaScript 지원 브라우저",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "연간 매출(공급대가)과 매입액, 업종을 넣으면 2026~2027년 기준 간이과세자와 일반과세자의 부가가치세 부담을 나란히 비교합니다. 업종별 부가가치율(소매 15%→1.5%), 매입세액 공제(0.5% vs 10%), 납부의무 면제(4,800만 원 미만), 간이과세 기준(1억 400만 원), 손익분기 매입 비율까지 계산합니다.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "머니툴스"
+      },
+      "isPartOf": {
+        "@id": "https://janghoik1.github.io/Web-Programming/#website"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://janghoik1.github.io/Web-Programming/vat-seller.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "간이과세자와 일반과세자는 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "직전 연도 공급대가 합계액이 1억 400만 원 미만인 개인사업자(부동산임대업·과세유흥장소는 4,800만 원 미만)는 간이과세자로, 그 이상은 일반과세자로 부가가치세를 신고합니다(부가가치세법 제61조). 일반과세자는 매출세액(공급가액 × 10%)에서 매입세액을 빼서 내고 환급도 받을 수 있지만, 간이과세자는 공급대가 × 업종별 부가가치율 × 10%에서 매입 공급대가의 0.5%만 공제하고 환급은 없습니다. 간이과세자는 신고도 연 1회(다음 해 1월 25일)로 간단합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간이과세자의 부가세는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "납부세액 = 공급대가(부가세 포함 매출) × 업종별 부가가치율 × 10% − 공제세액입니다. 공제세액은 세금계산서등을 받은 매입의 공급대가 × 0.5%이고, 연 공급대가가 4,800만 원 미만이면 납부의무가 면제됩니다(신고는 해야 합니다). 예를 들어 소매업(부가가치율 15%) 매출 공급대가 8,000만 원·매입 공급대가 4,000만 원이면 8,000만 원 × 15% × 10% = 1,200,000원에서 매입공제 200,000원(4,000만 원 × 0.5%)을 빼 납부세액은 1,000,000원입니다. 같은 조건의 일반과세는 매출세액 7,272,727원 − 매입세액 3,636,364원 = 3,636,363원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간이과세와 일반과세 중 어느 쪽이 유리한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "매입 비중이 낮으면 간이과세가 유리합니다. 두 유형의 납부세액이 같아지는 손익분기 매입 비율은 (1/11 − 부가가치율 × 10%) ÷ (1/11 − 0.5%)입니다. 소매업(15%)은 매출의 88.4%, 제조업(20%)은 82.5%, 숙박업(25%)은 76.7%, 건설·서비스업(30%)은 70.9%, 금융·부동산임대업(40%)은 59.3%를 넘게 매입해야 일반과세가 유리합니다. 기본값(소매업·매출 8,000만 원·매입 4,000만 원)에서는 간이과세 1,000,000원, 일반과세 3,636,363원으로 간이과세가 2,636,363원 유리합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "연 매출 4,800만 원 미만이면 부가세를 안 내도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "간이과세자의 해당 과세기간 공급대가 합계액이 4,800만 원 미만이면 납부의무가 면제됩니다(부가가치세법 제69조). 다만 확정신고는 해야 합니다. 매출 3,000만 원·매입 1,500만 원(소매업)이면 간이과세는 0원, 일반과세라면 1,363,637원입니다. 간이과세자의 7월 예정부과 고지는 직전 과세기간 납부세액의 50%이고 50만 원 미만이면 징수하지 않습니다. 기본값(납부세액 1,000,000원)이면 7월 예정부과는 500,000원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간이과세자도 세금계산서를 발급해야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "직전 연도 공급대가 합계액 4,800만 원 이상인 간이과세자는 세금계산서를 발급해야 합니다(부가가치세법 제36조). 4,800만 원 미만이거나 신규 개업한 간이과세자는 주로 사업자가 아닌 소비자에게 영수증을 발급합니다. 세금계산서를 발급하더라도 간이과세자는 세금계산서 발급 여부와 관계없이 공급대가 × 부가가치율 × 10%로 신고합니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="머니툴스 홈으로">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">머니툴스<small>MoneyTools</small></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="seller.html">셀러 마진</a>
+      <a href="yearend.html">연말정산</a>
+      <a href="salary.html">실수령액</a>
+      <a href="severance.html">퇴직금·주휴</a>
+      <a href="loan.html">대출이자</a>
+      <a href="savings.html">적금·세후</a>
+      <a href="housing.html">청약가점</a>
+      <a href="auto.html">자동차세</a>
+      <a href="gift.html">증여세</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="refinance.html">대환대출</a>
+      <a href="yearend2027.html">월세·의료비</a>
+      <a href="tax2027.html">종합소득세</a>
+      <a href="jeonse.html">전월세</a>
+      <a href="insurance.html">4대보험</a>
+      <a href="pension.html">연금저축·IRP</a>
+      <a href="parttime.html">알바 급여</a>
+      <a href="dsr.html">DSR 한도</a>
+      <a href="capital-gains.html">해외주식 양도세</a>
+      <a href="inheritance.html">상속세</a>
+      <a href="card-deduction.html">카드공제</a>
+      <a href="compound.html">복리·적립식</a>
+      <a href="jeonse-ins.html">전세보증</a>
+      <a href="mortgage-early.html">중도상환</a>
+      <a href="retirement-pension.html">퇴직연금</a>
+      <a href="jeonse-loan.html">전세대출</a>
+      <a href="gift-tax.html">증여세 절세</a>
+      <a href="vat-seller.html">부가세 비교</a>
+      <a href="pay-convert.html">급여 환산</a>
+      <a href="dividend-fire.html">배당 FIRE</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top" aria-hidden="true"></span>
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <div class="container">
+      <a href="index.html">머니툴스 홈</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">간이과세자 vs 일반과세자 부가세 비교 계산기</span>
+    </div>
+  </nav>
+  <section id="vat-seller" class="section section-alt" aria-labelledby="vat-seller-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">28</span>
+        <div>
+          <h1 id="vat-seller-title">간이과세자 vs 일반과세자 부가세 비교 계산기 — 세부담과 손익분기 매입 비율</h1>
+          <p>연간 매출(공급대가)·매입액·업종을 넣으면 <strong>간이과세</strong>(공급대가 × 업종별 부가가치율 × 10% − 매입 공급대가 × 0.5%)와 <strong>일반과세</strong>(공급대가 ÷ 11 − 매입 ÷ 11) 납부세액을 나란히 계산합니다. 간이과세 기준(1억 400만 원), 납부의무 면제(4,800만 원 미만), <strong>손익분기 매입 비율</strong>까지 보여 드립니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="vat-seller-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>매출 · 매입 · 업종</legend>
+            <div class="field">
+              <label for="vs-sales">연간 매출 (공급대가, 부가세 포함)</label>
+              <input type="text" id="vs-sales" class="num-input" inputmode="numeric" value="80,000,000">
+              <div class="quick-btns" role="group" aria-label="연간 매출 빠른 선택">
+                <button type="button" class="quick-btn" data-vs-sales="30000000">3,000만</button>
+                <button type="button" class="quick-btn" data-vs-sales="40000000">4,000만</button>
+                <button type="button" class="quick-btn" data-vs-sales="50000000">5,000만</button>
+                <button type="button" class="quick-btn" data-vs-sales="80000000">8,000만</button>
+                <button type="button" class="quick-btn" data-vs-sales="100000000">1억</button>
+                <button type="button" class="quick-btn" data-vs-sales="150000000">1억 5,000만</button>
+              </div>
+              <small class="hint">부가세가 포함된 매출액입니다. 직전 연도 기준으로 간이과세 기준(1억 400만 원)을 판정합니다</small>
+            </div>
+            <div class="field">
+              <label for="vs-purchase">연간 매입액 (공급대가, 세금계산서·카드 수취분)</label>
+              <input type="text" id="vs-purchase" class="num-input" inputmode="numeric" value="40,000,000">
+              <div class="quick-btns" role="group" aria-label="연간 매입액 빠른 선택">
+                <button type="button" class="quick-btn" data-vs-purchase="10000000">1,000만</button>
+                <button type="button" class="quick-btn" data-vs-purchase="20000000">2,000만</button>
+                <button type="button" class="quick-btn" data-vs-purchase="40000000">4,000만</button>
+                <button type="button" class="quick-btn" data-vs-purchase="60000000">6,000만</button>
+              </div>
+              <small class="hint">세금계산서·신용카드매출전표 등을 받은 매입액(부가세 포함)입니다. 간이는 0.5%, 일반은 매입 공급대가의 10/110을 공제합니다</small>
+            </div>
+            <div class="field">
+              <label for="vs-industry">업종 (간이과세 부가가치율)</label>
+              <select id="vs-industry">
+                <option value="retail" selected>소매업·음식점업 (부가가치율 15% → 1.5%)</option>
+                <option value="manufacture">제조업·농림어업 등 (부가가치율 20% → 2.0%)</option>
+                <option value="lodging">숙박업 (부가가치율 25% → 2.5%)</option>
+                <option value="construction">건설업·운수창고업·정보통신업 (부가가치율 30% → 3.0%)</option>
+                <option value="service">그 밖의 서비스업 (부가가치율 30% → 3.0%)</option>
+                <option value="finance">금융·보험·부동산임대업 등 (부가가치율 40% → 4.0%)</option>
+              </select>
+              <small class="hint">부가가치세법 시행령 제111조 제2항 업종별 부가가치율(2021.7.1. 이후)입니다</small>
+            </div>
+            <div class="field">
+              <label class="check-line"><input type="checkbox" id="vs-special"> 부동산임대업·과세유흥장소 (간이과세 기준 4,800만 원 미만)</label>
+              <small class="hint">부동산임대업·과세유흥장소는 직전 연도 공급대가 4,800만 원 이상이면 간이과세를 적용받지 못합니다</small>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="vs-badge">—</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">간이과세 납부세액</span>
+              <strong class="kpi-value" id="res-vs-simple">—</strong>
+              <span class="kpi-sub" id="res-vs-simple-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">일반과세 납부세액</span>
+              <strong class="kpi-value" id="res-vs-general">—</strong>
+              <span class="kpi-sub" id="res-vs-general-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">더 유리한 유형</span>
+              <strong class="kpi-value" id="res-vs-winner">—</strong>
+              <span class="kpi-sub" id="res-vs-winner-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">손익분기 매입 비율</span>
+              <strong class="kpi-value" id="res-vs-breakeven">—</strong>
+              <span class="kpi-sub" id="res-vs-breakeven-sub">—</span>
+            </div>
+          </div>
+
+          <p class="alert" id="vs-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>간이과세 vs 일반과세 계산 상세 (2026~2027년 기준)</h3>
+            <dl class="rows rows-wrap">
+              <div class="row"><dt>연간 매출 (공급대가)</dt><dd id="res-vs-sales">—</dd></div>
+              <div class="row"><dt>연간 매입 (공급대가)</dt><dd id="res-vs-purchase">—</dd></div>
+              <div class="row"><dt>업종 · 부가가치율</dt><dd id="res-vs-industry">—</dd></div>
+              <div class="row"><dt>간이과세 산출세액 (공급대가 × 부가가치율 × 10%)</dt><dd id="res-vs-simple-output">—</dd></div>
+              <div class="row"><dt>매입세액 공제 (매입 공급대가 × 0.5%)</dt><dd id="res-vs-simple-credit">—</dd></div>
+              <div class="row"><dt>간이과세 납부세액 (면제 전 → 면제 후)</dt><dd id="res-vs-simple-tax">—</dd></div>
+              <div class="row"><dt>납부의무 면제 (공급대가 4,800만 원 미만)</dt><dd id="res-vs-simple-exempt">—</dd></div>
+              <div class="row"><dt>7월 예정부과 고지 (전기 납부세액의 50%)</dt><dd id="res-vs-simple-prepaid">—</dd></div>
+              <div class="row"><dt>간이과세 세부담률 (납부세액 ÷ 공급대가)</dt><dd id="res-vs-simple-eff">—</dd></div>
+              <div class="row"><dt>일반과세 매출세액 (공급대가 ÷ 11)</dt><dd id="res-vs-general-output">—</dd></div>
+              <div class="row"><dt>일반과세 매입세액 (매입 공급대가 ÷ 11)</dt><dd id="res-vs-general-input">—</dd></div>
+              <div class="row row-total"><dt>일반과세 납부세액</dt><dd id="res-vs-general-tax">—</dd></div>
+              <div class="row"><dt>일반과세 세부담률</dt><dd id="res-vs-general-eff">—</dd></div>
+              <div class="row"><dt>차이 (일반과세 − 간이과세)</dt><dd id="res-vs-diff">—</dd></div>
+              <div class="row"><dt>간이과세 적용 여부 (기준 1억 400만 원)</dt><dd id="res-vs-eligibility">—</dd></div>
+              <div class="row"><dt>세금계산서 발급 의무 (직전 연도 4,800만 원)</dt><dd id="res-vs-receipt">—</dd></div>
+            </dl>
+            <p class="fineprint">※ 2026-12-26 기준 부가가치세법 제61조·제63조·제66조·제69조, 같은 법 시행령 제109조·제111조 참고용 추정치입니다. 신용카드매출전표 발행세액공제·전자신고세액공제·전자세금계산서 발급세액공제 등 추가 공제와 예정부과 신고·재고납부세액·면세사업 겸영은 반영하지 않았습니다.</p>
+          </div>
+
+          <div class="breakdown">
+            <h3>매출 규모별 세부담 비교 (입력한 매입 비중이 그대로 유지된다고 가정)</h3>
+            <div class="mini-table-wrap">
+              <table class="mini-table">
+                <thead><tr><th>연간 매출 (공급대가)</th><th>간이과세 납부세액</th><th>일반과세 납부세액</th><th>차이</th><th>유리한 유형</th></tr></thead>
+                <tbody id="vs-scenario-body"></tbody>
+              </table>
+            </div>
+            <p class="fineprint">※ 매출 4,800만 원 미만은 간이과세 납부의무가 면제되고, 1억 400만 원 이상은 간이과세를 적용받지 못해 일반과세로 계산합니다.</p>
+          </div>
+
+          <div class="breakdown">
+            <h3>업종별 간이과세 부가가치율 · 간이 부가세율 · 손익분기 매입 비율</h3>
+            <div class="table-wrap">
+              <table>
+                <caption>부가가치세법 시행령 제111조 제2항 (2021.7.1. 이후) — 부가가치율 × 10%가 매출에 적용되는 간이 부가세율입니다</caption>
+                <thead><tr><th>업종</th><th>부가가치율</th><th>간이 부가세율</th><th>손익분기 매입 비율</th></tr></thead>
+                <tbody>
+                  <tr><td>소매업, 재생용 재료수집·판매업, 음식점업</td><td class="nowrap">15%</td><td class="nowrap">1.5%</td><td class="nowrap">88.4%</td></tr>
+                  <tr><td>제조업, 농업·임업 및 어업, 소화물 전문 운송업</td><td class="nowrap">20%</td><td class="nowrap">2.0%</td><td class="nowrap">82.5%</td></tr>
+                  <tr><td>숙박업</td><td class="nowrap">25%</td><td class="nowrap">2.5%</td><td class="nowrap">76.7%</td></tr>
+                  <tr><td>건설업, 운수 및 창고업, 정보통신업</td><td class="nowrap">30%</td><td class="nowrap">3.0%</td><td class="nowrap">70.9%</td></tr>
+                  <tr><td>그 밖의 서비스업</td><td class="nowrap">30%</td><td class="nowrap">3.0%</td><td class="nowrap">70.9%</td></tr>
+                  <tr><td>금융·보험 관련 서비스업, 전문·과학 및 기술서비스업, 사업시설관리·사업지원 및 임대서비스업, 부동산 관련 서비스업, 부동산임대업</td><td class="nowrap">40%</td><td class="nowrap">4.0%</td><td class="nowrap">59.3%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fineprint">※ 손익분기 매입 비율 = (1/11 − 부가가치율 × 10%) ÷ (1/11 − 0.5%). 매입이 매출의 이 비율을 넘으면 일반과세 납부세액이 간이과세보다 적어집니다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기 (2026년 12월 26일 기준)</h3>
+        <ul>
+          <li><strong>간이과세 기준</strong> — 직전 연도 공급대가 합계액 1억 400만 원 미만인 개인사업자 (부동산임대업·과세유흥장소는 4,800만 원 미만) [부가가치세법 §61, 시행령 §109]. 2024.1.1. 이후 8,000만 원 → 1억 400만 원으로 상향</li>
+          <li><strong>간이과세 납부세액</strong> — 공급대가 × 업종별 부가가치율 × 10% − 매입세금계산서등 수취분 공급대가 × 0.5% [§63②·③]</li>
+          <li><strong>업종별 부가가치율</strong> — 소매·음식점 15% / 제조·농림어업 20% / 숙박업 25% / 건설·운수창고·정보통신 30% / 그 밖의 서비스업 30% / 금융·보험·부동산임대 등 40% [시행령 §111②]</li>
+          <li><strong>납부의무 면제</strong> — 간이과세자의 해당 과세기간 공급대가 4,800만 원 미만 → 납부의무 면제(신고는 필요) [§69①]</li>
+          <li><strong>일반과세 납부세액</strong> — 매출세액(공급대가 × 10/110) − 매입세액(매입 공급대가 × 10/110), 음수면 환급</li>
+          <li><strong>7월 예정부과 고지</strong> — 직전 과세기간 납부세액의 50% (50만 원 미만이면 미징수) [§66①]</li>
+          <li><strong>세금계산서 발급 의무</strong> — 직전 연도 공급대가 4,800만 원 이상 간이과세자 [§36①]</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="seller.html">셀러 마진·부가세 계산기</a> · <a href="tax2027.html">종합소득세 간이 계산기</a> · <a href="insurance.html">4대보험 부담금</a> · <a href="yearend.html">연말정산 환급</a> · <a href="salary.html">연봉 실수령액</a></p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #1 (상단) : 승인 후 주석을 풀고 data-ad-slot 을 채우세요 -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="top" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 계산기 사용법 · 해설 ================= -->
+  <section id="guide" class="section section-alt" aria-labelledby="guide-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">?</span>
+        <div>
+          <h2 id="guide-title">간이과세자 vs 일반과세자 부가세 비교 계산기 사용법 &amp; 2026~2027년 기준</h2>
+          <p>간이과세 기준·부가가치율·납부의무 면제·손익분기 매입 비율까지 정리했습니다.</p>
+        </div>
+      </div>
+      <article class="prose">
+        <h3>28. 간이과세자 vs 일반과세자 부가세 — 세부담 비교와 손익분기 매입 비율</h3>
+        <p>개인사업자의 부가가치세는 <strong>간이과세</strong>와 <strong>일반과세</strong>로 나뉩니다. 직전 연도 공급대가 합계액이 <strong>1억 400만 원 미만</strong>이면 간이과세자(부동산임대업·과세유흥장소는 4,800만 원 미만)로, 그 이상이면 일반과세자로 신고합니다. 일반과세자는 매출세액에서 매입세액을 빼서 내고 환급도 받을 수 있는 반면, 간이과세자는 매출의 업종별 부가가치율만큼만 과세하고 매입은 공급대가의 0.5%만 공제합니다. 그래서 <strong>매입 비중이 낮은 사업자는 간이과세자가 절세</strong>가 됩니다.</p>
+        <div class="formula-box">
+          <p>간이과세 납부세액 = 공급대가 × 업종별 부가가치율 × 10% − 매입 공급대가 × 0.5%</p>
+          <p>일반과세 납부세액 = 공급대가 × 10/110 − 매입 공급대가 × 10/110</p>
+          <p>손익분기 매입 비율 = (1/11 − 부가가치율 × 10%) ÷ (1/11 − 0.5%)</p>
+        </div>
+        <p><strong>예시 1 (기본값: 소매업·매출 8,000만 원·매입 4,000만 원)</strong> — 간이과세는 8,000만 원 × 15% × 10% = 1,200,000원에서 매입공제 200,000원(4,000만 원 × 0.5%)을 뺀 <strong>1,000,000원</strong>입니다. 일반과세는 매출세액 7,272,727원 − 매입세액 3,636,364원 = <strong>3,636,363원</strong>입니다. 간이과세가 <strong>2,636,363원</strong> 유리하고, 세부담률은 간이 1.25%·일반 4.55%입니다. 손익분기 매입 비율은 매출의 <strong>88.4%(70,687,831원)</strong>로, 매입이 이보다 적으면 간이과세가 유리합니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>매출 규모별 비교 (소매업 부가가치율 15% · 매입 비중 50% 가정)</caption>
+            <thead><tr><th>연간 매출 (공급대가)</th><th>간이과세</th><th>일반과세</th><th>유리한 유형</th></tr></thead>
+            <tbody>
+              <tr><td>3,000만 원</td><td>0원 (납부의무 면제)</td><td>1,363,637원</td><td>간이과세</td></tr>
+              <tr><td>4,800만 원</td><td>600,000원</td><td>2,181,818원</td><td>간이과세</td></tr>
+              <tr><td>6,000만 원</td><td>750,000원</td><td>2,727,272원</td><td>간이과세</td></tr>
+              <tr><td>8,000만 원 (기본값)</td><td>1,000,000원</td><td>3,636,363원</td><td>간이과세</td></tr>
+              <tr><td>1억 원</td><td>1,250,000원</td><td>4,545,454원</td><td>간이과세</td></tr>
+              <tr><td>1억 2,000만 원</td><td>간이과세 불가 (기준 초과)</td><td>5,454,546원</td><td>일반과세</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>예시 2 (매출 4,000만 원·매입 2,000만 원·소매업)</strong> — 공급대가가 4,800만 원 미만이라 간이과세는 <strong>납부의무 면제(0원)</strong>이고 신고만 하면 됩니다. 일반과세라면 1,818,182원을 냅니다. 반대로 <strong>매출 1억 2,000만 원</strong>이면 간이과세 기준(1억 400만 원)을 넘어 일반과세로 <strong>5,454,546원</strong>을 신고합니다.</p>
+        <p><strong>예시 3 (금융·부동산임대업 40%·매출 1억 원·매입 3,000만 원)</strong> — 부가가치율이 높은 업종은 간이과세의 이점이 줄어듭니다. 간이과세 1억 원 × 40% × 10% − 3,000만 원 × 0.5% = <strong>3,850,000원</strong>, 일반과세 6,363,636원으로 간이과세가 2,513,636원 유리하지만 손익분기 매입 비율은 <strong>59.3%</strong>로 낮아져, 매입이 매출의 59.3%를 넘으면 일반과세가 유리해집니다. 매출 1억 원·매입 6,500만 원이면 일반과세가 유리합니다.</p>
+        <p><strong>전환과 신고 일정</strong> — 간이과세 적용 여부는 해의 1월 1일부터 12월 31일까지의 공급대가 합계액으로 정해지고, 그 다음 해 7월 1일부터 1년간 적용됩니다(부가가치세법 §62). 즉 올해 매출이 1억 400만 원을 넘으면 내년 7월 1일부터 일반과세자로 전환됩니다. 간이과세자는 연 1회 확정신고(다음 해 1월 25일)하고 7월에 예정부과 고지(직전 납부세액의 50%, 50만 원 미만은 미징수)를 받으며, 일반과세자는 연 2회 확정신고와 4월·10월 예정고지를 받습니다. 세금계산서 발급 의무는 직전 연도 공급대가 4,800만 원 이상인 간이과세자에게 있습니다.</p>
+        <p><strong>계산할 때 주의할 점</strong> — 이 계산기는 법인·면세사업 겸영·둘 이상 업종 겸영(업종별 합산)·재고납부세액을 반영하지 않은 단순화 모형입니다. 신용카드매출전표 발행세액공제(소규모 개인사업자), 전자신고세액공제, 전자세금계산서 발급세액공제, 납세자보호 등 추가 공제가 적용되면 간이과세 세액은 더 줄어들 수 있습니다. 실제 신고 전에는 국세청 홈택스나 세무사에게 확인하세요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 자체 제작 엑셀 템플릿 추천 (AdSense 안전 · 단일 정적 카드) ================= -->
+  <section id="template" class="section" aria-labelledby="tpl-title">
+    <div class="container narrow">
+      <div class="tpl-card">
+        <div class="tpl-top">
+          <span class="tpl-chip">자체 제작 엑셀 템플릿 · 무료 계산기 확장판</span>
+          <span class="tpl-status">크몽 등록·심사 중 · 엑셀 자동화/맞춤 템플릿 문의</span>
+        </div>
+        <h2 id="tpl-title">3호 2027 연말정산·부가세·종소세 절세 시뮬레이터 (엑셀)</h2>
+        <p>연말정산·부가세·종합소득세를 한 파일에서 시뮬레이션하는 절세 계산 엑셀입니다. 5개 시트·수식 132개·차트 2개·드롭다운 5개 구성이며, 현재 크몽 심사 중입니다.</p>
+        <ul class="tpl-features">
+          <li>5개 시트 · 수식 132 · 차트 2</li>
+          <li>연말정산·부가세·종합소득세 절세 시뮬레이션</li>
+          <li>드롭다운 5개 · Excel(.xlsx)</li>
+          <li>매크로 없음</li>
+        </ul>
+        <div class="tpl-actions">
+          <a class="btn btn-primary" href="mailto:bluesky2915@gmail.com?subject=%5B%EB%A8%B8%EB%8B%88%ED%88%B4%EC%8A%A4%5D%203%ED%98%B8%20%EC%A0%88%EC%84%B8%20%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%ED%84%B0%20%EC%97%91%EC%85%80%20%EB%AC%B8%EC%9D%98">이 템플릿 문의하기 (메일)</a>
+          <a class="btn btn-outline" href="https://kmong.com/gig/912344" target="_blank" rel="noopener sponsored">크몽 판매 중인 서비스 보기</a>
+        </div>
+        <p class="tpl-note">※ 크몽 등록·심사 중이거나 등록 준비 중인 엑셀 템플릿입니다. 문의 메일에 상품명과 원하시는 구성을 적어 주세요. ‘크몽 판매 중인 서비스 보기’는 현재 판매 중인 업무 자동화 서비스(쇼핑몰 정산 CSV 대조)로 연결됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">Q</span>
+        <div>
+          <h2 id="faq-title">간이과세자 vs 일반과세자 부가세 비교 계산기 자주 묻는 질문</h2>
+          <p>간이과세자 vs 일반과세자 부가세 비교 계산기 자주 묻는 질문에 대해 가장 많이 나오는 질문 5가지입니다.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>간이과세자와 일반과세자는 어떻게 다른가요?</summary>
+          <p>직전 연도 공급대가 합계액이 1억 400만 원 미만인 개인사업자(부동산임대업·과세유흥장소는 4,800만 원 미만)는 간이과세자로, 그 이상은 일반과세자로 부가가치세를 신고합니다(부가가치세법 제61조). 일반과세자는 매출세액(공급가액 × 10%)에서 매입세액을 빼서 내고 환급도 받을 수 있지만, 간이과세자는 공급대가 × 업종별 부가가치율 × 10%에서 매입 공급대가의 0.5%만 공제하고 환급은 없습니다. 간이과세자는 신고도 연 1회(다음 해 1월 25일)로 간단합니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>간이과세자의 부가세는 어떻게 계산하나요?</summary>
+          <p>납부세액 = 공급대가(부가세 포함 매출) × 업종별 부가가치율 × 10% − 공제세액입니다. 공제세액은 세금계산서등을 받은 매입의 공급대가 × 0.5%이고, 연 공급대가가 4,800만 원 미만이면 납부의무가 면제됩니다(신고는 해야 합니다). 예를 들어 소매업(부가가치율 15%) 매출 공급대가 8,000만 원·매입 공급대가 4,000만 원이면 8,000만 원 × 15% × 10% = 1,200,000원에서 매입공제 200,000원(4,000만 원 × 0.5%)을 빼 납부세액은 1,000,000원입니다. 같은 조건의 일반과세는 매출세액 7,272,727원 − 매입세액 3,636,364원 = 3,636,363원입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>간이과세와 일반과세 중 어느 쪽이 유리한가요?</summary>
+          <p>매입 비중이 낮으면 간이과세가 유리합니다. 두 유형의 납부세액이 같아지는 손익분기 매입 비율은 (1/11 − 부가가치율 × 10%) ÷ (1/11 − 0.5%)입니다. 소매업(15%)은 매출의 88.4%, 제조업(20%)은 82.5%, 숙박업(25%)은 76.7%, 건설·서비스업(30%)은 70.9%, 금융·부동산임대업(40%)은 59.3%를 넘게 매입해야 일반과세가 유리합니다. 기본값(소매업·매출 8,000만 원·매입 4,000만 원)에서는 간이과세 1,000,000원, 일반과세 3,636,363원으로 간이과세가 2,636,363원 유리합니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>연 매출 4,800만 원 미만이면 부가세를 안 내도 되나요?</summary>
+          <p>간이과세자의 해당 과세기간 공급대가 합계액이 4,800만 원 미만이면 납부의무가 면제됩니다(부가가치세법 제69조). 다만 확정신고는 해야 합니다. 매출 3,000만 원·매입 1,500만 원(소매업)이면 간이과세는 0원, 일반과세라면 1,363,637원입니다. 간이과세자의 7월 예정부과 고지는 직전 과세기간 납부세액의 50%이고 50만 원 미만이면 징수하지 않습니다. 기본값(납부세액 1,000,000원)이면 7월 예정부과는 500,000원입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>간이과세자도 세금계산서를 발급해야 하나요?</summary>
+          <p>직전 연도 공급대가 합계액 4,800만 원 이상인 간이과세자는 세금계산서를 발급해야 합니다(부가가치세법 제36조). 4,800만 원 미만이거나 신규 개업한 간이과세자는 주로 사업자가 아닌 소비자에게 영수증을 발급합니다. 세금계산서를 발급하더라도 간이과세자는 세금계산서 발급 여부와 관계없이 공급대가 × 부가가치율 × 10%로 신고합니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 다른 계산기 ================= -->
+  <section id="more" class="section section-alt" aria-labelledby="more-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="more-title">다른 계산기도 바로 써 보세요</h2>
+          <p>머니툴스의 무료 계산기 30종입니다. 지금 보시는 계산기와 함께 쓰면 좋은 것들을 먼저 보여 드립니다. 회원가입 없이 브라우저에서 바로 계산합니다.</p>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <a class="hero-card" href="seller.html">
+          <span class="hero-card-no">01</span>
+          <strong>셀러 마진·부가세</strong>
+          <span>쿠팡·스마트스토어 순이익과 권장 판매가</span>
+        </a>
+        <a class="hero-card" href="yearend.html">
+          <span class="hero-card-no">02</span>
+          <strong>연말정산 환급</strong>
+          <span>카드 25% 문턱·연금저축·IRP·기부금</span>
+        </a>
+        <a class="hero-card" href="salary.html">
+          <span class="hero-card-no">03</span>
+          <strong>2027 실수령액</strong>
+          <span>2026년과 나란히 비교</span>
+        </a>
+        <a class="hero-card" href="severance.html">
+          <span class="hero-card-no">04</span>
+          <strong>퇴직금·주휴수당</strong>
+          <span>근속일수·3개월 평균임금 / 시급·주 근무시간</span>
+        </a>
+        <a class="hero-card" href="loan.html">
+          <span class="hero-card-no">05</span>
+          <strong>대출 이자·상환</strong>
+          <span>원리금균등·원금균등·만기일시 비교</span>
+        </a>
+        <a class="hero-card" href="savings.html">
+          <span class="hero-card-no">06</span>
+          <strong>적금·배당 세후</strong>
+          <span>일반과세 15.4% vs ISA 9.9% 비교</span>
+        </a>
+        <a class="hero-card" href="housing.html">
+          <span class="hero-card-no">07</span>
+          <strong>청약 가점</strong>
+          <span>무주택기간·부양가족·청약통장 84점 만점</span>
+        </a>
+        <a class="hero-card" href="auto.html">
+          <span class="hero-card-no">08</span>
+          <strong>자동차 취득세·할부</strong>
+          <span>차종별 취득세·감면·월 할부금·총 이자</span>
+        </a>
+        <a class="hero-card" href="gift.html">
+          <span class="hero-card-no">09</span>
+          <strong>증여세 간이</strong>
+          <span>배우자 6억·자녀 5,000만 공제, 누진세율 10~50%</span>
+        </a>
+        <a class="hero-card" href="unemployment.html">
+          <span class="hero-card-no">10</span>
+          <strong>실업급여 모의계산</strong>
+          <span>1일 60%·상한 68,100원·소정급여일수 120~270일</span>
+        </a>
+        <a class="hero-card" href="refinance.html">
+          <span class="hero-card-no">11</span>
+          <strong>대환대출 갈아타기</strong>
+          <span>월 상환액·총 이자 절감, 중도상환수수료 손익분기</span>
+        </a>
+        <a class="hero-card" href="yearend2027.html">
+          <span class="hero-card-no">12</span>
+          <strong>2027 연말정산 카드·월세·의료비</strong>
+          <span>25% 문턱 소득공제·월세 17/15%·의료비 15%</span>
+        </a>
+        <a class="hero-card" href="tax2027.html">
+          <span class="hero-card-no">13</span>
+          <strong>종합소득세 간이</strong>
+          <span>6~45% 누진세율·기본공제·3.3% 기납부 환급</span>
+        </a>
+        <a class="hero-card" href="jeonse.html">
+          <span class="hero-card-no">14</span>
+          <strong>전월세 전환율·보증금</strong>
+          <span>법정 상한 5.25%·보증금↔월세·대출이자 비교</span>
+        </a>
+        <a class="hero-card" href="insurance.html">
+          <span class="hero-card-no">15</span>
+          <strong>4대보험 부담금</strong>
+          <span>근로자·사업주 부담·총 인건비 2026 vs 2027</span>
+        </a>
+        <a class="hero-card" href="pension.html">
+          <span class="hero-card-no">16</span>
+          <strong>연금저축·IRP 세액공제</strong>
+          <span>세액공제 16.5/13.2%·적립금·연금소득세 비교</span>
+        </a>
+        <a class="hero-card" href="parttime.html">
+          <span class="hero-card-no">17</span>
+          <strong>주휴수당·알바 급여</strong>
+          <span>2026 10,320원·2027 10,700원·주 15시간·실수령</span>
+        </a>
+        <a class="hero-card" href="dsr.html">
+          <span class="hero-card-no">18</span>
+          <strong>주담대·스트레스 DSR</strong>
+          <span>DSR 40%·스트레스 3.0/0.75%p·최대 한도</span>
+        </a>
+        <a class="hero-card" href="capital-gains.html">
+          <span class="hero-card-no">19</span>
+          <strong>해외주식 양도소득세</strong>
+          <span>250만 공제·22%·손익통산·환차익·절세 매도</span>
+        </a>
+        <a class="hero-card" href="inheritance.html">
+          <span class="hero-card-no">20</span>
+          <strong>상속세 (일괄·배우자공제)</strong>
+          <span>일괄 5억·배우자 5~30억·금융재산·기증여 합산</span>
+        </a>
+        <a class="hero-card" href="card-deduction.html">
+          <span class="hero-card-no">21</span>
+          <strong>카드 소득공제 최적화</strong>
+          <span>25% 문턱·신용 15% vs 체크 30%·2026/2027</span>
+        </a>
+        <a class="hero-card" href="compound.html">
+          <span class="hero-card-no">22</span>
+          <strong>복리·적립식 투자</strong>
+          <span>S&amp;P500·배당 재투자 세전/세후·15.4% 세금·복리 효과</span>
+        </a>
+        <a class="hero-card" href="jeonse-ins.html">
+          <span class="hero-card-no">23</span>
+          <strong>전세보증금 반환보증·안전도</strong>
+          <span>HUG·HF·SGI 보증료·부채비율·공시가 126% 룰</span>
+        </a>
+        <a class="hero-card" href="mortgage-early.html">
+          <span class="hero-card-no">24</span>
+          <strong>주담대 중도상환·조기상환</strong>
+          <span>절감 이자·중도상환수수료·만기 단축 vs 월 납입 감소</span>
+        </a>
+        <a class="hero-card" href="retirement-pension.html">
+          <span class="hero-card-no">25</span>
+          <strong>퇴직연금 DB·DC·퇴직소득세</strong>
+          <span>DB·DC 비교·퇴직소득세·연금 수령 감면·손익분기 수익률</span>
+        </a>
+        <a class="hero-card" href="jeonse-loan.html">
+          <span class="hero-card-no">26</span>
+          <strong>전세자금대출 이자·한도</strong>
+          <span>버팀목·신생아 특례·청년·시중은행 금리 비교</span>
+        </a>
+        <a class="hero-card" href="gift-tax.html">
+          <span class="hero-card-no">27</span>
+          <strong>증여세 절세 시뮬레이터</strong>
+          <span>10년 합산·혼인·출산 공제·분할 증여 절세</span>
+        </a>
+        <a class="hero-card is-current" href="vat-seller.html" aria-current="page">
+          <span class="hero-card-no">28</span>
+          <strong>간이·일반과세 부가세 비교</strong>
+          <span>간이 1.5~4% vs 일반 10%·손익분기 매입률·납부면제</span>
+        </a>
+        <a class="hero-card" href="pay-convert.html">
+          <span class="hero-card-no">29</span>
+          <strong>시급·일급·주급·월급 환산</strong>
+          <span>주휴수당 포함/미포함 토글·최저임금 2026·2027 비교</span>
+        </a>
+        <a class="hero-card" href="dividend-fire.html">
+          <span class="hero-card-no">30</span>
+          <strong>배당금 월수령·FIRE 목표자산</strong>
+          <span>배당소득세 15.4% 반영·목표자산·달성 기간</span>
+        </a>
+      </div>
+      <p class="related-links"><strong>바로가기</strong> <a href="index.html">머니툴스 전체 계산기 허브</a> · <a href="index.html#guide">30종 핵심 요약</a></p>
+    </div>
+  </section>
+
+  <section id="product" class="section section-dark" aria-labelledby="product-title">
+    <div class="container">
+      <div class="product-layout">
+        <div class="product-copy">
+          <p class="eyebrow light">셀러를 위한 유료 엑셀 · ₩29,000</p>
+          <h2 id="product-title">셀러 정산·마진 자동 대시보드 2027</h2>
+          <p class="product-lead">매 건마다 계산기를 두드리는 대신, <strong>주문 5칸(주문일·상품코드·채널·판매단가·수량)</strong>만 입력하면 정산예정액·예상 부가세·순이익·순마진율·정산예정일이 300행까지 자동으로 채워집니다. 위 무료 계산기 30종 중 셀러 마진·부가세 계산기와 같은 로직을 300건 주문 장부로 확장했습니다.</p>
+          <ul class="check-list">
+            <li><strong>5개 시트</strong> — 대시보드 · 채널설정 · 상품원가(50종) · 주문매출(300행) · 3분 사용가이드</li>
+            <li><strong>간이·일반과세 자동</strong> — 채널별 수수료율·정산 소요일, 간이과세율(기본 1.5%) 직접 수정</li>
+            <li><strong>상품 원가 마스터 &amp; 권장 판매가 역산</strong> — 목표 마진율을 넣으면 쿠팡 권장가 자동 계산</li>
+            <li><strong>정산 예정일 자동 계산</strong> — 주문일 + 채널별 정산 소요일</li>
+            <li><strong>매크로(VBA) 0 · 보안 경고 없음 · 구글 스프레드시트 100% 호환</strong> (PC·스마트폰)</li>
+            <li><strong>샘플 데이터 12건 포함</strong> — 받자마자 예시로 결과를 확인하고 내 데이터로 교체</li>
+          </ul>
+          <div class="product-cta">
+            <a class="btn btn-primary" href="#" data-cta="kmong">크몽에서 구매하기 · ₩29,000</a>
+            <a class="btn btn-ghost" href="#" data-cta="gumroad">Gumroad에서 구매하기</a>
+          </div>
+          <p class="product-note" id="product-link-note">※ 판매 링크는 출시와 함께 연결됩니다. <!-- 운영자: js/app.js CONFIG.productLinks 에 크몽·Gumroad URL을 넣으면 이 문구가 바뀝니다. --></p>
+        </div>
+        <div class="product-mock" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">셀러_정산_마진_자동대시보드_2027.xlsx</span></div>
+            <div class="mock-body">
+              <div class="mock-kpis">
+                <div><span>총 판매매출</span><b>₩12,480,000</b></div>
+                <div><span>정산 예정 합계</span><b>₩11,010,400</b></div>
+                <div><span>최종 순이익</span><b class="pos">₩3,214,900</b></div>
+                <div><span>평균 순마진율</span><b class="pos">25.8%</b></div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-bar" style="--h:64%"><i>쿠팡</i></div>
+                <div class="mock-bar" style="--h:88%"><i>스마트스토어</i></div>
+                <div class="mock-bar" style="--h:41%"><i>11번가</i></div>
+                <div class="mock-bar" style="--h:27%"><i>G마켓</i></div>
+                <div class="mock-bar" style="--h:73%"><i>자사몰</i></div>
+              </div>
+              <div class="mock-rows">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="affiliate" class="section" aria-labelledby="affiliate-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="affiliate-title">함께 쓰면 좋은 서비스</h2>
+          <p>이 섹션의 링크를 통해 예약·구매가 이뤄지면 운영자가 일정액의 수수료를 제공받을 수 있습니다. 이용자에게 추가 비용은 없습니다.</p>
+        </div>
+      </div>
+      <div class="aff-grid">
+        <article class="aff-card">
+          <span class="aff-tag">여행 · 액티비티</span>
+          <h3>클룩 (Klook)</h3>
+          <p>해외여행 입장권·투어·교통패스·렌터카. 제휴 링크로 예약하면 추가 비용 없이 운영자에게 수수료가 적립됩니다.</p>
+          <a class="btn btn-outline" href="https://www.klook.com/ko/" target="_blank" rel="noopener sponsored" data-aff="klook">클룩 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">호텔 · 항공</span>
+          <h3>트립닷컴 (Trip.com)</h3>
+          <p>국내외 호텔과 항공권을 한 번에. 여행 일정이 잡혔다면 가격을 비교해 보세요.</p>
+          <a class="btn btn-outline" href="https://kr.trip.com/" target="_blank" rel="noopener sponsored" data-aff="trip">트립닷컴 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">셀러 용품 · 생활</span>
+          <h3>쿠팡 파트너스</h3>
+          <p>포장 자재, 배송 용품, 사무용품 등 셀러에게 필요한 물건을 로켓배송으로 찾아보세요.</p>
+          <a class="btn btn-outline" href="https://www.coupang.com/" target="_blank" rel="noopener sponsored" data-aff="coupang">쿠팡 둘러보기 →</a>
+        </article>
+      </div>
+      <p class="disclosure">공정거래위원회 고지: 이 페이지의 일부 링크는 클룩·트립닷컴·쿠팡파트너스 제휴 활동의 일환으로, 이용자가 구매·예약을 완료하면 운영자가 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #3 (하단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <section id="about" class="section section-alt" aria-labelledby="about-title">
+    <div class="container narrow prose">
+      <h2 id="about-title">사이트 소개</h2>
+      <p><strong>머니툴스(MoneyTools)</strong>는 셀러와 직장인이 돈 계산을 3초 안에 끝낼 수 있도록 만든 무료 계산기 사이트입니다. 쿠팡·스마트스토어 셀러의 정산·마진·부가세, 연말정산 환급, 연봉 실수령액, 퇴직금·주휴수당, 대출 이자·원리금 상환, 적금·복리·배당 세후 수익, 주택 청약 가점, 자동차 취득세·할부, 증여세까지 30종의 계산기를 계산기별 전용 페이지에서 제공합니다. 실업급여(구직급여) 모의 계산, 대환대출 갈아타기·중도상환수수료 손익 계산, 2027 연말정산 카드·월세·의료비 공제 간이 계산기, 2026·2027년 귀속 종합소득세(프리랜서 3.3%·2.2% 기납부세액 반영) 간이 계산기, 전월세 전환율·적정 보증금 계산기, 4대보험(국민연금·건강·장기요양·고용·산재) 부담금 계산기, 연금저축·IRP 세액공제·수령액 시뮬레이터, 주휴수당·알바 급여·최저임금 계산기(2026·2027), 주택담보대출·스트레스 DSR 한도 계산기, 해외주식 양도소득세·손익통산 계산기(2026·2027), 상속세 계산기(일괄공제·배우자공제·금융재산 상속공제), 연말정산 신용카드·체크카드·현금영수증 소득공제 최적화 계산기, 복리·적립식 투자 계산기(S&amp;P500·배당 재투자 세전·세후), 전세보증금 반환보증료·전세사기 안전도 계산기(HUG·HF·SGI), 주택담보대출 중도상환·조기상환 절감 이자 계산기, 퇴직연금 DB형·DC형·퇴직소득세 비교 계산기, 전세자금대출 이자·한도 비교 계산기(버팀목·신생아 특례·청년·시중은행), 증여세 면제한도·세율·절세 시뮬레이터(10년 합산·혼인·출산 공제), 간이과세자 vs 일반과세자 부가가치세·세부담 비교 계산기, 시급·일급·주급·월급·연봉 실시간 환산기(주휴수당 포함/미포함), 배당금 월수령·은퇴 FIRE 목표자산 계산기(배당소득세 15.4% 반영)를 함께 제공합니다.</p>
+      <p>모든 계산은 외부 서버가 아닌 이용자의 브라우저에서 자바스크립트로 처리되며, 회원가입·로그인이 필요 없습니다. 세율·보험료율·공제 한도는 국세청 연말정산 안내, 조세특례제한법·소득세법, 보건복지부·국민연금공단 고시, 「주택공급에 관한 규칙」, 지방세법·지방세특례제한법, 상속세 및 증여세법, 고용보험법·같은 법 시행령, 고용노동부 최저임금 고시, 금융위원회 스트레스 DSR 행정지도 등 공개 자료를 기준으로 <strong>2026년 12월 26일</strong>에 마지막으로 정리했습니다. 제도가 바뀌면 이 날짜와 함께 수치를 갱신합니다.</p>
+      <p>운영 방식: 페이지의 일부 광고(Google AdSense)와 제휴 링크(클룩·트립닷컴·쿠팡파트너스)를 통해 사이트 운영 비용을 충당하며, 유료 엑셀 상품은 별도로 판매합니다. 광고·제휴는 계산 결과에 영향을 주지 않습니다.</p>
+      <p>문의: <a id="contact-email" href="#">bluesky2915@gmail.com</a></p>
+
+      <h2 id="privacy">개인정보처리방침</h2>
+      <p>시행일: 2026년 12월 24일</p>
+      <p><strong>1. 수집하는 개인정보</strong> — 머니툴스는 회원가입·로그인 기능이 없으며, 계산기에 입력한 값(연봉, 카드 사용액 등)은 이용자의 기기 브라우저 안에서만 처리되고 서버로 전송되거나 저장되지 않습니다.</p>
+      <p><strong>2. 쿠키 및 제3자 광고</strong> — 이 사이트에는 Google AdSense 등 제3자 광고 사업자의 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 해제하거나, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 제3자 광고 쿠키를 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google의 광고 쿠키 안내</a>를 확인하세요.</p>
+      <p><strong>3. 제휴 링크</strong> — 클룩·트립닷컴·쿠팡파트너스 등 외부 제휴 링크를 통해 이동하면 해당 서비스의 개인정보처리방침이 적용됩니다.</p>
+      <p><strong>4. 이용자의 권리</strong> — 광고 쿠키 사용을 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있으며, 이 경우 계산 기능은 그대로 이용할 수 있습니다.</p>
+      <p><strong>5. 문의처</strong> — 개인정보 관련 문의는 <a id="contact-email-2" href="#">bluesky2915@gmail.com</a>로 연락 주세요.</p>
+
+      <h2 id="disclaimer">면책조항</h2>
+      <p>이 사이트의 계산 결과는 공개된 세법·요율을 바탕으로 한 <strong>참고용 추정치</strong>이며, 세무·법률·투자 자문이 아닙니다. 실제 세금, 보험료, 마켓 수수료, 정산액은 개인의 소득·공제·사업 형태와 각 사업자의 정책에 따라 달라질 수 있습니다. 세금 신고나 의사결정 시에는 국세청 홈택스, 관할 세무서, 세무사 등 전문가의 확인을 받으시기 바랍니다.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <div>
+        <strong>머니툴스</strong>
+        <p>돈이 새는 곳, 3초면 보입니다.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="seller.html">셀러 마진 계산기</a>
+      <a href="yearend.html">연말정산 계산기</a>
+      <a href="salary.html">실수령액 계산기</a>
+      <a href="severance.html">퇴직금·주휴수당 계산기</a>
+      <a href="loan.html">대출 이자 계산기</a>
+      <a href="savings.html">적금·배당 세후 계산기</a>
+      <a href="housing.html">청약 가점 계산기</a>
+      <a href="auto.html">자동차 취득세·할부 계산기</a>
+      <a href="gift.html">증여세 간이 계산기</a>
+      <a href="unemployment.html">실업급여 모의 계산기</a>
+      <a href="refinance.html">대환대출 갈아타기 계산기</a>
+      <a href="yearend2027.html">연말정산 카드·월세·의료비 계산기</a>
+      <a href="tax2027.html">종합소득세 간이 계산기</a>
+      <a href="jeonse.html">전월세 전환율·보증금 계산기</a>
+      <a href="insurance.html">4대보험 부담금 계산기</a>
+      <a href="pension.html">연금저축·IRP 세액공제 계산기</a>
+      <a href="parttime.html">주휴수당·알바 급여 계산기</a>
+      <a href="dsr.html">주담대·스트레스 DSR 계산기</a>
+      <a href="capital-gains.html">해외주식 양도소득세 계산기</a>
+      <a href="inheritance.html">상속세 계산기</a>
+      <a href="card-deduction.html">카드 소득공제 최적화 계산기</a>
+      <a href="compound.html">복리·적립식 투자 계산기</a>
+      <a href="jeonse-ins.html">전세보증금 반환보증·안전도 계산기</a>
+      <a href="mortgage-early.html">주택담보대출 중도상환·조기상환 계산기</a>
+      <a href="retirement-pension.html">퇴직연금 DB·DC·퇴직소득세 계산기</a>
+      <a href="jeonse-loan.html">전세자금대출 이자·한도 비교 계산기</a>
+      <a href="gift-tax.html">증여세 면제한도·절세 시뮬레이터</a>
+      <a href="vat-seller.html">간이·일반과세 부가세 비교 계산기</a>
+      <a href="pay-convert.html">시급·일급·주급·월급·연봉 환산 계산기</a>
+      <a href="dividend-fire.html">배당금 월수령·FIRE 목표자산 계산기</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">사이트 소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+      <a href="#disclaimer">면책조항</a>
+    </nav>
+    <p class="footer-copy">기준일 2026-12-26 · 근거: 국세청 연말정산 안내, 조세특례제한법 제126조의2, 소득세법 제55조·제59조의3·제59조의4, 근로자퇴직급여보장법 제8조, 근로기준법 제55조·시행령 제30조, 고용노동부 고시 제2025-47호(2026년 최저임금)·제2026-60호(2027년 최저임금), 보건복지부·국민연금공단 공표 자료, 「주택공급에 관한 규칙」 제2조·별표 1, 지방세법 제12조, 지방세특례제한법 제66조·제67조, 상속세 및 증여세법 제53조·제55조·제56조·제69조, 고용보험법 제45조·제46조·제50조·별표 1·시행령 제68조, 조세특례제한법 제95조의2, 소득세법 제14조·제20조의3·제50조·제51조의3·제55조·제59조의2·제59조의4·제129조(2026.12.22. 법률 제22151호 포함), 주택임대차보호법 제7조의2·시행령 제9조, 국민연금법 부칙 제4조, 국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조, 고용보험법 시행령 제12조, 고용노동부고시 제2025-91호, 은행업감독규정 별표 6·은행업감독업무시행세칙 별표 18, 금융위원회 3단계 스트레스 DSR 행정지도(2026.12.18. 공고 제2026-848호), 소득세법 제94조·제102조·제103조·제104조·제118조의4·시행령 제178조의5, 지방세법 제103조의3, 상속세 및 증여세법 제13조·제18조부터 제22조까지·제24조부터 제26조까지·제28조·제69조, 조세특례제한법 제126조의2(2026.12.22. 법률 제22151호·제22152호 포함), 소득세법 제14조·제17조·제129조(이자·배당소득 15.4%), 조세특례제한법 제91조의3(ISA), 주택도시보증공사 전세보증금반환보증 상품개요·보증료율표(2025.3.31. 신청분부터), 전세보증 전월세전환율 안내(2026.12.18. 공지, 2027.1.1. 6.7%), 한국주택금융공사 일반전세지킴보증 안내, SGI서울보증 전세금보장신용보험 안내, 금융소비자 보호에 관한 법률 제20조·금융위원회 중도상환수수료 개편(2025.1.13.), KB국민은행 중도상환수수료 공시(2026.1.1.), 소득세법 제48조·제55조·제129조(퇴직소득공제·퇴직소득세·연금수령 감면, 2026.1.1. 시행), 근로자퇴직급여 보장법 제13조·제15조·제19조, 국토교통부 고시 버팀목 전세자금대출 금리(2026.10.19., 유효 2027.9.30.)·신생아 특례 버팀목 전세자금대출(2026.11.26.), 주택도시기금 청년전용 버팀목전세자금 안내, 금융감독원 금융상품통합비교공시 전세자금대출 금리(2026.12.), 상속세 및 증여세법 제53조·제53조의2·제55조·제56조·제69조(2026.1.1. 시행), 부가가치세법 제36조·제61조·제63조·제66조·제69조·시행령 제109조·제111조(간이과세 기준 1억 400만 원·업종별 부가가치율·매입 공급대가 0.5% 공제), 근로기준법 제55조·시행령 제30조(주휴수당), 고용노동부 고시 제2025-47호(2026년 최저임금 10,320원)·제2026-60호(2027년 최저임금 10,700원), 소득세법 제14조·제17조·제129조(배당소득세 15.4%·금융소득 2,000만 원 초과 종합과세)<br>© 2026 머니툴스 (MoneyTools). 모든 계산은 브라우저에서만 처리됩니다.</p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
