@@ -1084,7 +1084,9 @@
 
   function readUnemploymentInput() {
     var aEl = qs('input[name="unemp-age"]:checked');
+    var yEl = qs('input[name="unemp-year"]:checked');
     return {
+      year: yEl ? yEl.value : '2026',
       dailyWage: numVal($('unemp-wage')),
       insuredYears: numVal($('unemp-years')),
       over50: aEl ? aEl.value === 'over50' : false,
@@ -1095,8 +1097,14 @@
   function updateUnemployment() {
     var input = readUnemploymentInput();
     var r = E.calcUnemployment(input);
+    var cmp = E.calcUnemploymentCompare(input);
+    var is27 = r.year === '2027';
     var ageLabel = r.over50 ? '50세 이상·장애인' : '50세 미만';
 
+    text($('unemp-year-badge'), is27 ? '2027년 이직 · 개정안 · 공포 전 참고' : '2026년 이직 기준');
+    text($('unemp-year-note'), is27
+      ? '2027년 이직 기준: 최저임금 10,700원 · 하한 68,480원 · 상한 70,568원(개정안 · 공포 전 참고)'
+      : '2026년 이직 기준: 최저임금 10,320원 · 하한 66,048원 · 상한 68,100원 (시행령 제68조 시행 중)');
     text($('unemp-badge'), '피보험 ' + yearsLabel(r.insuredYears) + ' · ' + ageLabel + ' → ' + nf(r.durationDays) + '일');
 
     var alertEl = $('unemp-alert');
@@ -1108,9 +1116,19 @@
       alertEl.hidden = true;
     }
 
+    var yearAlertEl = $('unemp-year-alert');
+    if (is27) {
+      yearAlertEl.hidden = false;
+      yearAlertEl.className = 'alert';
+      yearAlertEl.textContent = '2027년 이직 기준 — 하한 68,480원은 최저임금 10,700원(고시 제2026-60호)으로 확정된 금액입니다. 상한 70,568원은 시행령 개정안(기초일액 상한 117,614원 × 60%) 계산값으로 공포 전 참고이며, ' +
+        '현행 시행령(상한 68,100원)이 그대로 유지되면 하한이 상한보다 380원 높아 법 제46조 제2항에 따라 8시간 근무자는 ' + won(r.currentDailyBenefit) + '이 적용됩니다.';
+    } else {
+      yearAlertEl.hidden = true;
+    }
+
     text($('res-unemp-daily'), won(r.dailyBenefit));
     if (r.basis === 'cap') {
-      text($('res-unemp-daily-sub'), '상한 68,100원 적용 · 기초일액의 60% ' + won(r.rawDaily));
+      text($('res-unemp-daily-sub'), (is27 ? '상한 70,568원(개정안 · 공포 전 참고)' : '상한 68,100원') + ' 적용 · 기초일액의 60% ' + won(r.rawDaily));
     } else if (r.basis === 'floor') {
       text($('res-unemp-daily-sub'), '하한 ' + won(r.floorDaily) + ' 적용 · 기초일액의 60% ' + won(r.rawDaily));
     } else if (r.basis === 'rate') {
@@ -1125,15 +1143,27 @@
     text($('res-unemp-total'), won(r.totalBenefit));
     text($('res-unemp-total-sub'), '대기기간 ' + r.waitingDays + '일 후 지급 개시 · 약 ' + (Math.round(r.durationMonths * 10) / 10) + '개월');
 
+    text($('unemp-floor-label'), '하한액 (최저임금 ' + nf(r.minWageHourly) + '원 × 1일 소정근로시간 × 80%)');
+    text($('unemp-cap-label'), is27
+      ? '상한액 · 개정안 (기초일액 상한 117,614원 × 60%)'
+      : '상한액 (기초일액 상한 113,500원 × 60%)');
     text($('res-unemp-wage'), won(r.dailyWage));
     text($('res-unemp-raw'), won(r.rawDaily));
     text($('res-unemp-floor'), won(r.floorDaily));
-    text($('res-unemp-cap'), won(r.capDaily));
-    text($('res-unemp-daily2'), won(r.dailyBenefit) + ' (' + UNEMP_BASIS[r.basis] + ')');
+    text($('res-unemp-cap'), is27 ? won(r.capDaily) + ' (개정안 · 공포 전 참고)' : won(r.capDaily));
+    var basisLabel = UNEMP_BASIS[r.basis];
+    if (is27 && r.basis === 'cap') { basisLabel = '상한 적용 · 개정안 · 공포 전 참고'; }
+    text($('res-unemp-daily2'), won(r.dailyBenefit) + ' (' + basisLabel + ')');
     text($('res-unemp-years2'), yearsLabel(r.insuredYears) + (r.over50 ? ' · 50세 이상' : ' · 50세 미만'));
     text($('res-unemp-days2'), nf(r.durationDays) + '일');
     text($('res-unemp-total2'), won(r.totalBenefit));
     text($('res-unemp-monthly2'), won(r.monthlyAmount) + ' (30일 환산)');
+
+    // 이직 연도별 비교 (2027년은 상한 개정안 기준 · 공포 전 참고)
+    text($('res-unemp-cmp2026'), won(cmp.y2026.dailyBenefit) + ' · ' + won(cmp.y2026.totalBenefit));
+    text($('res-unemp-cmp2027'), won(cmp.y2027.dailyBenefit) + ' · ' + won(cmp.y2027.totalBenefit));
+    text($('res-unemp-diff'), wonSigned(cmp.diffTotal));
+    text($('res-unemp-cmp2027cur'), won(cmp.y2027.currentDailyBenefit) + ' · ' + won(cmp.y2027.currentTotalBenefit));
   }
 
   function initUnemployment() {

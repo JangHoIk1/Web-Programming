@@ -1227,10 +1227,15 @@
   }
 
   /* =====================================================================
-   * 10. 실업급여(구직급여) 모의 계산기 (2026년 이직자 기준)
-   *    - 고용보험법 §45(최저기초일액)·§46(구직급여일액)·§50·별표 1(소정급여일수)
+   * 10. 실업급여(구직급여) 모의 계산기 (2026·2027년 이직자 기준)
+   *    - 고용보험법 §45(최저기초일액)·§46(구직급여일액)·§46②·§47②·§50·별표 1(소정급여일수)
    *    - 같은 법 시행령 §68(기초일액 상한 113,500원, 2026.1.1. 이후 이직자)
-   *    - 1일 구직급여 = 기초일액(평균임금) × 60%, 상한 68,100원 / 하한 최저임금 × 1일 소정근로시간 × 80%
+   *    - 1일 구직급여 = 기초일액(평균임금) × 60%, 상한·하한 적용 (상한 < 하한이면 하한 우선 — 법 §46②)
+   *    - 2026년 이직: 최저임금 10,320원 → 하한 66,048원, 상한 68,100원(113,500 × 60%)
+   *    - 2027년 이직: 최저임금 10,700원(고용노동부 고시 제2026-60호) → 하한 68,480원
+   *        · 상한 개정안: 기초일액 상한 10,700 × 8 × 1.374 = 117,614원 × 60% = 70,568원
+   *          (고용노동부 공고 제2026-446호, 2026-09-22 입법예고 · 2026-12-27 기준 공포 전)
+   *        · 현행 시행령 유지 시: 상한 68,100원 < 하한 68,480원 → 법 §46②에 따라 하한 우선
    *    - 소정급여일수: 피보험기간·이직일 당시 연령(50세 이상 및 장애인)에 따라 120~270일
    * ===================================================================== */
 
@@ -1244,6 +1249,12 @@
     waitingDays: 7,         // 대기기간 (고용보험법 §49)
     monthDays: 30,          // 월 환산 30일
     cycleDays: 28,          // 실업인정 4주(28일) 단위
+    // 2027년 상한 개정안: 기초일액 상한 = 이직일 최저임금 × 8시간 × 1,000분의 1,374
+    //   10,700 × 8 × 1.374 = 117,614.4원 → 원 미만 버림 117,614원 × 60% = 70,568.64원 → 원 미만 버림 70,568원
+    capAmendFactor: 1374,
+    capAmendDivisor: 1000,
+    capAmendBaseCap: 117614,
+    capAmendDailyCap: 70568,
     // 소정급여일수 표 (고용보험법 별표 1): 피보험기간 하한 이상 ~ maxYears 미만
     durationTable: [
       { maxYears: 1,        under50: 120, over50: 120 },
@@ -1252,6 +1263,28 @@
       { maxYears: 10,       under50: 210, over50: 240 },
       { maxYears: Infinity, under50: 240, over50: 270 }
     ]
+  };
+
+  // 이직 연도별 최저임금·상한 기준 (2026 = 현행, 2027 = 최저임금 확정 + 상한 개정안)
+  var UNEMPLOYMENT_PROFILES = {
+    '2026': {
+      year: '2026',
+      minWageHourly: 10320,        // 고용노동부 고시 제2025-47호
+      baseDailyCap: 113500,        // 시행령 §68 (2026.1.1. 이후 이직자 적용)
+      dailyCap: 68100,             // 113,500 × 60%
+      capStatus: 'current',
+      capStatusLabel: '현행 시행령 시행 중'
+    },
+    '2027': {
+      year: '2027',
+      minWageHourly: 10700,        // 고용노동부 고시 제2026-60호 (2027.1.1. 시행)
+      baseDailyCap: 113500,        // 현행 시행령 유지 시
+      dailyCap: 68100,             // 현행 시행령 유지 시 상한 (하한 68,480원보다 낮아 하한 우선)
+      amendedBaseDailyCap: 117614, // 개정안: 10,700 × 8 × 1.374 = 117,614.4 → 원 미만 버림
+      amendedDailyCap: 70568,      // 개정안: 117,614.4 × 60% = 70,568.64 → 원 미만 버림
+      capStatus: 'proposed',
+      capStatusLabel: '개정안 · 공포 전 참고'
+    }
   };
 
   // 피보험기간(년)·50세 이상(장애인 포함) 여부 → 소정급여일수
@@ -1267,19 +1300,34 @@
   /**
    * calcUnemployment(input)
    * input: {
+   *   year: '2026' | '2027',  // 이직 연도 기준 (기본 2026)
    *   dailyWage: 120000,      // 퇴직 전 3개월 일평균임금 = 기초일액 (원)
    *   insuredYears: 5,        // 고용보험 피보험기간 (년)
    *   over50: false,          // 이직일 현재 만 50세 이상 또는 장애인
    *   dailyHours: 8           // 1일 소정근로시간 (하한 계산용, 최대 8시간)
    * }
    * 계산 규칙:
-   *   구직급여일액 = clamp(기초일액 × 60%, 하한, 상한)
-   *   하한 = 최저임금 시간급 × 1일 소정근로시간 × 80%  (8시간 → 10,320 × 8 × 80% = 66,048원)
-   *   상한 = 68,100원 (기초일액 상한 113,500원 × 60%)
+   *   1일 구직급여 = min(상한, max(하한, 기초일액 × 60%))  (상한 < 하한이면 하한 — 법 §46②)
+   *   2026년 이직: 하한 = 10,320 × 소정근로시간 × 80% (8시간 66,048원) · 상한 = 113,500 × 60% = 68,100원
+   *   2027년 이직: 하한 = 10,700 × 소정근로시간 × 80% (8시간 68,480원) · 상한 = 개정안 117,614 × 60% = 70,568원
+   *     개정안은 2026-12-27 기준 공포 전. 현행 시행령(상한 68,100원) 유지 시 8시간은 하한 68,480원 우선.
    *   예상 총 수령액 = 구직급여일액 × 소정급여일수
    */
+  function unemploymentApply(rawDaily, floorDaily, cap, valid) {
+    if (!valid) { return { daily: 0, basis: 'none' }; }
+    var adjusted = rawDaily < cap ? rawDaily : cap;
+    var daily = adjusted < floorDaily ? floorDaily : adjusted;
+    var basis = 'rate';
+    if (floorDaily > cap) { basis = 'floor-overrides-cap'; }
+    else if (rawDaily >= cap) { basis = 'cap'; }
+    else if (rawDaily <= floorDaily) { basis = 'floor'; }
+    return { daily: daily, basis: basis };
+  }
+
   function calcUnemployment(input) {
     input = input || {};
+    var year = input.year === '2027' ? '2027' : '2026';
+    var profile = UNEMPLOYMENT_PROFILES[year];
     var dailyWage = nonNeg(input.dailyWage);
     var insuredYears = nonNeg(input.insuredYears);
     var over50 = !!input.over50;
@@ -1288,33 +1336,31 @@
     if (dailyHours > 8) { dailyHours = 8; }
 
     var rawDaily = dailyWage * UNEMPLOYMENT.rate;
-    var floorDaily = UNEMPLOYMENT.minWageHourly * dailyHours * UNEMPLOYMENT.lowerRate;
-    var capDaily = UNEMPLOYMENT.dailyCap;
+    var floorDaily = profile.minWageHourly * dailyHours * UNEMPLOYMENT.lowerRate;
     var valid = dailyWage > 0;
+    var is2027 = year === '2027';
+    // 2027년 기본 계산은 상한 개정안(70,568원 · 공포 전 참고) 적용, 2026년은 현행 상한 68,100원
+    var capDaily = is2027 ? profile.amendedDailyCap : profile.dailyCap;
+    var baseCap = is2027 ? profile.amendedBaseDailyCap : profile.baseDailyCap;
 
-    var daily = 0;
-    var basis = 'none';
-    if (valid) {
-      daily = rawDaily;
-      if (daily < floorDaily) { daily = floorDaily; }
-      if (daily > capDaily) { daily = capDaily; }
-      if (rawDaily >= capDaily) { basis = 'cap'; }
-      else if (rawDaily <= floorDaily) { basis = 'floor'; }
-      else { basis = 'rate'; }
-    }
-
+    var main = unemploymentApply(rawDaily, floorDaily, capDaily, valid);
     var durationDays = unemploymentDays(insuredYears, over50);
+    var daily = main.daily;
     var totalBenefit = daily * durationDays;
 
-    return {
-      year: UNEMPLOYMENT.year,
+    var out = {
+      year: profile.year,
       valid: valid,
       dailyWage: roundWon(dailyWage),
       rawDaily: roundWon(rawDaily),
       floorDaily: roundWon(floorDaily),
       capDaily: capDaily,
+      baseDailyCap: baseCap,
+      minWageHourly: profile.minWageHourly,
+      capStatus: profile.capStatus,
+      capStatusLabel: profile.capStatusLabel,
       dailyBenefit: roundWon(daily),
-      basis: basis,
+      basis: main.basis,
       over50: over50,
       insuredYears: insuredYears,
       dailyHours: dailyHours,
@@ -1324,6 +1370,37 @@
       fourWeekAmount: roundWon(daily * UNEMPLOYMENT.cycleDays),
       waitingDays: UNEMPLOYMENT.waitingDays,
       durationMonths: durationDays / UNEMPLOYMENT.monthDays
+    };
+
+    if (is2027) {
+      // 현행 시행령(상한 68,100원) 유지 시 — 하한 68,480원이 더 높으면 법 §46②에 따라 하한 지급
+      var cur = unemploymentApply(rawDaily, floorDaily, profile.dailyCap, valid);
+      out.currentCapDaily = profile.dailyCap;
+      out.currentBasis = cur.basis;
+      out.currentDailyBenefit = roundWon(cur.daily);
+      out.currentTotalBenefit = roundWon(cur.daily * durationDays);
+      out.floorOverridesCap = floorDaily > profile.dailyCap;
+    }
+
+    return out;
+  }
+
+  // 이직 연도 2026 vs 2027 비교 (같은 조건) — 2027년은 상한 개정안 기준
+  function calcUnemploymentCompare(input) {
+    input = input || {};
+    var base = {};
+    for (var k in input) {
+      if (Object.prototype.hasOwnProperty.call(input, k)) { base[k] = input[k]; }
+    }
+    base.year = '2026';
+    var y2026 = calcUnemployment(base);
+    base.year = '2027';
+    var y2027 = calcUnemployment(base);
+    return {
+      y2026: y2026,
+      y2027: y2027,
+      diffDaily: y2027.dailyBenefit - y2026.dailyBenefit,
+      diffTotal: y2027.totalBenefit - y2026.totalBenefit
     };
   }
 
@@ -5286,6 +5363,7 @@
     // 상수
     CHANNELS: CHANNELS,
     SALARY_PROFILES: SALARY_PROFILES,
+    UNEMPLOYMENT_PROFILES: UNEMPLOYMENT_PROFILES,
     CARD: CARD,
     PENSION: PENSION,
     DONATION: DONATION,
@@ -5336,6 +5414,7 @@
     calcAutoTax: calcAutoTax,
     calcGiftTax: calcGiftTax,
     calcUnemployment: calcUnemployment,
+    calcUnemploymentCompare: calcUnemploymentCompare,
     calcRefinance: calcRefinance,
     calcYearEnd2027: calcYearEnd2027,
     calcIncomeTax: calcIncomeTax,

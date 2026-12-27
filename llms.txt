@@ -14,7 +14,7 @@
 - [주택 청약 가점](https://janghoik1.github.io/Web-Programming/housing.html): 주택 청약 가점 — 무주택기간·부양가족·청약통장 84점
 - [자동차 취득세·할부](https://janghoik1.github.io/Web-Programming/auto.html): 자동차 취득세·할부 — 차종별 취득세·감면·월 할부금·총 이자
 - [증여세 간이](https://janghoik1.github.io/Web-Programming/gift.html): 증여세 간이 — 배우자 6억·자녀 5,000만 공제, 누진세율 10~50%
-- [실업급여(구직급여) 모의계산](https://janghoik1.github.io/Web-Programming/unemployment.html): 실업급여(구직급여) 모의계산 — 1일 60%·2026년 상한 68,100원·하한 66,048원·소정급여일수 120~270일
+- [실업급여(구직급여) 모의계산](https://janghoik1.github.io/Web-Programming/unemployment.html): 실업급여(구직급여) 모의계산 — 2026년 상한 68,100원·하한 66,048원 / 2027년 하한 68,480원·상한 개정안 70,568원(공포 전 참고)·소정급여일수 120~270일·2026 대비 차이
 - [대환대출 갈아타기](https://janghoik1.github.io/Web-Programming/refinance.html): 대환대출 갈아타기 — 월 상환액·총 이자 절감, 중도상환수수료 손익분기
 - [2027 연말정산 카드·월세·의료비](https://janghoik1.github.io/Web-Programming/yearend2027.html): 2027 연말정산 카드·월세·의료비 — 25% 문턱·월세 17%·의료비 15%
 - [종합소득세 간이](https://janghoik1.github.io/Web-Programming/tax2027.html): 종합소득세 간이 — 2026·2027년 귀속 누진세율·기본공제·3.3%/2.2% 기납부
