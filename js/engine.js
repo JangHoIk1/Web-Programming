@@ -3,7 +3,7 @@
  * - 브라우저: <script src="js/engine.js"> 로 로드하면 window.MoneyEngine 사용 가능
  * - 테스트: tests/test_calculators.py 가 dukpy(JS 인터프리터)로 이 파일을 그대로 실행해 검증
  *
- * 기준일: 2026-12-25 (2026년 귀속 연말정산 / 2026·2027년 4대보험 요율 / 2026년 이직자 구직급여)
+ * 기준일: 2026-12-27 (2026년 귀속 연말정산 / 2026·2027년 4대보험 요율 / 2026년 이직자 구직급여 / 중개보수·취득세 / 2025년 귀속 근로·자녀장려금)
  * 주의: 모든 결과는 참고용 추정치입니다. 실제 세금·수수료·정산액과 다를 수 있습니다.
  */
 (function (root) {
@@ -4704,6 +4704,580 @@
     };
   }
 
+
+  /* =====================================================================
+   * 31. 부동산 중개보수 · 취득세 통합 계산기 (2026~2027 현행)
+   *    - 중개보수: 공인중개사법 시행규칙 §20·별표 1 (2026.8.28. 시행)
+   *      · 매매·교환: 5천만 미만 0.6%(한도 25만) / ~2억 0.5%(한도 80만) / 2억~9억 0.4%
+   *        / 9억~12억 0.5% / 12억~15억 0.6% / 15억 이상 0.7%
+   *      · 임대차: 5천만 미만 0.5%(한도 20만) / ~1억 0.4%(한도 30만) / 1억~6억 0.3%
+   *        / 6억~12억 0.4% / 12억~15억 0.5% / 15억 이상 0.6%
+   *      · 월세 거래금액 = 보증금 + 월차임×100 (합계 5천만 미만이면 월차임×70 + 보증금) [§20⑤1]
+   *      · 주택 외(상가·토지 등) 0.9% 이내 협의, 85㎡ 이하 오피스텔 매매 0.5%·임대차 0.4% [§20④]
+   *      · 중개보수는 의뢰인 쌍방 각각 부담, 개업공인중개사 일반과세자면 부가세 10% 별도
+   *    - 취득세(주택 유상취득): 지방세법 §11①8 — 6억 이하 1% / 6억 초과 9억 이하
+   *      (취득가액 × 2/3억 − 3)% (소수점 다섯째 자리 반올림, 넷째 자리까지) / 9억 초과 3%
+   *    - 다주택 중과: 지방세법 §13의2 — 조정대상지역 2주택 8%·3주택 이상 12%,
+   *      비조정대상지역 3주택 8%·4주택 이상 12%, 법인 12% (일시적 2주택은 1~3%)
+   *    - 지방교육세: 지방세법 §151 — 일반세율 구간 취득세액의 10%, 중과 0.4%
+   *    - 농어촌특별세: 농특세법 §5 — 85㎡ 초과 주택 0.2%, 8% 중과 0.6%, 12% 중과 1.0%
+   *    - 생애최초 감면: 지방세특례제한법 §36의3 — 12억 이하 1주택 취득세 최대 200만 원
+   *    - 세목별 세액 10원 미만 절사
+   * ===================================================================== */
+
+  var BROKER_TAX = {
+    saleTiers: [
+      { upTo: 50000000, rate: 0.006, limit: 250000 },
+      { upTo: 200000000, rate: 0.005, limit: 800000 },
+      { upTo: 900000000, rate: 0.004, limit: null },
+      { upTo: 1200000000, rate: 0.005, limit: null },
+      { upTo: 1500000000, rate: 0.006, limit: null },
+      { upTo: Infinity, rate: 0.007, limit: null }
+    ],
+    rentTiers: [
+      { upTo: 50000000, rate: 0.005, limit: 200000 },
+      { upTo: 100000000, rate: 0.004, limit: 300000 },
+      { upTo: 600000000, rate: 0.003, limit: null },
+      { upTo: 1200000000, rate: 0.004, limit: null },
+      { upTo: 1500000000, rate: 0.005, limit: null },
+      { upTo: Infinity, rate: 0.006, limit: null }
+    ],
+    officetelSaleRate: 0.005,
+    officetelRentRate: 0.004,
+    otherRate: 0.009,
+    vatRate: 0.10,
+    lowRentThreshold: 50000000,
+    priceLow: 600000000,
+    priceHigh: 900000000,
+    eduRateSurcharge: 0.004,
+    eduRateStandard: 0.10,
+    ruralRateStandard: 0.002,
+    ruralRate8: 0.006,
+    ruralRate12: 0.010,
+    firstTimeCap: 2000000,
+    firstTimePriceCap: 1200000000,
+    priceTablePrices: [300000000, 500000000, 600000000, 700000000, 800000000, 900000000, 1000000000, 1200000000, 1500000000]
+  };
+
+  function btTier(tiers, amount) {
+    for (var i = 0; i < tiers.length; i++) {
+      if (amount < tiers[i].upTo) { return tiers[i]; }
+    }
+    return tiers[tiers.length - 1];
+  }
+
+  // 6억 초과 9억 이하 구간 세율(%) = 취득가액(억) ÷ 3 × 2 − 3, 소수점 넷째 자리까지
+  function btStandardRatePct(price) {
+    if (price <= BROKER_TAX.priceLow) { return 1; }
+    if (price > BROKER_TAX.priceHigh) { return 3; }
+    var pct = (price / 1e8) / 3 * 2 - 3;
+    return Math.round(pct * 10000) / 10000;
+  }
+
+  function btAcqCalc(price, households, adjusted, areaOver85, temporary2, corporate, firstTime) {
+    var out = {
+      ratePct: 0, rate: 0, surcharge: false, standardPct: 1,
+      acqTax: 0, discount: 0, acqTaxAfter: 0, eduTax: 0, ruralTax: 0, total: 0, totalRate: 0,
+      temporaryApplied: false, firstTimeEligible: false
+    };
+    if (price <= 0) { return out; }
+    var stdPct = btStandardRatePct(price);
+    out.standardPct = stdPct;
+    var ratePct;
+    if (corporate) {
+      ratePct = 12;
+    } else if (temporary2 && households === 2) {
+      ratePct = stdPct;
+      out.temporaryApplied = true;
+    } else if (adjusted) {
+      ratePct = households >= 3 ? 12 : (households === 2 ? 8 : stdPct);
+    } else {
+      ratePct = households >= 4 ? 12 : (households === 3 ? 8 : stdPct);
+    }
+    var surcharge = ratePct >= 8;
+    var rate = ratePct / 100;
+    var acqTax = floor10(price * rate);
+    var discount = 0;
+    var firstTimeEligible = false;
+    if (firstTime && !corporate && !surcharge && households === 1 && price <= BROKER_TAX.firstTimePriceCap) {
+      firstTimeEligible = true;
+      discount = Math.min(acqTax, BROKER_TAX.firstTimeCap);
+    }
+    var acqTaxAfter = acqTax - discount;
+    var eduTax = surcharge ? floor10(price * BROKER_TAX.eduRateSurcharge) : floor10(acqTaxAfter * BROKER_TAX.eduRateStandard);
+    var ruralTax = 0;
+    if (areaOver85) {
+      if (ratePct >= 12) { ruralTax = floor10(price * BROKER_TAX.ruralRate12); }
+      else if (ratePct >= 8) { ruralTax = floor10(price * BROKER_TAX.ruralRate8); }
+      else { ruralTax = floor10(price * BROKER_TAX.ruralRateStandard); }
+    }
+    var total = acqTaxAfter + eduTax + ruralTax;
+    out.ratePct = ratePct;
+    out.rate = rate;
+    out.surcharge = surcharge;
+    out.acqTax = acqTax;
+    out.discount = discount;
+    out.acqTaxAfter = acqTaxAfter;
+    out.eduTax = eduTax;
+    out.ruralTax = ruralTax;
+    out.total = total;
+    out.totalRate = total / price;
+    out.firstTimeEligible = firstTimeEligible;
+    return out;
+  }
+
+  /**
+   * calcBrokerTax(input)
+   * input: {
+   *   dealType: 'sale' | 'jeonse' | 'monthly',
+   *   propertyType: 'house' | 'officetel' | 'other',
+   *   price: 매매가격(매매) 또는 보증금(임대차),
+   *   monthlyRent: 월세 (dealType === 'monthly'),
+   *   households: 취득 후 세대 주택 수 (1~4, 4 = 4채 이상),
+   *   adjusted: 조정대상지역 여부,
+   *   areaOver85: 전용면적 85㎡ 초과 여부,
+   *   temporary2: 일시적 2주택 여부,
+   *   corporate: 법인 여부,
+   *   firstTime: 생애최초 취득 여부
+   * }
+   */
+  function calcBrokerTax(input) {
+    input = input || {};
+    var dealType = (input.dealType === 'jeonse' || input.dealType === 'monthly') ? input.dealType : 'sale';
+    var propertyType = (input.propertyType === 'officetel' || input.propertyType === 'other') ? input.propertyType : 'house';
+    var price = nonNeg(input.price);
+    var monthlyRent = nonNeg(input.monthlyRent);
+
+    var dealAmount = price;
+    var rentRule = 'sale';
+    if (dealType === 'jeonse') {
+      rentRule = 'jeonse';
+    } else if (dealType === 'monthly') {
+      var by100 = price + monthlyRent * 100;
+      if (by100 < BROKER_TAX.lowRentThreshold) {
+        dealAmount = price + monthlyRent * 70;
+        rentRule = 'x70';
+      } else {
+        dealAmount = by100;
+        rentRule = 'x100';
+      }
+    }
+    var valid = (dealType === 'monthly') ? (price > 0 || monthlyRent > 0) : price > 0;
+
+    var rate, limit;
+    if (propertyType === 'house') {
+      var tier = btTier(dealType === 'sale' ? BROKER_TAX.saleTiers : BROKER_TAX.rentTiers, dealAmount);
+      rate = tier.rate;
+      limit = tier.limit;
+    } else if (propertyType === 'officetel') {
+      rate = dealType === 'sale' ? BROKER_TAX.officetelSaleRate : BROKER_TAX.officetelRentRate;
+      limit = null;
+    } else {
+      rate = BROKER_TAX.otherRate;
+      limit = null;
+    }
+    var feeRaw = Math.round(dealAmount * rate);
+    var feeCap = (limit !== null && feeRaw > limit) ? limit : feeRaw;
+    var feeVat = Math.round(feeCap * BROKER_TAX.vatRate);
+    var feeTotal = feeCap + feeVat;
+
+    var households = Math.round(num(input.households, 1));
+    if (households < 1) { households = 1; }
+    if (households > 4) { households = 4; }
+    var adjusted = !!input.adjusted;
+    var areaOver85 = !!input.areaOver85;
+    var temporary2 = !!input.temporary2;
+    var corporate = !!input.corporate;
+    var firstTime = !!input.firstTime;
+
+    // 취득세는 주택 유상취득만 계산(주택 외 오피스텔·상가·토지는 별도 세율이라 제외)
+    var acqApplicable = dealType === 'sale' && propertyType === 'house';
+    var acq = acqApplicable
+      ? btAcqCalc(price, households, adjusted, areaOver85, temporary2, corporate, firstTime)
+      : btAcqCalc(0, 1, false, false, false, false, false);
+
+    var buyerTotal = acq.total + feeTotal;
+
+    var priceTable = [];
+    for (var i = 0; i < BROKER_TAX.priceTablePrices.length; i++) {
+      var p = BROKER_TAX.priceTablePrices[i];
+      var under = btAcqCalc(p, 1, false, false, false, false, false);
+      var over = btAcqCalc(p, 1, false, true, false, false, false);
+      priceTable.push({
+        price: p,
+        ratePct: under.ratePct,
+        acqTax: under.acqTax,
+        eduTax: under.eduTax,
+        ruralTaxUnder: 0,
+        totalUnder: under.total,
+        totalOver: over.total
+      });
+    }
+
+    return {
+      valid: valid,
+      dealType: dealType,
+      propertyType: propertyType,
+      price: roundWon(price),
+      monthlyRent: roundWon(monthlyRent),
+      dealAmount: roundWon(dealAmount),
+      rentRule: rentRule,
+      feeRate: rate,
+      feeLimit: limit,
+      feeRaw: feeRaw,
+      feeCap: feeCap,
+      feeVat: feeVat,
+      feeTotal: feeTotal,
+      feeBothTotal: feeTotal * 2,
+      acqApplicable: acqApplicable,
+      households: households,
+      adjusted: adjusted,
+      areaOver85: areaOver85,
+      temporary2: temporary2,
+      corporate: corporate,
+      firstTime: firstTime,
+      standardRatePct: acq.standardPct,
+      acqRatePct: acq.ratePct,
+      acqRate: acq.rate,
+      surcharge: acq.surcharge,
+      temporaryApplied: acq.temporaryApplied,
+      acqTax: acq.acqTax,
+      firstTimeEligible: acq.firstTimeEligible,
+      firstTimeDiscount: acq.discount,
+      acqTaxAfter: acq.acqTaxAfter,
+      eduTax: acq.eduTax,
+      ruralTax: acq.ruralTax,
+      acqTotal: acq.total,
+      acqTotalRate: acq.totalRate,
+      buyerTotal: buyerTotal,
+      priceTable: priceTable
+    };
+  }
+
+  /* =====================================================================
+   * 32. 근로장려금 · 자녀장려금 모의계산기 (2025년 귀속 · 2026년 신청 기준)
+   *    - 근로장려금: 조세특례제한법 §100조의3·§100조의5, 시행령 별표 11(2025.2.28. 개정)
+   *      · 소득요건(부부합산 총소득): 단독 2,200만 미만 / 홑벌이 3,200만 미만 / 맞벌이 4,400만 미만
+   *      · 최대지급액: 단독 165만 / 홑벌이 285만 / 맞벌이 330만
+   *      · 재산요건: 가구원 합산 2.4억 미만(부채 차감 안 함), 1.7억 이상~2.4억 미만은 50% 지급
+   *      · 산정표 447구간(별표 11 원문 그대로 내장), 산정액 15,000원 미만은 지급 없음
+   *      · 점증구간(단독 400만·홑벌이 700만·맞벌이 800만 미만) 1.5만~10만 원 → 10만 원
+   *      · 점감구간(단독 900만~2,200만·홑벌이 1,400만~3,200만·맞벌이 1,700만~4,400만) 1.5만~3만 원 → 3만 원
+   *    - 자녀장려금: §100조의28·§100조의29
+   *      · 부양자녀(18세 미만) 있는 홑벌이·맞벌이, 총소득 7,000만 미만, 재산 2.4억 미만
+   *      · 1인당 100만 원(홑벌이 총급여 2,100만·맞벌이 2,500만 미만)에서 점감, 최소 50.6만 원
+   *    - 기한 후 신청(6/2~12/1)은 산정액의 95% 지급
+   * ===================================================================== */
+
+  var WORK_CREDIT = {
+    incomeLimit: { single: 22000000, singleEarner: 32000000, dual: 44000000 },
+    maxAmount: { single: 1650000, singleEarner: 2850000, dual: 3300000 },
+    propertyLimit: 240000000,
+    propertyReduceLimit: 170000000,
+    reduceRate: 0.5,
+    lateRate: 0.95,
+    minPay: 15000,
+    minPayInc: 100000,
+    minPayDec: 30000,
+    ctcIncomeLimit: 70000000,
+    ctcMaxPerChild: 1000000,
+    ctcMinPerChild: 506000,
+    ctcFlatSingleEarner: 21000000,
+    ctcFlatDual: 25000000,
+    phases: {
+      single: { incTo: 4000000, flatTo: 9000000, end: 22000000 },
+      singleEarner: { incTo: 7000000, flatTo: 14000000, end: 32000000 },
+      dual: { incTo: 8000000, flatTo: 17000000, end: 44000000 }
+    },
+    tableIncomes: [5000000, 10000000, 15000000, 20000000, 25000000, 30000000, 35000000, 40000000],
+    rowsRaw: "40000,70000,29000,29000,-1;70000,100000,42000,42000,-1;100000,200000,83000,83000,-1;200000,300000,124000,124000,-1;300000,400000,165000,165000,-1;400000,500000,207000,207000,-1;500000,600000,248000,248000,-1;600000,700000,289000,289000,-1;700000,800000,330000,330000,-1;800000,900000,372000,372000,-1;900000,1000000,413000,413000,-1;1000000,1100000,454000,454000,-1;1100000,1200000,495000,495000,-1;1200000,1300000,537000,537000,-1;1300000,1400000,578000,578000,-1;1400000,1500000,619000,619000,-1;1500000,1600000,660000,660000,-1;1600000,1700000,702000,702000,-1;1700000,1800000,743000,743000,-1;1800000,1900000,784000,784000,-1;1900000,2000000,825000,825000,-1;2000000,2100000,867000,867000,-1;2100000,2200000,908000,908000,-1;2200000,2300000,949000,949000,-1;2300000,2400000,990000,990000,-1;2400000,2500000,1032000,1032000,-1;2500000,2600000,1073000,1073000,-1;2600000,2700000,1114000,1114000,-1;2700000,2800000,1155000,1155000,-1;2800000,2900000,1197000,1197000,-1;2900000,3000000,1238000,1238000,-1;3000000,3100000,1279000,1279000,-1;3100000,3200000,1320000,1320000,-1;3200000,3300000,1362000,1362000,-1;3300000,3400000,1403000,1403000,-1;3400000,3500000,1444000,1444000,-1;3500000,3600000,1485000,1485000,-1;3600000,3700000,1527000,1527000,-1;3700000,3800000,1568000,1568000,-1;3800000,3900000,1609000,1609000,-1;3900000,4000000,1650000,1650000,-1;4000000,4100000,1650000,1670000,-1;4100000,4200000,1650000,1710000,-1;4200000,4300000,1650000,1751000,-1;4300000,4400000,1650000,1792000,-1;4400000,4500000,1650000,1833000,-1;4500000,4600000,1650000,1873000,-1;4600000,4700000,1650000,1914000,-1;4700000,4800000,1650000,1955000,-1;4800000,4900000,1650000,1995000,-1;4900000,5000000,1650000,2036000,-1;5000000,5100000,1650000,2077000,-1;5100000,5200000,1650000,2118000,-1;5200000,5300000,1650000,2158000,-1;5300000,5400000,1650000,2199000,-1;5400000,5500000,1650000,2240000,-1;5500000,5600000,1650000,2280000,-1;5600000,5700000,1650000,2321000,-1;5700000,5800000,1650000,2362000,-1;5800000,5900000,1650000,2403000,-1;5900000,6000000,1650000,2443000,-1;6000000,6100000,1650000,2484000,2517000;6100000,6200000,1650000,2525000,2558000;6200000,6300000,1650000,2565000,2599000;6300000,6400000,1650000,2606000,2640000;6400000,6500000,1650000,2647000,2682000;6500000,6600000,1650000,2688000,2723000;6600000,6700000,1650000,2728000,2764000;6700000,6800000,1650000,2769000,2805000;6800000,6900000,1650000,2810000,2847000;6900000,7000000,1650000,2850000,2888000;7000000,7100000,1650000,2850000,2929000;7100000,7200000,1650000,2850000,2970000;7200000,7300000,1650000,2850000,3012000;7300000,7400000,1650000,2850000,3053000;7400000,7500000,1650000,2850000,3094000;7500000,7600000,1650000,2850000,3135000;7600000,7700000,1650000,2850000,3177000;7700000,7800000,1650000,2850000,3218000;7800000,7900000,1650000,2850000,3259000;7900000,8000000,1650000,2850000,3300000;8000000,8100000,1650000,2850000,3300000;8100000,8200000,1650000,2850000,3300000;8200000,8300000,1650000,2850000,3300000;8300000,8400000,1650000,2850000,3300000;8400000,8500000,1650000,2850000,3300000;8500000,8600000,1650000,2850000,3300000;8600000,8700000,1650000,2850000,3300000;8700000,8800000,1650000,2850000,3300000;8800000,8900000,1650000,2850000,3300000;8900000,9000000,1650000,2850000,3300000;9000000,9100000,1650000,2850000,3300000;9100000,9200000,1638000,2850000,3300000;9200000,9300000,1625000,2850000,3300000;9300000,9400000,1612000,2850000,3300000;9400000,9500000,1600000,2850000,3300000;9500000,9600000,1587000,2850000,3300000;9600000,9700000,1574000,2850000,3300000;9700000,9800000,1562000,2850000,3300000;9800000,9900000,1549000,2850000,3300000;9900000,10000000,1536000,2850000,3300000;10000000,10100000,1524000,2850000,3300000;10100000,10200000,1511000,2850000,3300000;10200000,10300000,1498000,2850000,3300000;10300000,10400000,1485000,2850000,3300000;10400000,10500000,1473000,2850000,3300000;10500000,10600000,1460000,2850000,3300000;10600000,10700000,1447000,2850000,3300000;10700000,10800000,1435000,2850000,3300000;10800000,10900000,1422000,2850000,3300000;10900000,11000000,1409000,2850000,3300000;11000000,11100000,1397000,2850000,3300000;11100000,11200000,1384000,2850000,3300000;11200000,11300000,1371000,2850000,3300000;11300000,11400000,1359000,2850000,3300000;11400000,11500000,1346000,2850000,3300000;11500000,11600000,1333000,2850000,3300000;11600000,11700000,1320000,2850000,3300000;11700000,11800000,1308000,2850000,3300000;11800000,11900000,1295000,2850000,3300000;11900000,12000000,1282000,2850000,3300000;12000000,12100000,1270000,2850000,3300000;12100000,12200000,1257000,2850000,3300000;12200000,12300000,1244000,2850000,3300000;12300000,12400000,1232000,2850000,3300000;12400000,12500000,1219000,2850000,3300000;12500000,12600000,1206000,2850000,3300000;12600000,12700000,1194000,2850000,3300000;12700000,12800000,1181000,2850000,3300000;12800000,12900000,1168000,2850000,3300000;12900000,13000000,1155000,2850000,3300000;13000000,13100000,1143000,2850000,3300000;13100000,13200000,1130000,2850000,3300000;13200000,13300000,1117000,2850000,3300000;13300000,13400000,1105000,2850000,3300000;13400000,13500000,1092000,2850000,3300000;13500000,13600000,1079000,2850000,3300000;13600000,13700000,1067000,2850000,3300000;13700000,13800000,1054000,2850000,3300000;13800000,13900000,1041000,2850000,3300000;13900000,14000000,1029000,2850000,3300000;14000000,14100000,1016000,2850000,3300000;14100000,14200000,1003000,2835000,3300000;14200000,14300000,990000,2819000,3300000;14300000,14400000,978000,2803000,3300000;14400000,14500000,965000,2787000,3300000;14500000,14600000,952000,2771000,3300000;14600000,14700000,940000,2755000,3300000;14700000,14800000,927000,2740000,3300000;14800000,14900000,914000,2724000,3300000;14900000,15000000,902000,2708000,3300000;15000000,15100000,889000,2692000,3300000;15100000,15200000,876000,2676000,3300000;15200000,15300000,864000,2660000,3300000;15300000,15400000,851000,2645000,3300000;15400000,15500000,838000,2629000,3300000;15500000,15600000,825000,2613000,3300000;15600000,15700000,813000,2597000,3300000;15700000,15800000,800000,2581000,3300000;15800000,15900000,787000,2565000,3300000;15900000,16000000,775000,2550000,3300000;16000000,16100000,762000,2534000,3300000;16100000,16200000,749000,2518000,3300000;16200000,16300000,737000,2502000,3300000;16300000,16400000,724000,2486000,3300000;16400000,16500000,711000,2470000,3300000;16500000,16600000,699000,2455000,3300000;16600000,16700000,686000,2439000,3300000;16700000,16800000,673000,2423000,3300000;16800000,16900000,660000,2407000,3300000;16900000,17000000,648000,2391000,3300000;17000000,17100000,635000,2375000,3300000;17100000,17200000,622000,2360000,3288000;17200000,17300000,610000,2344000,3276000;17300000,17400000,597000,2328000,3264000;17400000,17500000,584000,2312000,3252000;17500000,17600000,572000,2296000,3239000;17600000,17700000,559000,2280000,3227000;17700000,17800000,546000,2265000,3215000;17800000,17900000,534000,2249000,3203000;17900000,18000000,521000,2233000,3190000;18000000,18100000,508000,2217000,3178000;18100000,18200000,495000,2201000,3166000;18200000,18300000,483000,2185000,3154000;18300000,18400000,470000,2170000,3142000;18400000,18500000,457000,2154000,3129000;18500000,18600000,445000,2138000,3117000;18600000,18700000,432000,2122000,3105000;18700000,18800000,419000,2106000,3093000;18800000,18900000,407000,2090000,3080000;18900000,19000000,394000,2075000,3068000;19000000,19100000,381000,2059000,3056000;19100000,19200000,369000,2043000,3044000;19200000,19300000,356000,2027000,3032000;19300000,19400000,343000,2011000,3019000;19400000,19500000,330000,1995000,3007000;19500000,19600000,318000,1980000,2995000;19600000,19700000,305000,1964000,2983000;19700000,19800000,292000,1948000,2970000;19800000,19900000,280000,1932000,2958000;19900000,20000000,267000,1916000,2946000;20000000,20100000,254000,1900000,2934000;20100000,20200000,242000,1885000,2922000;20200000,20300000,229000,1869000,2909000;20300000,20400000,216000,1853000,2897000;20400000,20500000,204000,1837000,2885000;20500000,20600000,191000,1821000,2873000;20600000,20700000,178000,1805000,2860000;20700000,20800000,165000,1790000,2848000;20800000,20900000,153000,1774000,2836000;20900000,21000000,140000,1758000,2824000;21000000,21100000,127000,1742000,2812000;21100000,21200000,115000,1726000,2799000;21200000,21300000,102000,1710000,2787000;21300000,21400000,89000,1695000,2775000;21400000,21500000,77000,1679000,2763000;21500000,21600000,64000,1663000,2750000;21600000,21700000,51000,1647000,2738000;21700000,21770000,39000,1631000,2726000;21770000,21800000,30000,1631000,2717000;21800000,21881900,26000,1615000,2714000;21881900,21900000,-1,1615000,2704000;21900000,22000000,-1,1600000,2702000;22000000,22100000,-1,1584000,2689000;22100000,22200000,-1,1568000,2677000;22200000,22300000,-1,1552000,2665000;22300000,22400000,-1,1536000,2653000;22400000,22500000,-1,1520000,2640000;22500000,22600000,-1,1505000,2628000;22600000,22700000,-1,1489000,2616000;22700000,22800000,-1,1473000,2604000;22800000,22900000,-1,1457000,2592000;22900000,23000000,-1,1441000,2579000;23000000,23100000,-1,1425000,2567000;23100000,23200000,-1,1410000,2555000;23200000,23300000,-1,1394000,2543000;23300000,23400000,-1,1378000,2530000;23400000,23500000,-1,1362000,2518000;23500000,23600000,-1,1346000,2506000;23600000,23700000,-1,1330000,2494000;23700000,23800000,-1,1315000,2482000;23800000,23900000,-1,1299000,2469000;23900000,24000000,-1,1283000,2457000;24000000,24100000,-1,1267000,2445000;24100000,24200000,-1,1251000,2433000;24200000,24300000,-1,1235000,2420000;24300000,24400000,-1,1220000,2408000;24400000,24500000,-1,1204000,2396000;24500000,24600000,-1,1188000,2384000;24600000,24700000,-1,1172000,2372000;24700000,24800000,-1,1156000,2359000;24800000,24900000,-1,1140000,2347000;24900000,25000000,-1,1125000,2335000;25000000,25100000,-1,1109000,2323000;25100000,25200000,-1,1093000,2310000;25200000,25300000,-1,1077000,2298000;25300000,25400000,-1,1061000,2286000;25400000,25500000,-1,1045000,2274000;25500000,25600000,-1,1030000,2262000;25600000,25700000,-1,1014000,2249000;25700000,25800000,-1,998000,2237000;25800000,25900000,-1,982000,2225000;25900000,26000000,-1,966000,2213000;26000000,26100000,-1,950000,2200000;26100000,26200000,-1,935000,2188000;26200000,26300000,-1,919000,2176000;26300000,26400000,-1,903000,2164000;26400000,26500000,-1,887000,2152000;26500000,26600000,-1,871000,2139000;26600000,26700000,-1,855000,2127000;26700000,26800000,-1,840000,2115000;26800000,26900000,-1,824000,2103000;26900000,27000000,-1,808000,2090000;27000000,27100000,-1,792000,2078000;27100000,27200000,-1,776000,2066000;27200000,27300000,-1,760000,2054000;27300000,27400000,-1,745000,2042000;27400000,27500000,-1,729000,2029000;27500000,27600000,-1,713000,2017000;27600000,27700000,-1,697000,2005000;27700000,27800000,-1,681000,1993000;27800000,27900000,-1,665000,1980000;27900000,28000000,-1,650000,1968000;28000000,28100000,-1,634000,1956000;28100000,28200000,-1,618000,1944000;28200000,28300000,-1,602000,1932000;28300000,28400000,-1,586000,1919000;28400000,28500000,-1,570000,1907000;28500000,28600000,-1,555000,1895000;28600000,28700000,-1,539000,1883000;28700000,28800000,-1,523000,1870000;28800000,28900000,-1,507000,1858000;28900000,29000000,-1,491000,1846000;29000000,29100000,-1,475000,1834000;29100000,29200000,-1,460000,1822000;29200000,29300000,-1,444000,1809000;29300000,29400000,-1,428000,1797000;29400000,29500000,-1,412000,1785000;29500000,29600000,-1,396000,1773000;29600000,29700000,-1,380000,1760000;29700000,29800000,-1,365000,1748000;29800000,29900000,-1,349000,1736000;29900000,30000000,-1,333000,1724000;30000000,30100000,-1,317000,1712000;30100000,30200000,-1,301000,1699000;30200000,30300000,-1,285000,1687000;30300000,30400000,-1,270000,1675000;30400000,30500000,-1,254000,1663000;30500000,30600000,-1,238000,1650000;30600000,30700000,-1,222000,1638000;30700000,30800000,-1,206000,1626000;30800000,30900000,-1,190000,1614000;30900000,31000000,-1,175000,1602000;31000000,31100000,-1,159000,1589000;31100000,31200000,-1,143000,1577000;31200000,31300000,-1,127000,1565000;31300000,31400000,-1,111000,1553000;31400000,31500000,-1,95000,1540000;31500000,31600000,-1,80000,1528000;31600000,31700000,-1,64000,1516000;31700000,31800000,-1,48000,1504000;31800000,31810600,-1,32000,1492000;31810600,31900000,-1,30000,1490000;31900000,31905300,-1,16000,1479000;31905300,32000000,-1,-1,1479000;32000000,32100000,-1,-1,1467000;32100000,32200000,-1,-1,1455000;32200000,32300000,-1,-1,1443000;32300000,32400000,-1,-1,1430000;32400000,32500000,-1,-1,1418000;32500000,32600000,-1,-1,1406000;32600000,32700000,-1,-1,1394000;32700000,32800000,-1,-1,1382000;32800000,32900000,-1,-1,1369000;32900000,33000000,-1,-1,1357000;33000000,33100000,-1,-1,1345000;33100000,33200000,-1,-1,1333000;33200000,33300000,-1,-1,1320000;33300000,33400000,-1,-1,1308000;33400000,33500000,-1,-1,1296000;33500000,33600000,-1,-1,1284000;33600000,33700000,-1,-1,1272000;33700000,33800000,-1,-1,1259000;33800000,33900000,-1,-1,1247000;33900000,34000000,-1,-1,1235000;34000000,34100000,-1,-1,1223000;34100000,34200000,-1,-1,1210000;34200000,34300000,-1,-1,1198000;34300000,34400000,-1,-1,1186000;34400000,34500000,-1,-1,1174000;34500000,34600000,-1,-1,1162000;34600000,34700000,-1,-1,1149000;34700000,34800000,-1,-1,1137000;34800000,34900000,-1,-1,1125000;34900000,35000000,-1,-1,1113000;35000000,35100000,-1,-1,1100000;35100000,35200000,-1,-1,1088000;35200000,35300000,-1,-1,1076000;35300000,35400000,-1,-1,1064000;35400000,35500000,-1,-1,1052000;35500000,35600000,-1,-1,1039000;35600000,35700000,-1,-1,1027000;35700000,35800000,-1,-1,1015000;35800000,35900000,-1,-1,1003000;35900000,36000000,-1,-1,990000;36000000,36100000,-1,-1,978000;36100000,36200000,-1,-1,966000;36200000,36300000,-1,-1,954000;36300000,36400000,-1,-1,942000;36400000,36500000,-1,-1,929000;36500000,36600000,-1,-1,917000;36600000,36700000,-1,-1,905000;36700000,36800000,-1,-1,893000;36800000,36900000,-1,-1,880000;36900000,37000000,-1,-1,868000;37000000,37100000,-1,-1,856000;37100000,37200000,-1,-1,844000;37200000,37300000,-1,-1,832000;37300000,37400000,-1,-1,819000;37400000,37500000,-1,-1,807000;37500000,37600000,-1,-1,795000;37600000,37700000,-1,-1,783000;37700000,37800000,-1,-1,770000;37800000,37900000,-1,-1,758000;37900000,38000000,-1,-1,746000;38000000,38100000,-1,-1,734000;38100000,38200000,-1,-1,722000;38200000,38300000,-1,-1,709000;38300000,38400000,-1,-1,697000;38400000,38500000,-1,-1,685000;38500000,38600000,-1,-1,673000;38600000,38700000,-1,-1,660000;38700000,38800000,-1,-1,648000;38800000,38900000,-1,-1,636000;38900000,39000000,-1,-1,624000;39000000,39100000,-1,-1,612000;39100000,39200000,-1,-1,599000;39200000,39300000,-1,-1,587000;39300000,39400000,-1,-1,575000;39400000,39500000,-1,-1,563000;39500000,39600000,-1,-1,550000;39600000,39700000,-1,-1,538000;39700000,39800000,-1,-1,526000;39800000,39900000,-1,-1,514000;39900000,40000000,-1,-1,502000;40000000,40100000,-1,-1,489000;40100000,40200000,-1,-1,477000;40200000,40300000,-1,-1,465000;40300000,40400000,-1,-1,453000;40400000,40500000,-1,-1,440000;40500000,40600000,-1,-1,428000;40600000,40700000,-1,-1,416000;40700000,40800000,-1,-1,404000;40800000,40900000,-1,-1,392000;40900000,41000000,-1,-1,379000;41000000,41100000,-1,-1,367000;41100000,41200000,-1,-1,355000;41200000,41300000,-1,-1,343000;41300000,41400000,-1,-1,330000;41400000,41500000,-1,-1,318000;41500000,41600000,-1,-1,306000;41600000,41700000,-1,-1,294000;41700000,41800000,-1,-1,282000;41800000,41900000,-1,-1,269000;41900000,42000000,-1,-1,257000;42000000,42100000,-1,-1,245000;42100000,42200000,-1,-1,233000;42200000,42300000,-1,-1,220000;42300000,42400000,-1,-1,208000;42400000,42500000,-1,-1,196000;42500000,42600000,-1,-1,184000;42600000,42700000,-1,-1,172000;42700000,42800000,-1,-1,159000;42800000,42900000,-1,-1,147000;42900000,43000000,-1,-1,135000;43000000,43100000,-1,-1,123000;43100000,43200000,-1,-1,110000;43200000,43300000,-1,-1,98000;43300000,43400000,-1,-1,86000;43400000,43500000,-1,-1,74000;43500000,43600000,-1,-1,62000;43600000,43700000,-1,-1,49000;43700000,43754600,-1,-1,37000;43754600,43800000,-1,-1,30000;43800000,43877300,-1,-1,25000;43877300,43900000,-1,-1,-1;43900000,44000000,-1,-1,-1"
+  };
+
+  var _wcRows = null;
+  function wcRows() {
+    if (_wcRows) { return _wcRows; }
+    var parts = WORK_CREDIT.rowsRaw.split(';');
+    var rows = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].split(',');
+      rows.push([parseInt(p[0], 10), parseInt(p[1], 10), parseInt(p[2], 10), parseInt(p[3], 10), parseInt(p[4], 10)]);
+    }
+    _wcRows = rows;
+    return rows;
+  }
+
+  function wcHouseholdKey(h) {
+    if (h === 'singleEarner' || h === 'dual') { return h; }
+    return 'single';
+  }
+  function wcHouseholdName(h) {
+    if (h === 'singleEarner') { return '홑벌이가구'; }
+    if (h === 'dual') { return '맞벌이가구'; }
+    return '단독가구';
+  }
+  function wcColIndex(h) {
+    return h === 'single' ? 2 : (h === 'singleEarner' ? 3 : 4);
+  }
+  function wcPhaseOf(h, income) {
+    var p = WORK_CREDIT.phases[h];
+    if (income < p.incTo) { return 'inc'; }
+    if (income < p.flatTo) { return 'flat'; }
+    if (income < p.end) { return 'dec'; }
+    return 'end';
+  }
+
+  function wcEitcCalc(household, income, property, late) {
+    var out = { eligible: false, tableAmount: 0, phase: 'none', minAdjusted: 0, beforeReduce: 0, afterReduce: 0, final: 0, reason: '' };
+    if (property >= WORK_CREDIT.propertyLimit) { out.reason = 'overProperty'; return out; }
+    var limit = WORK_CREDIT.incomeLimit[household];
+    if (income <= 0) { out.reason = 'noIncome'; return out; }
+    if (income >= limit) { out.reason = 'overIncome'; return out; }
+    out.phase = wcPhaseOf(household, income);
+    var col = wcColIndex(household);
+    var rows = wcRows();
+    var amount = -1;
+    for (var i = 0; i < rows.length; i++) {
+      if (income >= rows[i][0] && income < rows[i][1]) { amount = rows[i][col]; break; }
+    }
+    if (amount < 0) { out.reason = 'notApplicable'; return out; }
+    if (amount < WORK_CREDIT.minPay) { out.reason = 'belowMinimum'; return out; }
+    out.tableAmount = amount;
+    var adj = amount;
+    if (out.phase === 'inc' && adj < WORK_CREDIT.minPayInc) { adj = WORK_CREDIT.minPayInc; }
+    if (out.phase === 'dec' && adj < WORK_CREDIT.minPayDec) { adj = WORK_CREDIT.minPayDec; }
+    out.minAdjusted = adj;
+    out.beforeReduce = adj;
+    out.afterReduce = property >= WORK_CREDIT.propertyReduceLimit ? Math.floor(adj * WORK_CREDIT.reduceRate) : adj;
+    out.final = late ? Math.floor(out.afterReduce * WORK_CREDIT.lateRate) : out.afterReduce;
+    out.eligible = out.final > 0;
+    if (!out.eligible) { out.reason = 'belowMinimum'; }
+    return out;
+  }
+
+  function wcCtcCalc(household, income, property, children, late) {
+    var out = { eligible: false, perChild: 0, beforeReduce: 0, afterReduce: 0, final: 0, reason: '' };
+    if (household === 'single') { out.reason = 'single'; return out; }
+    if (children <= 0) { out.reason = 'noChildren'; return out; }
+    if (property >= WORK_CREDIT.propertyLimit) { out.reason = 'overProperty'; return out; }
+    if (income <= 0) { out.reason = 'noIncome'; return out; }
+    if (income >= WORK_CREDIT.ctcIncomeLimit) { out.reason = 'overIncome'; return out; }
+    var formula;
+    if (household === 'singleEarner') {
+      formula = income < WORK_CREDIT.ctcFlatSingleEarner
+        ? WORK_CREDIT.ctcMaxPerChild
+        : WORK_CREDIT.ctcMaxPerChild - (income - WORK_CREDIT.ctcFlatSingleEarner) * 50 / 4900;
+    } else {
+      formula = income < WORK_CREDIT.ctcFlatDual
+        ? WORK_CREDIT.ctcMaxPerChild
+        : WORK_CREDIT.ctcMaxPerChild - (income - WORK_CREDIT.ctcFlatDual) * 50 / 4500;
+    }
+    var per = Math.ceil(formula / 1000 - 1e-9) * 1000;
+    if (per > WORK_CREDIT.ctcMaxPerChild) { per = WORK_CREDIT.ctcMaxPerChild; }
+    if (per < WORK_CREDIT.ctcMinPerChild) { per = WORK_CREDIT.ctcMinPerChild; }
+    out.perChild = per;
+    out.beforeReduce = per * children;
+    out.afterReduce = property >= WORK_CREDIT.propertyReduceLimit ? Math.floor(out.beforeReduce * WORK_CREDIT.reduceRate) : out.beforeReduce;
+    out.final = late ? Math.floor(out.afterReduce * WORK_CREDIT.lateRate) : out.afterReduce;
+    out.eligible = true;
+    return out;
+  }
+
+  /**
+   * calcWorkCredit(input)
+   * input: { household: 'single' | 'singleEarner' | 'dual', children, income, property, late }
+   */
+  function calcWorkCredit(input) {
+    input = input || {};
+    var household = wcHouseholdKey(input.household);
+    var children = Math.max(0, Math.round(nonNeg(input.children)));
+    var income = nonNeg(input.income);
+    var property = nonNeg(input.property);
+    var late = !!input.late;
+
+    var e = wcEitcCalc(household, income, property, late);
+    var c = wcCtcCalc(household, income, property, children, late);
+    var incomeLimit = WORK_CREDIT.incomeLimit[household];
+    var overProperty = property >= WORK_CREDIT.propertyLimit;
+    var overIncome = income >= incomeLimit;
+    var reduced = property >= WORK_CREDIT.propertyReduceLimit && !overProperty;
+
+    var status;
+    if (overProperty) { status = 'overProperty'; }
+    else if (e.eligible || c.eligible) { status = 'ok'; }
+    else if (overIncome) { status = 'overIncome'; }
+    else { status = 'none'; }
+
+    var table = [];
+    for (var i = 0; i < WORK_CREDIT.tableIncomes.length; i++) {
+      var inc = WORK_CREDIT.tableIncomes[i];
+      var te = wcEitcCalc(household, inc, property, late);
+      var tc = wcCtcCalc(household, inc, property, children, late);
+      table.push({
+        income: inc,
+        eitc: te.final,
+        ctc: tc.final,
+        total: te.final + tc.final,
+        active: (income >= inc - 1 && income < inc + 1)
+      });
+    }
+
+    return {
+      valid: income > 0,
+      household: household,
+      householdName: wcHouseholdName(household),
+      children: children,
+      income: roundWon(income),
+      property: roundWon(property),
+      incomeLimit: incomeLimit,
+      maxAmount: WORK_CREDIT.maxAmount[household],
+      propertyLimit: WORK_CREDIT.propertyLimit,
+      propertyReduceLimit: WORK_CREDIT.propertyReduceLimit,
+      overIncome: overIncome,
+      overProperty: overProperty,
+      reduced: reduced,
+      late: late,
+      status: status,
+      phase: e.phase,
+      eitcEligible: e.eligible,
+      eitcReason: e.reason,
+      eitcTableAmount: e.tableAmount,
+      eitcMinAdjusted: e.minAdjusted,
+      eitcBeforeReduce: e.beforeReduce,
+      eitcAfterReduce: e.afterReduce,
+      eitcFinal: e.final,
+      ctcEligible: c.eligible,
+      ctcReason: c.reason,
+      ctcPerChild: c.perChild,
+      ctcBeforeReduce: c.beforeReduce,
+      ctcAfterReduce: c.afterReduce,
+      ctcFinal: c.final,
+      totalBeforeReduce: e.beforeReduce + c.beforeReduce,
+      totalFinal: e.final + c.final,
+      incomeTable: table
+    };
+  }
+
+  /* =====================================================================
+   * 33. 연차수당 · 연차휴가 계산기 (근로기준법 §60 · 시행령 §6)
+   *    - 1년 미만: 1개월 개근 시 1일 (최대 11일) [§60②]
+   *    - 1년 이상 80% 이상 출근: 15일 [§60①]
+   *    - 3년 이상: 최초 1년을 초과하는 계속근로연수 매 2년마다 1일 가산, 총 25일 한도 [§60④]
+   *      (3년 차 16일 · 5년 차 17일 · 7년 차 18일 · 21년 차 25일)
+   *    - 1년 이상 80% 미만 출근: 개근한 달마다 1일 [§60②]
+   *    - 1일 통상임금 = 월 통상임금 ÷ 월 소정근로시간(주 40시간제 209시간) × 1일 소정근로시간(8시간)
+   *      [근로기준법 시행령 §6②4]
+   *    - 미사용 연차수당 = 1일 통상임금 × 미사용 연차일수 (세전)
+   * ===================================================================== */
+
+  var ANNUAL_LEAVE = {
+    monthlyHours: 209,
+    dailyHours: 8,
+    baseDays: 15,
+    maxDays: 25,
+    firstYearMax: 11,
+    milestoneYears: [1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 19, 21]
+  };
+
+  function alParseDate(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s == null ? '' : s).trim());
+    if (!m) { return null; }
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) { return null; }
+    var ms = Date.UTC(y, mo - 1, d);
+    var dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) { return null; }
+    return { y: y, m: mo, d: d, ms: ms };
+  }
+
+  function alEntitlement(years, months, attended, fullMonths) {
+    if (years < 1) { return Math.min(ANNUAL_LEAVE.firstYearMax, months); }
+    if (!attended) { return Math.min(ANNUAL_LEAVE.firstYearMax, Math.max(0, fullMonths)); }
+    var add = years >= 3 ? Math.floor((years - 1) / 2) : 0;
+    var days = ANNUAL_LEAVE.baseDays + add;
+    return days > ANNUAL_LEAVE.maxDays ? ANNUAL_LEAVE.maxDays : days;
+  }
+
+  function alDaysForYears(years) {
+    if (years < 1) { return 0; }
+    var add = years >= 3 ? Math.floor((years - 1) / 2) : 0;
+    var days = ANNUAL_LEAVE.baseDays + add;
+    return days > ANNUAL_LEAVE.maxDays ? ANNUAL_LEAVE.maxDays : days;
+  }
+
+  /**
+   * calcAnnualLeave(input)
+   * input: { joinDate: 'YYYY-MM-DD', baseDate: 'YYYY-MM-DD', monthlyWage, monthlyHours, dailyHours,
+   *          usedDays, attended, fullMonths }
+   */
+  function calcAnnualLeave(input) {
+    input = input || {};
+    var join = alParseDate(input.joinDate);
+    var base = alParseDate(input.baseDate);
+    var error = '';
+    if (!join) { error = 'join'; }
+    else if (!base) { error = 'base'; }
+    var days = 0, months = 0, years = 0;
+    if (!error) {
+      if (base.ms < join.ms) { error = 'order'; }
+      else {
+        days = Math.floor((base.ms - join.ms) / 86400000) + 1;
+        months = (base.y - join.y) * 12 + (base.m - join.m) - (base.d < join.d ? 1 : 0);
+        if (months < 0) { months = 0; }
+        years = Math.floor(months / 12);
+      }
+    }
+    var valid = !error;
+    var attended = input.attended === undefined ? true : !!input.attended;
+    var fullMonths = Math.max(0, Math.round(nonNeg(input.fullMonths)));
+    if (fullMonths > 11) { fullMonths = 11; }
+    var monthlyWage = nonNeg(input.monthlyWage);
+    var monthlyHours = nonNeg(input.monthlyHours);
+    if (monthlyHours <= 0) { monthlyHours = ANNUAL_LEAVE.monthlyHours; }
+    var dailyHours = nonNeg(input.dailyHours);
+    if (dailyHours <= 0) { dailyHours = ANNUAL_LEAVE.dailyHours; }
+    var usedDays = nonNeg(input.usedDays);
+
+    var entitlement = valid ? alEntitlement(years, months, attended, fullMonths) : 0;
+    var unusedDays = Math.max(0, entitlement - usedDays);
+    var hourlyWage = monthlyWage / monthlyHours;
+    var dailyWage = hourlyWage * dailyHours;
+    var allowance = Math.round(dailyWage * unusedDays);
+    var totalValue = Math.round(dailyWage * entitlement);
+    var phase = '';
+    if (valid) {
+      phase = years < 1 ? 'firstYear' : (attended ? 'annual' : 'below80');
+    }
+    var table = [];
+    for (var i = 0; i < ANNUAL_LEAVE.milestoneYears.length; i++) {
+      var y = ANNUAL_LEAVE.milestoneYears[i];
+      table.push({ years: y, days: alDaysForYears(y) });
+    }
+
+    return {
+      valid: valid,
+      error: error,
+      joinDate: input.joinDate || '',
+      baseDate: input.baseDate || '',
+      days: days,
+      months: months,
+      years: years,
+      attended: attended,
+      fullMonths: fullMonths,
+      phase: phase,
+      entitlement: entitlement,
+      usedDays: usedDays,
+      unusedDays: unusedDays,
+      monthlyWage: roundWon(monthlyWage),
+      monthlyHours: monthlyHours,
+      dailyHours: dailyHours,
+      hourlyWage: roundWon(hourlyWage),
+      dailyWage: roundWon(dailyWage),
+      allowance: allowance,
+      totalValue: totalValue,
+      table: table
+    };
+  }
+
   /* =====================================================================
    * 공개 API
    * ===================================================================== */
@@ -4744,6 +5318,9 @@
     VAT_SELLER: VAT_SELLER,
     PAY_CONVERT: PAY_CONVERT,
     DIVIDEND_FIRE: DIVIDEND_FIRE,
+    BROKER_TAX: BROKER_TAX,
+    WORK_CREDIT: WORK_CREDIT,
+    ANNUAL_LEAVE: ANNUAL_LEAVE,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -4781,6 +5358,9 @@
     calcVatSeller: calcVatSeller,
     calcPayConvert: calcPayConvert,
     calcDividendFire: calcDividendFire,
+    calcBrokerTax: calcBrokerTax,
+    calcWorkCredit: calcWorkCredit,
+    calcAnnualLeave: calcAnnualLeave,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -4809,7 +5389,10 @@
     retirementTaxDetail: retirementTaxDetail,
     jeonseLoanTier: jeonseLoanTier,
     giftTaxOnAmount: giftTaxOnAmount,
-    dividendFireMonths: dividendFireMonths
+    dividendFireMonths: dividendFireMonths,
+    btStandardRatePct: btStandardRatePct,
+    alDaysForYears: alDaysForYears,
+    wcPhaseOf: wcPhaseOf
   };
 
   root.MoneyEngine = api;

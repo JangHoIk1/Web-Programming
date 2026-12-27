@@ -244,6 +244,35 @@ ul, ol { margin: 0; padding: 0; }
 }
 .hero-card strong { font-size: 18px; font-weight: 800; }
 .hero-card span:last-child { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.hero-card.is-filtered-out { display: none; }
+.hub-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.hub-filter label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.hub-filter input[type="search"] {
+  flex: 1 1 260px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.hub-filter-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .hero-badges {
   display: flex;
   flex-wrap: wrap;

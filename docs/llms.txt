@@ -1,0 +1,46 @@
+# 머니툴스 (MoneyTools) — 무료 돈 계산기 33종
+
+> 한국어 무료 계산기 허브. 회원가입·로그인 없이 브라우저에서만 계산하며 입력값은 서버로 전송되지 않습니다. 기준일 2026-12-27.
+
+## 계산기 (허브 + 33종)
+
+- [머니툴스 허브](https://janghoik1.github.io/Web-Programming/): 머니툴스 허브 — 무료 돈 계산기 33종 목록·요약·FAQ
+- [셀러 마진·부가세](https://janghoik1.github.io/Web-Programming/seller.html): 셀러 마진·부가세 — 쿠팡·스마트스토어 순이익, 권장 판매가, 간이/일반 부가세
+- [연말정산 환급](https://janghoik1.github.io/Web-Programming/yearend.html): 연말정산 환급 — 카드 25% 문턱, 연금저축·IRP·기부금 세액공제
+- [2027 연봉·월급 실수령액](https://janghoik1.github.io/Web-Programming/salary.html): 2027 연봉·월급 실수령액 — 2026년과 나란히 비교
+- [퇴직금·주휴수당](https://janghoik1.github.io/Web-Programming/severance.html): 퇴직금·주휴수당 — 근속일수·최근 3개월 평균임금 / 시급·주 근무시간
+- [대출 이자·원리금 상환](https://janghoik1.github.io/Web-Programming/loan.html): 대출 이자·원리금 상환 — 원리금균등·원금균등·만기일시 비교
+- [적금·배당 세후](https://janghoik1.github.io/Web-Programming/savings.html): 적금·배당 세후 — 일반과세 15.4% vs ISA 9.9%
+- [주택 청약 가점](https://janghoik1.github.io/Web-Programming/housing.html): 주택 청약 가점 — 무주택기간·부양가족·청약통장 84점
+- [자동차 취득세·할부](https://janghoik1.github.io/Web-Programming/auto.html): 자동차 취득세·할부 — 차종별 취득세·감면·월 할부금·총 이자
+- [증여세 간이](https://janghoik1.github.io/Web-Programming/gift.html): 증여세 간이 — 배우자 6억·자녀 5,000만 공제, 누진세율 10~50%
+- [실업급여(구직급여) 모의계산](https://janghoik1.github.io/Web-Programming/unemployment.html): 실업급여(구직급여) 모의계산 — 1일 60%·2026년 상한 68,100원·하한 66,048원·소정급여일수 120~270일
+- [대환대출 갈아타기](https://janghoik1.github.io/Web-Programming/refinance.html): 대환대출 갈아타기 — 월 상환액·총 이자 절감, 중도상환수수료 손익분기
+- [2027 연말정산 카드·월세·의료비](https://janghoik1.github.io/Web-Programming/yearend2027.html): 2027 연말정산 카드·월세·의료비 — 25% 문턱·월세 17%·의료비 15%
+- [종합소득세 간이](https://janghoik1.github.io/Web-Programming/tax2027.html): 종합소득세 간이 — 2026·2027년 귀속 누진세율·기본공제·3.3%/2.2% 기납부
+- [전월세 전환율·적정 보증금](https://janghoik1.github.io/Web-Programming/jeonse.html): 전월세 전환율·적정 보증금 — 법정 상한 5.25%, 보증금↔월세 전환
+- [4대보험 부담금](https://janghoik1.github.io/Web-Programming/insurance.html): 4대보험 부담금 — 국민연금·건강·장기요양·고용·산재 2026 vs 2027
+- [연금저축·IRP 세액공제](https://janghoik1.github.io/Web-Programming/pension.html): 연금저축·IRP 세액공제 — 600만/900만 한도·16.5%/13.2%·연금소득세 3.3~5.5%
+- [주휴수당·알바 급여·최저임금](https://janghoik1.github.io/Web-Programming/parttime.html): 주휴수당·알바 급여·최저임금 — 2026년 10,320원·2027년 10,700원·주 15시간
+- [주택담보대출·스트레스 DSR 한도](https://janghoik1.github.io/Web-Programming/dsr.html): 주택담보대출·스트레스 DSR 한도 — 수도권 3.0%p·지방 0.75%p·은행 40%
+- [해외주식 양도소득세·손익통산](https://janghoik1.github.io/Web-Programming/capital-gains.html): 해외주식 양도소득세·손익통산 — 기본공제 250만·22%·환차익
+- [상속세](https://janghoik1.github.io/Web-Programming/inheritance.html): 상속세 — 일괄공제 5억·배우자공제 5~30억·금융재산 상속공제·사전증여 합산
+- [연말정산 카드 소득공제 최적화](https://janghoik1.github.io/Web-Programming/card-deduction.html): 연말정산 카드 소득공제 최적화 — 신용 15%·체크 30%·전통시장·대중교통 40%
+- [복리·적립식 투자](https://janghoik1.github.io/Web-Programming/compound.html): 복리·적립식 투자 — S&P500·배당 재투자 세전/세후·15.4%·22%·ISA 9.9%
+- [전세보증금 반환보증료·전세사기 안전도](https://janghoik1.github.io/Web-Programming/jeonse-ins.html): 전세보증금 반환보증료·전세사기 안전도 — HUG·HF·SGI·부채비율 90%·공시가격 126%
+- [주담대 중도상환·조기상환 절감 이자](https://janghoik1.github.io/Web-Programming/mortgage-early.html): 주담대 중도상환·조기상환 절감 이자 — 3년 이내 면제·만기 단축 vs 월 납입 감소
+- [퇴직연금 DB형·DC형·퇴직소득세](https://janghoik1.github.io/Web-Programming/retirement-pension.html): 퇴직연금 DB형·DC형·퇴직소득세 — 근속연수공제·환산급여공제·연금 수령 감면
+- [전세자금대출 이자·한도 비교](https://janghoik1.github.io/Web-Programming/jeonse-loan.html): 전세자금대출 이자·한도 비교 — 버팀목·신생아 특례·청년·시중은행
+- [증여세 면제한도·세율·절세 시뮬레이터](https://janghoik1.github.io/Web-Programming/gift-tax.html): 증여세 면제한도·세율·절세 시뮬레이터 — 10년 합산·혼인·출산 공제 1억·분할
+- [간이과세자 vs 일반과세자 부가세 비교](https://janghoik1.github.io/Web-Programming/vat-seller.html): 간이과세자 vs 일반과세자 부가세 비교 — 부가가치율·납부의무 면제 4,800만·손익분기
+- [시급·일급·주급·월급·연봉 환산](https://janghoik1.github.io/Web-Programming/pay-convert.html): 시급·일급·주급·월급·연봉 환산 — 주휴수당 포함/미포함·최저임금 비교
+- [배당금 월수령·은퇴 FIRE 목표자산](https://janghoik1.github.io/Web-Programming/dividend-fire.html): 배당금 월수령·은퇴 FIRE 목표자산 — 배당소득세 15.4%·달성 기간
+- [부동산 중개보수·취득세 통합 계산기](https://janghoik1.github.io/Web-Programming/broker-tax.html): 부동산 중개보수·취득세 통합 계산기 — 주택 중개보수 상한요율(별표 1)·월세 거래금액(×100/×70)·취득세 1~3%·다주택 8%·12% 중과·지방교육세·농어촌특별세·생애최초 감면
+- [근로장려금·자녀장려금 모의계산기](https://janghoik1.github.io/Web-Programming/work-credit.html): 근로장려금·자녀장려금 모의계산기 — 단독 165만·홑벌이 285만·맞벌이 330만, 소득기준 2,200/3,200/4,400만, 재산 2.4억 미만(1.7억↑ 50% 감액), 시행령 별표 11 산정표 447구간, 자녀장려금 1인당 100만~50.6만
+- [연차수당·연차휴가 계산기](https://janghoik1.github.io/Web-Programming/annual-leave.html): 연차수당·연차휴가 계산기 — 근로기준법 제60조 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 최대 25일)·1일 통상임금(209시간)·미사용 연차수당
+
+## 안내
+
+- 허브: https://janghoik1.github.io/Web-Programming/
+- 사이트맵: https://janghoik1.github.io/Web-Programming/sitemap.xml
+- 모든 계산 결과는 참고용 모의계산이며 법적 효력이 없습니다.

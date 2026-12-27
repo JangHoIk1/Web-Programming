@@ -3601,8 +3601,422 @@
   }
 
   /* =====================================================================
+   * 31. 부동산 중개보수 · 취득세 통합 계산기
+   * ===================================================================== */
+  function readBrokerTaxInput() {
+    var dealEl = qs('input[name="bt-deal"]:checked');
+    return {
+      dealType: dealEl ? dealEl.value : 'sale',
+      propertyType: $('bt-property') ? $('bt-property').value : 'house',
+      price: numVal($('bt-price')),
+      monthlyRent: numVal($('bt-rent')),
+      households: $('bt-households') ? parseInt($('bt-households').value, 10) || 1 : 1,
+      adjusted: $('bt-adjusted') ? $('bt-adjusted').checked : false,
+      areaOver85: $('bt-area') ? $('bt-area').checked : false,
+      temporary2: $('bt-temp2') ? $('bt-temp2').checked : false,
+      corporate: $('bt-corp') ? $('bt-corp').checked : false,
+      firstTime: $('bt-first') ? $('bt-first').checked : false
+    };
+  }
+
+  var BT_DEAL_LABEL = { sale: '매매', jeonse: '전세', monthly: '월세' };
+  var BT_PROP_LABEL = { house: '주택', officetel: '오피스텔(85㎡ 이하)', other: '주택 외(상가·토지 등)' };
+  var BT_RULE_LABEL = {
+    sale: '매매가격', jeonse: '전세 보증금', x100: '보증금 + 월세 × 100', x70: '보증금 + 월세 × 70 (5천만 원 미만)'
+  };
+
+  function updateBrokerTax() {
+    var input = readBrokerTaxInput();
+    var r = E.calcBrokerTax(input);
+
+    qsa('[data-bt-monthly]').forEach(function (el) { el.hidden = input.dealType !== 'monthly'; });
+    qsa('[data-bt-sale]').forEach(function (el) { el.hidden = input.dealType !== 'sale'; });
+
+    text($('bt-badge'), BT_DEAL_LABEL[r.dealType] + ' · ' + BT_PROP_LABEL[r.propertyType] + ' · 거래금액 ' + won(r.dealAmount)
+      + ' · 상한요율 ' + pct(r.feeRate, 1) + (r.acqApplicable ? ' · 취득세율 ' + r.acqRatePct + '%' : ' · 취득세 없음'));
+
+    text($('res-bt-fee'), won(r.feeTotal));
+    text($('res-bt-fee-sub'), '상한 ' + won(r.feeCap) + ' + 부가세 ' + won(r.feeVat) + ' (10%)');
+
+    if (r.acqApplicable) {
+      text($('res-bt-acq'), won(r.acqTotal));
+      text($('res-bt-acq-sub'), '취득세 ' + won(r.acqTaxAfter) + ' + 지방교육세 ' + won(r.eduTax)
+        + (r.ruralTax > 0 ? ' + 농특세 ' + won(r.ruralTax) : ''));
+    } else {
+      text($('res-bt-acq'), '—');
+      text($('res-bt-acq-sub'), '임대차 거래는 취득세가 없습니다');
+    }
+
+    text($('res-bt-total'), won(r.acqApplicable ? r.buyerTotal : r.feeTotal));
+    text($('res-bt-total-sub'), r.acqApplicable ? '취득세 + 매수인 중개보수(부가세 포함)' : '임차인 중개보수(부가세 포함)');
+
+    text($('res-bt-rate'), r.acqApplicable ? pct(r.acqTotalRate, 2) : '—');
+    text($('res-bt-rate-sub'), r.acqApplicable
+      ? ('취득세율 ' + r.acqRatePct + '%' + (r.surcharge ? ' (중과)' : (r.temporaryApplied ? ' (일시적 2주택 일반세율)' : '')))
+      : '취득세 없음');
+
+    var alertEl = $('bt-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '거래금액(매매가격 또는 보증금)을 입력하면 중개보수 상한과 취득세를 계산합니다.';
+      } else if (!r.acqApplicable) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = (r.dealType === 'sale'
+          ? '주택 외 자산(오피스텔·상가·토지)의 취득세는 세율이 별도(4.6% 등)라 이 계산기는 주택 취득세만 계산합니다 · 중개보수 상한은 '
+          : BT_DEAL_LABEL[r.dealType] + ' 거래는 취득세가 없습니다 · 중개보수 상한은 ')
+          + won(r.feeCap) + (r.feeVat > 0 ? ' + 부가세 ' + won(r.feeVat) : '') + ' (거래금액 ' + won(r.dealAmount) + ')입니다.';
+      } else if (r.surcharge) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '다주택 중과 대상입니다 — 취득세율 ' + r.acqRatePct + '% (' + (r.corporate ? '법인' : '조정대상지역 여부·주택 수 기준')
+          + '). 일시적 2주택이면 일반세율 1~3%를 적용받을 수 있으니 체크해 보세요.';
+      } else if (r.temporaryApplied) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '일시적 2주택으로 일반세율 ' + r.acqRatePct + '%를 적용했습니다 — 신규 주택 취득 후 3년 내 종전 주택 처분(둘 다 조정대상지역이면 2년) 조건입니다.';
+      } else if (r.firstTimeEligible) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '생애최초 취득세 감면 ' + won(r.firstTimeDiscount) + '을 반영했습니다 (12억 원 이하 1주택, 최대 200만 원).';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '취득세율 ' + r.acqRatePct + '% 적용 · 취득세 본세 ' + won(r.acqTax) + ' + 지방교육세 '
+          + won(r.eduTax) + (r.ruralTax > 0 ? ' + 농어촌특별세 ' + won(r.ruralTax) : '')
+          + ' = ' + won(r.acqTotal) + ' · 중개보수 상한 ' + won(r.feeTotal) + ' (부가세 포함)';
+      }
+    }
+
+    text($('res-bt-dealamount'), won(r.dealAmount));
+    text($('res-bt-dealrule'), BT_RULE_LABEL[r.rentRule]);
+    text($('res-bt-tier'), pct(r.feeRate, 1) + (r.feeLimit !== null ? ' · 한도 ' + won(r.feeLimit) : ' · 한도 없음'));
+    text($('res-bt-fee-cap'), won(r.feeCap));
+    text($('res-bt-vat'), won(r.feeVat) + ' (10%)');
+    text($('res-bt-feetotal'), won(r.feeTotal));
+    text($('res-bt-both'), won(r.feeBothTotal) + ' (매도인·매수인 각각 부담, 부가세 포함)');
+
+    text($('res-bt-acq-applicable'), r.acqApplicable ? '적용 (주택 유상취득)' : '해당 없음 (임대차)');
+    text($('res-bt-qtax'), r.acqApplicable
+      ? (r.acqRatePct + '% → ' + won(r.acqTax) + (r.firstTimeDiscount > 0 ? ' − 감면 ' + won(r.firstTimeDiscount) + ' = ' + won(r.acqTaxAfter) : ''))
+      : '—');
+    text($('res-bt-edu'), r.acqApplicable ? won(r.eduTax) + (r.surcharge ? ' (중과 0.4%)' : ' (취득세액의 10%)') : '—');
+    text($('res-bt-rural'), r.acqApplicable
+      ? (r.ruralTax > 0 ? won(r.ruralTax) + ' (85㎡ 초과)' : '0원 (85㎡ 이하 — 비과세)')
+      : '—');
+    text($('res-bt-first'), r.firstTimeEligible ? '−' + won(r.firstTimeDiscount) : '해당 없음');
+    text($('res-bt-acqtotal'), r.acqApplicable ? won(r.acqTotal) + ' (' + pct(r.acqTotalRate, 2) + ')' : '—');
+
+    var body = $('bt-price-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < r.priceTable.length; i++) {
+        var p = r.priceTable[i];
+        rows.push('<tr' + (r.acqApplicable && Math.abs(p.price - r.price) < 1 ? ' class="is-active"' : '') + '>'
+          + '<td class="nowrap">' + (p.price >= 100000000 ? (p.price / 100000000) + '억' : won(p.price)) + '</td>'
+          + '<td class="nowrap">' + p.ratePct + '%</td>'
+          + '<td class="nowrap">' + won(p.totalUnder) + '</td>'
+          + '<td class="nowrap">' + won(p.totalOver) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initBrokerTax() {
+    var form = $('broker-tax-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateBrokerTax);
+    form.addEventListener('change', updateBrokerTax);
+    qsa('.quick-btn[data-bt-price]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('bt-price').value = Number(parseFloat(btn.getAttribute('data-bt-price'))).toLocaleString('ko-KR');
+        updateBrokerTax();
+      });
+    });
+    qsa('.quick-btn[data-bt-rent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('bt-rent').value = Number(parseFloat(btn.getAttribute('data-bt-rent'))).toLocaleString('ko-KR');
+        var m = qs('input[name="bt-deal"][value="monthly"]');
+        if (m) { m.checked = true; }
+        updateBrokerTax();
+      });
+    });
+    updateBrokerTax();
+  }
+
+  /* =====================================================================
+   * 32. 근로장려금 · 자녀장려금 모의계산기
+   * ===================================================================== */
+  function readWorkCreditInput() {
+    var hhEl = qs('input[name="wc-household"]:checked');
+    return {
+      household: hhEl ? hhEl.value : 'singleEarner',
+      children: $('wc-children') ? (parseInt($('wc-children').value, 10) || 0) : 0,
+      income: numVal($('wc-income')),
+      property: numVal($('wc-property')),
+      late: $('wc-late') ? $('wc-late').checked : false
+    };
+  }
+
+  var WC_PHASE_LABEL = {
+    none: '—', inc: '점증구간 (소득이 늘수록 장려금 증가)', flat: '평탄구간 (최대금액)',
+    dec: '점감구간 (소득이 늘수록 장려금 감소)', end: '소득기준 초과'
+  };
+
+  function updateWorkCredit() {
+    var input = readWorkCreditInput();
+    var r = E.calcWorkCredit(input);
+
+    text($('wc-badge'), r.householdName + ' · 부양자녀 ' + r.children + '명 · 연간 총소득 ' + won(r.income)
+      + ' · 재산 ' + won(r.property));
+
+    text($('res-wc-eitc'), won(r.eitcFinal));
+    text($('res-wc-eitc-sub'), r.eitcEligible
+      ? ('산정표 ' + won(r.eitcTableAmount) + (r.eitcMinAdjusted > r.eitcTableAmount ? ' → 최소지급 보정 ' + won(r.eitcMinAdjusted) : '')
+        + (r.reduced ? ' → 재산 50% 감액' : '') + (r.late ? ' → 기한 후 95%' : ''))
+      : '지급 대상 아님');
+
+    text($('res-wc-ctc'), won(r.ctcFinal));
+    text($('res-wc-ctc-sub'), r.ctcEligible
+      ? ('자녀 1인당 ' + won(r.ctcPerChild) + ' × ' + r.children + '명' + (r.reduced ? ' → 재산 50% 감액' : '') + (r.late ? ' → 기한 후 95%' : ''))
+      : (r.ctcReason === 'single' ? '단독가구는 자녀장려금 대상 아님'
+        : (r.ctcReason === 'noChildren' ? '부양자녀 없음'
+          : (r.ctcReason === 'overIncome' ? '총소득 7,000만 원 이상' : '지급 대상 아님'))));
+
+    text($('res-wc-total'), won(r.totalFinal));
+    text($('res-wc-total-sub'), '근로장려금 ' + won(r.eitcFinal) + ' + 자녀장려금 ' + won(r.ctcFinal));
+
+    var statusLabel, statusSub;
+    if (r.status === 'overProperty') { statusLabel = '대상 아님'; statusSub = '재산 2억 4,000만 원 이상'; }
+    else if (r.status === 'overIncome') { statusLabel = '대상 아님'; statusSub = '총소득이 ' + r.householdName + ' 기준 ' + won(r.incomeLimit) + ' 이상'; }
+    else if (r.status === 'ok') { statusLabel = '신청 가능'; statusSub = r.reduced ? '재산 1.7억~2.4억 원 — 산정액의 50% 지급' : '소득·재산 요건 충족'; }
+    else { statusLabel = '대상 아님'; statusSub = '산정액 1만 5,000원 미만 (또는 요건 미달)'; }
+    text($('res-wc-status'), statusLabel);
+    text($('res-wc-status-sub'), statusSub);
+
+    var alertEl = $('wc-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '연간 총소득(총급여액 등)을 입력하면 근로장려금·자녀장려금 예상액을 계산합니다.';
+      } else if (r.status === 'overProperty') {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '가구원 재산 합계 ' + won(r.property) + '은 재산 요건(2억 4,000만 원 미만)을 넘어 지급 대상이 아닙니다. 부채는 차감하지 않습니다.';
+      } else if (r.status === 'overIncome') {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '연간 총소득 ' + won(r.income) + '은 ' + r.householdName + ' 근로장려금 소득기준(' + won(r.incomeLimit)
+          + ' 미만)을 넘습니다.' + (r.household !== 'single' && r.income >= 70000000 ? ' 자녀장려금 기준(7,000만 원 미만)도 넘습니다.' : '');
+      } else if (r.status === 'ok') {
+        alertEl.hidden = false;
+        alertEl.className = r.reduced ? 'alert error' : 'alert ok';
+        alertEl.textContent = '근로장려금 ' + won(r.eitcFinal) + ' + 자녀장려금 ' + won(r.ctcFinal) + ' = 합계 ' + won(r.totalFinal)
+          + (r.reduced ? ' (재산 1.7억~2.4억 원으로 50% 감액 반영)' : '')
+          + (r.late ? ' (기한 후 신청 95% 반영)' : '') + ' · 정기신청 5월 1일~6월 1일, 지급 8월 말 예정';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = '입력한 조건에서는 예상 지급액이 0원입니다 — 산정액이 1만 5,000원 미만이면 지급되지 않습니다.';
+      }
+    }
+
+    text($('res-wc-household'), r.householdName + ' · 최대 ' + won(r.maxAmount));
+    text($('res-wc-income'), won(r.income));
+    text($('res-wc-limit'), won(r.incomeLimit) + ' 미만' + (r.overIncome ? ' — 초과' : ' — 충족'));
+    text($('res-wc-property'), won(r.property));
+    text($('res-wc-proplevel'), r.overProperty ? '2억 4,000만 원 이상 — 대상 제외'
+      : (r.reduced ? '1억 7,000만 원 이상 — 산정액의 50% 지급' : '1억 7,000만 원 미만 — 감액 없음'));
+    text($('res-wc-phase'), WC_PHASE_LABEL[r.phase] || '—');
+    text($('res-wc-eitc-table'), r.eitcEligible ? won(r.eitcTableAmount) : '—');
+    text($('res-wc-eitc-min'), r.eitcEligible ? won(r.eitcMinAdjusted) : '—');
+    text($('res-wc-eitc-before'), r.eitcEligible ? won(r.eitcBeforeReduce) : '—');
+    text($('res-wc-eitc-after'), r.eitcEligible ? won(r.eitcAfterReduce) : '—');
+    text($('res-wc-eitc-final'), won(r.eitcFinal));
+    text($('res-wc-ctc-per'), r.ctcEligible ? won(r.ctcPerChild) : '—');
+    text($('res-wc-ctc-before'), r.ctcEligible ? won(r.ctcBeforeReduce) : '—');
+    text($('res-wc-ctc-after'), r.ctcEligible ? won(r.ctcAfterReduce) : '—');
+    text($('res-wc-ctc-final'), won(r.ctcFinal));
+    text($('res-wc-total-before'), won(r.totalBeforeReduce));
+    text($('res-wc-late'), r.late ? '적용 — 95% 지급' : '미적용 (정기신청 100%)');
+    text($('res-wc-total-final'), won(r.totalFinal));
+
+    var body = $('wc-income-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < r.incomeTable.length; i++) {
+        var t = r.incomeTable[i];
+        var active = Math.floor(r.income / 5000000) === Math.floor(t.income / 5000000) && r.income >= t.income && r.income < t.income + 5000000;
+        rows.push('<tr' + (active ? ' class="is-active"' : '') + '>'
+          + '<td class="nowrap">' + nf(t.income / 10000) + '만 원</td>'
+          + '<td class="nowrap">' + won(t.eitc) + '</td>'
+          + '<td class="nowrap">' + won(t.ctc) + '</td>'
+          + '<td class="nowrap">' + won(t.total) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initWorkCredit() {
+    var form = $('work-credit-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateWorkCredit);
+    form.addEventListener('change', updateWorkCredit);
+    qsa('.quick-btn[data-wc-income]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('wc-income').value = Number(parseFloat(btn.getAttribute('data-wc-income'))).toLocaleString('ko-KR');
+        updateWorkCredit();
+      });
+    });
+    qsa('.quick-btn[data-wc-property]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('wc-property').value = Number(parseFloat(btn.getAttribute('data-wc-property'))).toLocaleString('ko-KR');
+        updateWorkCredit();
+      });
+    });
+    qsa('.quick-btn[data-wc-children]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('wc-children').value = btn.getAttribute('data-wc-children');
+        updateWorkCredit();
+      });
+    });
+    updateWorkCredit();
+  }
+
+  /* =====================================================================
+   * 33. 연차수당 · 연차휴가 계산기
+   * ===================================================================== */
+  function readAnnualLeaveInput() {
+    return {
+      joinDate: $('al-join') ? $('al-join').value : '',
+      baseDate: $('al-base') ? $('al-base').value : '',
+      monthlyWage: numVal($('al-wage')),
+      usedDays: $('al-used') ? (parseFloat($('al-used').value) || 0) : 0,
+      monthlyHours: $('al-hours') ? (parseFloat($('al-hours').value) || 209) : 209,
+      dailyHours: 8,
+      attended: $('al-attended') ? $('al-attended').checked : true,
+      fullMonths: $('al-fullmonths') ? (parseInt($('al-fullmonths').value, 10) || 0) : 0
+    };
+  }
+
+  function updateAnnualLeave() {
+    var input = readAnnualLeaveInput();
+    var r = E.calcAnnualLeave(input);
+
+    qsa('[data-al-below80]').forEach(function (el) { el.hidden = input.attended; });
+
+    text($('al-badge'), (r.valid ? ('근속 ' + r.years + '년 ' + (r.months % 12) + '개월 · ') : '') + '월 통상임금 ' + won(r.monthlyWage)
+      + ' ÷ ' + r.monthlyHours + '시간 × ' + r.dailyHours + '시간');
+
+    text($('res-al-entitlement'), r.entitlement + '일');
+    text($('res-al-entitlement-sub'), r.phase === 'firstYear' ? '1년 미만 — 개근한 달 ' + r.months + '개월 × 1일 (최대 11일)'
+      : (r.phase === 'below80' ? '출근율 80% 미만 — 개근한 달 ' + r.fullMonths + '개월 × 1일'
+        : '1년 이상 80% 이상 출근 — 15일' + (r.years >= 3 ? ' + 가산 ' + (r.entitlement - 15) + '일' : '')));
+
+    text($('res-al-unused'), r.unusedDays + '일');
+    text($('res-al-unused-sub'), '발생 ' + r.entitlement + '일 − 사용 ' + nf(r.usedDays) + '일'
+      + (r.usedDays > r.entitlement ? ' (사용일수가 발생일수보다 많아 0일)' : ''));
+
+    text($('res-al-daily'), won(r.dailyWage));
+    text($('res-al-daily-sub'), '통상시급 ' + won(r.hourlyWage) + ' × 1일 ' + r.dailyHours + '시간');
+
+    text($('res-al-allowance'), won(r.allowance));
+    text($('res-al-allowance-sub'), '1일 통상임금 ' + won(r.dailyWage) + ' × 미사용 ' + r.unusedDays + '일 (세전)');
+
+    var alertEl = $('al-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert error';
+        alertEl.textContent = r.error === 'order'
+          ? '기준일(퇴직일)이 입사일보다 빠릅니다. 날짜를 확인하세요.'
+          : '입사일과 기준일(퇴직일·오늘)을 입력하면 발생 연차와 연차수당을 계산합니다.';
+      } else if (r.phase === 'firstYear') {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '입사 ' + r.months + '개월 차 — 1개월 개근할 때마다 1일(최대 11일)이 생깁니다. 1년 미만 연차는 입사일부터 1년이 되는 날 소멸합니다.';
+      } else if (r.unusedDays > 0) {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '발생 연차 ' + r.entitlement + '일 중 ' + r.unusedDays + '일 미사용 — 연차수당 ' + won(r.allowance)
+          + ' (세전). 연차 1일 가치는 ' + won(r.dailyWage) + ', 지급 시기·소멸은 회사 취업규칙과 사용촉진 여부를 확인하세요.';
+      } else {
+        alertEl.hidden = false;
+        alertEl.className = 'alert ok';
+        alertEl.textContent = '발생 연차 ' + r.entitlement + '일을 모두 사용했습니다 (' + nf(r.usedDays) + '일 사용). 미사용 연차수당은 0원입니다.';
+      }
+    }
+
+    text($('res-al-tenure'), r.valid ? (nf(r.days) + '일 (' + r.years + '년 ' + (r.months % 12) + '개월)') : '—');
+    text($('res-al-years'), r.valid ? (r.years + '년 ' + (r.months % 12) + '개월 (' + r.months + '개월)') : '—');
+    text($('res-al-phase'), r.phase === 'firstYear' ? '1년 미만 (월 1일)'
+      : (r.phase === 'below80' ? '1년 이상 · 출근율 80% 미만' : '1년 이상 · 출근율 80% 이상'));
+    text($('res-al-entitlement2'), r.entitlement + '일');
+    text($('res-al-used'), nf(r.usedDays) + '일');
+    text($('res-al-unused2'), r.unusedDays + '일');
+    text($('res-al-hourly'), won(r.hourlyWage) + ' (' + won(r.monthlyWage) + ' ÷ ' + r.monthlyHours + '시간)');
+    text($('res-al-daily2'), won(r.dailyWage));
+    text($('res-al-allowance2'), won(r.allowance));
+    text($('res-al-totalvalue'), won(r.totalValue));
+
+    var body = $('al-table-body');
+    if (body) {
+      var rows = [];
+      for (var i = 0; i < r.table.length; i++) {
+        var t = r.table[i];
+        rows.push('<tr' + (r.valid && t.years === r.years ? ' class="is-active"' : '') + '>'
+          + '<td class="nowrap">' + t.years + '년 차' + (t.years === 21 ? ' 이상' : '') + '</td>'
+          + '<td class="nowrap">' + t.days + '일</td>'
+          + '<td class="nowrap">' + (t.years >= 3 ? '+' + (t.days - 15) + '일' : '기본') + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initAnnualLeave() {
+    var form = $('annual-leave-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateAnnualLeave);
+    form.addEventListener('change', updateAnnualLeave);
+    qsa('.quick-btn[data-al-wage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('al-wage').value = Number(parseFloat(btn.getAttribute('data-al-wage'))).toLocaleString('ko-KR');
+        updateAnnualLeave();
+      });
+    });
+    updateAnnualLeave();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
+  /* =====================================================================
+   * 허브 계산기 검색 필터 (index.html #calc-search)
+   * ===================================================================== */
+  function initHubFilter() {
+    var input = $('calc-search');
+    if (!input) { return; }
+    var cards = qsa('#calculators .hero-card');
+    var countEl = $('calc-search-count');
+    function apply() {
+      var q = String(input.value || '').trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var hit = !q || (card.textContent || '').toLowerCase().indexOf(q) !== -1;
+        if (hit) { card.classList.remove('is-filtered-out'); shown++; }
+        else { card.classList.add('is-filtered-out'); }
+      });
+      if (countEl) {
+        countEl.textContent = q ? (shown + '개 표시 / ' + cards.length + '개') : (cards.length + '개 계산기');
+      }
+    }
+    input.addEventListener('input', apply);
+    apply();
+  }
+
   function initNumberInputs() {
     qsa('.num-input').forEach(function (el) {
       el.addEventListener('input', function () { formatCommaInput(el); });
@@ -3658,6 +4072,10 @@
     initVatSeller();
     initPayConvert();
     initDividendFire();
+    initBrokerTax();
+    initWorkCredit();
+    initAnnualLeave();
+    initHubFilter();
     initToTop();
   }
 

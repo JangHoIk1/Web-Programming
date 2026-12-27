@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연차수당·연차휴가 계산기 2027 — 근속연수별 발생 연차·미사용 수당 | 머니툴스</title>
+  <meta name="description" content="입사일과 기준일, 월 통상임금, 사용한 연차를 넣으면 근로기준법 제60조에 따라 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 가산 최대 25일)와 1일 통상임금(209시간 기준), 미사용 연차수당을 계산합니다.">
+  <meta name="keywords" content="연차수당 계산기, 연차 계산기, 연차휴가 계산기, 미사용 연차수당, 연차 발생일수, 1년 미만 연차, 연차 15일 25일, 근로기준법 60조, 통상임금 209시간, 연차수당 통상임금, 연차 수당 지급시기, 연차 소멸, 회계연도 연차, 연차 사용촉진">
+  <meta name="author" content="머니툴스">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://janghoik1.github.io/Web-Programming/annual-leave.html">
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="머니툴스">
+  <meta property="og:title" content="연차수당·연차휴가 계산기 2027 — 근속연수별 발생 연차·미사용 수당 | 머니툴스">
+  <meta property="og:description" content="입사일과 기준일, 월 통상임금, 사용한 연차를 넣으면 근로기준법 제60조에 따라 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 가산 최대 25일)와 1일 통상임금(209시간 기준), 미사용 연차수당을 계산합니다.">
+  <meta property="og:url" content="https://janghoik1.github.io/Web-Programming/annual-leave.html">
+  <meta property="og:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="연차수당·연차휴가 계산기 2027 — 근속연수별 발생 연차·미사용 수당 | 머니툴스">
+  <meta name="twitter:description" content="입사일과 기준일, 월 통상임금, 사용한 연차를 넣으면 근로기준법 제60조에 따라 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 가산 최대 25일)와 1일 통상임금(209시간 기준), 미사용 연차수당을 계산합니다.">
+  <meta name="twitter:image" content="https://janghoik1.github.io/Web-Programming/assets/og-image.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/Pretendard-subset-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Google Search Console 소유 확인 (URL 접두어 속성: https://janghoik1.github.io/Web-Programming/) -->
+  <meta name="google-site-verification" content="25PuWqYcoiH5q-2n-jmmhUEsdO1mvoq5W7V7WYEtHM0" />
+
+  <!-- Google AdSense 사이트 소유 확인·광고 로더 (게시자 ID: pub-8363592531094246).
+       광고 유닛(<ins class="adsbygoogle">)은 AdSense 승인 후 광고 슬롯 주석을 풀어 활성화 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8363592531094246" crossorigin="anonymous"></script>
+
+  <!-- 구조화 데이터: WebSite + BreadcrumbList + WebApplication + FAQPage -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://janghoik1.github.io/Web-Programming/#website",
+      "url": "https://janghoik1.github.io/Web-Programming/",
+      "name": "머니툴스",
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://janghoik1.github.io/Web-Programming/annual-leave.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "머니툴스",
+          "item": "https://janghoik1.github.io/Web-Programming/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "연차수당·연차휴가 계산기",
+          "item": "https://janghoik1.github.io/Web-Programming/annual-leave.html"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://janghoik1.github.io/Web-Programming/annual-leave.html#app",
+      "name": "머니툴스 연차수당·연차휴가 계산기 (근로기준법 제60조 발생 연차·통상임금 209시간·미사용 연차수당)",
+      "url": "https://janghoik1.github.io/Web-Programming/annual-leave.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All (웹 브라우저)",
+      "browserRequirements": "JavaScript 지원 브라우저",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "입사일과 기준일, 월 통상임금, 사용한 연차를 넣으면 근로기준법 제60조에 따라 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 가산 최대 25일)와 1일 통상임금(209시간 기준), 미사용 연차수당을 계산합니다.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "머니툴스"
+      },
+      "isPartOf": {
+        "@id": "https://janghoik1.github.io/Web-Programming/#website"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://janghoik1.github.io/Web-Programming/annual-leave.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "연차유급휴가는 1년에 며칠 생기나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1년간 80% 이상 출근한 근로자는 15일이 생기고(근로기준법 제60조 제1항), 3년 이상 계속 근로하면 최초 1년을 초과하는 계속근로연수 매 2년마다 1일씩 가산되어 총 25일을 한도로 합니다(같은 조 제4항). 3년 차 16일, 5년 차 17일, 7년 차 18일, 21년 차 25일입니다. 입사 1년 미만이거나 1년간 80% 미만 출근한 경우에는 1개월 개근할 때마다 1일(최대 11일)이 생깁니다(제2항)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "연차수당은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "미사용 연차수당 = 1일 통상임금 × 미사용 연차일수입니다. 1일 통상임금은 월 통상임금을 월 소정근로시간으로 나눈 통상시급에 1일 소정근로시간(8시간)을 곱해 구합니다(근로기준법 시행령 제6조). 주 40시간·1일 8시간 근무자는 유급 주휴 8시간을 포함해 월 소정근로시간이 209시간입니다. 월 통상임금 350만 원이면 통상시급 16,746원, 1일 통상임금 133,971원이고, 12일이 남았다면 연차수당은 1,607,656원(세전)입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "통상임금에는 무엇을 넣어야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "기본급과 함께 정기적·일률적으로 지급되는 고정 수당(직책수당, 식대 등)이 통상임금에 포함됩니다. 2024년 12월 대법원 전원합의체 판결로 재직 조건이 붙은 정기상여금도 통상임금에 포함되므로, 기본급만으로 계산하면 연차수당이 과소 지급될 수 있습니다. 회사 취업규칙에서 평균임금으로 정했다면 평균임금으로 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "딱 1년만 일하고 퇴직하면 연차는 얼마나 생기나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "연차는 1개월 또는 1년의 근로를 마친 다음 날에 발생하므로, 입사일부터 1년이 되는 날에 근로관계가 있어야 15일이 생깁니다(대법원 2021다227100, 고용노동부 2021.12.16. 행정해석 변경). 예를 들어 2025년 1월 1일 입사해 2025년 12월 31일까지 일하면 11일만, 하루 더 일해 2026년 1월 1일까지 근무하면 15일이 생겨 첫 2년 동안 최대 26일이 됩니다. 기준일에는 퇴직일이 아닌 마지막 근무일을 넣으세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "연차수당은 언제 받고 언제 소멸하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "연차는 발생일로부터 1년간 사용하지 못하면 소멸하고, 그 다음 날 미사용 연차수당을 지급해야 합니다. 퇴직할 때 남은 연차수당은 퇴직 후 14일 이내에 지급해야 하며(근로기준법 제36조), 받지 못했다면 3년의 시효 안에 청구할 수 있습니다(제49조). 다만 회사가 제61조의 연차 사용 촉진 절차(서면 촉구·시기 지정)를 기한 안에 마쳤다면 미사용 연차 수당 지급 의무가 없어집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "아르바이트도 연차가 생기나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "상시 5인 이상 사업장에서 4주 평균 1주 소정근로시간이 15시간 이상인 근로자는 단시간 근로자도 연차가 생깁니다. 이 경우 연차일수는 통상근로자의 연차일수에 주 소정근로시간 ÷ 40을 곱해 계산합니다(근로기준법 시행령 별표 2). 상시 5인 미만 사업장에는 제60조가 적용되지 않습니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="머니툴스 홈으로">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">머니툴스<small>MoneyTools</small></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="seller.html">셀러 마진</a>
+      <a href="yearend.html">연말정산</a>
+      <a href="salary.html">실수령액</a>
+      <a href="severance.html">퇴직금·주휴</a>
+      <a href="loan.html">대출이자</a>
+      <a href="savings.html">적금·세후</a>
+      <a href="housing.html">청약가점</a>
+      <a href="auto.html">자동차세</a>
+      <a href="gift.html">증여세</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="refinance.html">대환대출</a>
+      <a href="yearend2027.html">월세·의료비</a>
+      <a href="tax2027.html">종합소득세</a>
+      <a href="jeonse.html">전월세</a>
+      <a href="insurance.html">4대보험</a>
+      <a href="pension.html">연금저축·IRP</a>
+      <a href="parttime.html">알바 급여</a>
+      <a href="dsr.html">DSR 한도</a>
+      <a href="capital-gains.html">해외주식 양도세</a>
+      <a href="inheritance.html">상속세</a>
+      <a href="card-deduction.html">카드공제</a>
+      <a href="compound.html">복리·적립식</a>
+      <a href="jeonse-ins.html">전세보증</a>
+      <a href="mortgage-early.html">중도상환</a>
+      <a href="retirement-pension.html">퇴직연금</a>
+      <a href="jeonse-loan.html">전세대출</a>
+      <a href="gift-tax.html">증여세 절세</a>
+      <a href="broker-tax.html">중개보수·취득세</a>
+      <a href="work-credit.html">근로장려금</a>
+      <a href="annual-leave.html">연차수당</a>
+      <a href="vat-seller.html">부가세 비교</a>
+      <a href="pay-convert.html">급여 환산</a>
+      <a href="dividend-fire.html">배당 FIRE</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top" aria-hidden="true"></span>
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <div class="container">
+      <a href="index.html">머니툴스 홈</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">연차수당·연차휴가 계산기</span>
+    </div>
+  </nav>
+  <section id="annual-leave" class="section section-alt" aria-labelledby="annual-leave-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">33</span>
+        <div>
+          <h1 id="annual-leave-title">연차수당·연차휴가 계산기 — 근속연수별 발생 연차와 미사용 연차수당</h1>
+          <p>입사일과 기준일(퇴직일·오늘), 월 통상임금, 사용한 연차 일수를 넣으면 근로기준법 제60조에 따라 <strong>발생 연차 일수</strong>(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 가산 최대 25일)와 <strong>1일 통상임금</strong>(209시간), <strong>미사용 연차수당</strong>을 계산합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <form class="calc-inputs" id="annual-leave-form" autocomplete="off" novalidate>
+          <fieldset class="field-group">
+            <legend>근속 기간</legend>
+            <div class="field">
+              <label for="al-join">입사일</label>
+              <input type="date" id="al-join" value="2021-03-02">
+              <small class="hint">근로계약서의 입사일(최초 입사일 또는 최근 입사일)</small>
+            </div>
+            <div class="field">
+              <label for="al-base">기준일 (퇴직일 · 오늘)</label>
+              <input type="date" id="al-base" value="2026-12-27">
+              <small class="hint">퇴직을 앞두고 계산할 때는 퇴직일이 아닌 마지막 근무일을 넣으세요 (1년 근로를 마친 다음 날 근로관계가 있어야 15일 발생)</small>
+            </div>
+            <div class="field">
+              <label class="check-line"><input type="checkbox" id="al-attended" checked> 1년간 출근율 80% 이상 (체크 해제 시 80% 미만)</label>
+              <small class="hint">출근율 80% 미만이면 개근한 달마다 1일(최대 11일)만 발생합니다</small>
+            </div>
+            <div class="field" data-al-below80 hidden>
+              <label for="al-fullmonths">개근한 달 수 (0~11)</label>
+              <input type="number" id="al-fullmonths" value="10" min="0" max="11" step="1" inputmode="numeric">
+              <small class="hint">1년간 80% 미만 출근 시 1개월 개근할 때마다 1일이 발생합니다</small>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>통상임금 · 사용한 연차</legend>
+            <div class="field">
+              <label for="al-wage">월 통상임금 (기본급 + 고정 수당)</label>
+              <input type="text" id="al-wage" class="num-input" inputmode="numeric" value="3,500,000">
+              <div class="quick-btns" role="group" aria-label="월 통상임금 빠른 선택">
+                <button type="button" class="quick-btn" data-al-wage="2500000">250만</button>
+                <button type="button" class="quick-btn" data-al-wage="3000000">300만</button>
+                <button type="button" class="quick-btn" data-al-wage="3500000">350만</button>
+                <button type="button" class="quick-btn" data-al-wage="4500000">450만</button>
+                <button type="button" class="quick-btn" data-al-wage="6000000">600만</button>
+              </div>
+              <small class="hint">기본급 + 정기적·일률적으로 지급되는 고정 수당. 정기상여금도 통상임금에 포함됩니다</small>
+            </div>
+            <div class="field">
+              <label for="al-used">이미 사용한 연차 (일)</label>
+              <input type="number" id="al-used" value="5" min="0" max="40" step="0.5" inputmode="decimal">
+              <small class="hint">발생 연차에서 사용한 일수를 뺀 나머지가 미사용 연차(수당 지급 대상)입니다</small>
+            </div>
+            <div class="field">
+              <label for="al-hours">월 소정근로시간 (주 40시간제는 209시간)</label>
+              <input type="number" id="al-hours" value="209" min="1" max="300" step="1" inputmode="numeric">
+              <small class="hint">주 40시간·1일 8시간 근무면 (40 + 주휴 8) × 4.345주 ≈ 209시간. 단시간 근무자는 회사 기준 시간을 입력하세요</small>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="calc-results" aria-live="polite">
+          <p class="results-label">계산 결과 <span class="qty-badge" id="al-badge">—</span></p>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <span class="kpi-name">발생 연차</span>
+              <strong class="kpi-value" id="res-al-entitlement">—</strong>
+              <span class="kpi-sub" id="res-al-entitlement-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">미사용 연차</span>
+              <strong class="kpi-value" id="res-al-unused">—</strong>
+              <span class="kpi-sub" id="res-al-unused-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">1일 통상임금</span>
+              <strong class="kpi-value" id="res-al-daily">—</strong>
+              <span class="kpi-sub" id="res-al-daily-sub">—</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-name">미사용 연차수당 (세전)</span>
+              <strong class="kpi-value" id="res-al-allowance">—</strong>
+              <span class="kpi-sub" id="res-al-allowance-sub">—</span>
+            </div>
+          </div>
+
+          <p class="alert" id="al-alert" hidden></p>
+
+          <div class="breakdown">
+            <h3>연차 발생·연차수당 계산 상세 (근로기준법 제60조 · 시행령 제6조)</h3>
+            <dl class="rows rows-wrap">
+              <div class="row"><dt>근속 기간</dt><dd id="res-al-tenure">—</dd></div>
+              <div class="row"><dt>근속 연수</dt><dd id="res-al-years">—</dd></div>
+              <div class="row"><dt>발생 기준</dt><dd id="res-al-phase">—</dd></div>
+              <div class="row"><dt>발생 연차</dt><dd id="res-al-entitlement2">—</dd></div>
+              <div class="row"><dt>사용한 연차</dt><dd id="res-al-used">—</dd></div>
+              <div class="row"><dt>미사용 연차</dt><dd id="res-al-unused2">—</dd></div>
+              <div class="row"><dt>통상시급</dt><dd id="res-al-hourly">—</dd></div>
+              <div class="row"><dt>1일 통상임금</dt><dd id="res-al-daily2">—</dd></div>
+              <div class="row row-total"><dt>미사용 연차수당 (세전)</dt><dd id="res-al-allowance2">—</dd></div>
+              <div class="row"><dt>발생 연차 전체의 가치 (발생 × 1일 통상임금)</dt><dd id="res-al-totalvalue">—</dd></div>
+            </dl>
+            <p class="fineprint">※ 1일 통상임금 = 월 통상임금 ÷ 월 소정근로시간 × 1일 소정근로시간(8시간). 연차수당은 근로소득이므로 실제 수령액은 소득세·4대보험 공제 후 금액입니다. 출근율 요건을 모든 해에 충족했다고 가정한 참고용 계산입니다.</p>
+          </div>
+
+          <div class="breakdown">
+            <h3>근속연수별 발생 연차 (1년 이상 · 출근율 80% 이상)</h3>
+            <div class="mini-table-wrap">
+              <table class="mini-table">
+                <thead><tr><th>근속 연수</th><th>발생 연차</th><th>가산</th></tr></thead>
+                <tbody id="al-table-body"></tbody>
+              </table>
+            </div>
+            <p class="fineprint">※ 3년 이상부터 최초 1년을 초과하는 계속근로연수 매 2년마다 1일 가산, 총 25일 한도(근로기준법 제60조 제4항). 1년 미만은 1개월 개근 시 1일(최대 11일).</p>
+          </div>
+        </div>
+      </div>
+      <div class="basis-box">
+        <h3>계산 기준 한눈에 보기 (2026년 12월 27일 기준)</h3>
+        <ul>
+          <li><strong>1년 미만</strong> — 1개월 개근할 때마다 1일, 최대 11일 [근로기준법 §60②]</li>
+          <li><strong>1년 이상 · 출근율 80% 이상</strong> — 15일 [§60①]</li>
+          <li><strong>3년 이상 가산</strong> — 최초 1년을 초과하는 계속근로연수 매 2년마다 1일, 총 25일 한도 [§60④]</li>
+          <li><strong>1년 이상 · 출근율 80% 미만</strong> — 개근한 달마다 1일 [§60②]</li>
+          <li><strong>1일 통상임금</strong> — 월 통상임금 ÷ 월 소정근로시간(주 40시간제 209시간) × 1일 소정근로시간(8시간) [시행령 §6②4]</li>
+          <li><strong>미사용 연차수당</strong> — 1일 통상임금 × 미사용 일수, 소멸일 다음 날 지급 / 퇴직 시 퇴직 후 14일 이내 [§36]</li>
+          <li><strong>발생 시점</strong> — 1개월·1년의 근로를 마친 다음 날, 그날 근로관계가 있어야 발생 (대법원 2021다227100)</li>
+          <li><strong>적용 제외</strong> — 상시 5인 미만 사업장, 4주 평균 주 15시간 미만 근로자 [§11, §18③]</li>
+        </ul>
+      </div>
+      <p class="related-links"><strong>관련 계산기</strong> <a href="severance.html">퇴직금·주휴수당</a> · <a href="parttime.html">주휴수당·알바 급여</a> · <a href="salary.html">연봉 실수령액</a> · <a href="unemployment.html">실업급여 모의계산</a> · <a href="pay-convert.html">급여 환산</a></p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #1 (상단) : 승인 후 주석을 풀고 data-ad-slot 을 채우세요 -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="top" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <!-- ================= 계산기 사용법 · 해설 ================= -->
+  <section id="guide" class="section section-alt" aria-labelledby="guide-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">?</span>
+        <div>
+          <h2 id="guide-title">연차수당·연차휴가 계산기 사용법 &amp; 2027년 기준</h2>
+          <p>발생 연차 일수, 통상임금 209시간, 미사용 연차수당 계산식과 지급·소멸 규정까지 정리했습니다.</p>
+        </div>
+      </div>
+      <article class="prose">
+        <h3>33. 연차수당·연차휴가 — 근속에 따라 늘어나는 연차와 남은 연차의 가치</h3>
+        <p>연차유급휴가는 근로기준법 제60조가 정한 법정 휴가입니다. 입사 1년 미만에는 1개월 개근할 때마다 1일(최대 11일)이, 1년 이상 80% 이상 출근하면 15일이 생기고, 3년 이상 근속하면 최초 1년을 초과하는 계속근로연수 매 2년마다 1일씩 가산되어 최대 25일까지 늘어납니다. 쓰지 못한 연차는 <strong>1일 통상임금 × 미사용 일수</strong>로 수당을 받습니다.</p>
+        <div class="formula-box">
+          <p>발생 연차 (1년 이상) = 15일 + ⌊(근속연수 − 1) ÷ 2⌋일 (3년 이상, 최대 25일)</p>
+          <p>1일 통상임금 = 월 통상임금 ÷ 209시간 × 8시간</p>
+          <p>미사용 연차수당 = 1일 통상임금 × (발생 연차 − 사용 연차)</p>
+        </div>
+        <p><strong>예시 1 (기본값: 2021-03-02 입사 · 2026-12-27 기준 · 월 통상임금 350만 원 · 5일 사용)</strong> — 근속 5년 9개월(69개월)로 5년 차 17일이 발생합니다. 통상시급 3,500,000 ÷ 209 = 16,746원, 1일 통상임금 133,971원입니다. 12일이 미사용이라 연차수당은 <strong>1,607,656원</strong>(세전)입니다.</p>
+        <p><strong>예시 2 (1년 미만 · 11개월)</strong> — 2026-01-01 입사·2026-12-01 기준이면 11개월 개근으로 11일이 발생합니다. 2일을 사용했다면 미사용 9일, 월 300만 원 기준 1일 통상임금 114,833원으로 연차수당은 <strong>1,033,493원</strong>입니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>근속연수별 발생 연차 (출근율 80% 이상) — 근로기준법 제60조</caption>
+            <thead><tr><th>근속</th><th>발생 연차</th><th>근속</th><th>발생 연차</th></tr></thead>
+            <tbody>
+              <tr><td>1년 미만</td><td>매월 1일 · 최대 11일</td><td>7년 차</td><td>18일</td></tr>
+              <tr><td>1년 차 · 2년 차</td><td>15일</td><td>9년 차</td><td>19일</td></tr>
+              <tr><td>3년 차 · 4년 차</td><td>16일</td><td>11년 차</td><td>20일</td></tr>
+              <tr><td>5년 차 · 6년 차</td><td>17일</td><td>21년 차 이상</td><td>25일 (한도)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>예시 3 (딱 1년 · 3년 차 · 21년 차)</strong> — 2025-01-01 입사·2026-01-01 기준이면 15일이 발생하지만, 2025-12-31까지 일하고 그만두면 1년 미만 11일만 생깁니다. 2023-01-01 입사·2026-01-01 기준(3년 차)은 16일, 2005-01-01 입사·2026-01-01 기준(21년 차)은 상한인 25일입니다. 1년간 출근율이 80% 미만이라면 개근한 달 수만큼(예: 8개월 → 8일)만 발생합니다.</p>
+        <p><strong>계산할 때 주의할 점</strong> — ① 통상임금에는 기본급과 고정 수당뿐 아니라 2024년 12월 대법원 판결 이후 재직 조건이 붙은 정기상여금도 포함되므로, 기본급만 넣으면 과소 계산이 됩니다. ② 회계연도 기준으로 연차를 관리하는 회사도 퇴사 시 입사일 기준과 비교해 적으면 차액을 수당으로 정산해야 합니다. ③ 회사가 연차 사용 촉진(제61조) 절차를 기한 안에 마쳤다면 미사용 연차수당을 받지 못할 수 있습니다. ④ 연차수당은 세전 금액이며 실제 수령액은 소득세·4대보험 공제 후 금액입니다. 이 계산기는 참고용이며, 실제 발생 일수는 회사 취업규칙과 노무 상담으로 확인하세요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 자체 제작 엑셀 템플릿 추천 (AdSense 안전 · 단일 정적 카드) ================= -->
+  <section id="template" class="section" aria-labelledby="tpl-title">
+    <div class="container narrow">
+      <div class="tpl-card">
+        <div class="tpl-top">
+          <span class="tpl-chip">자체 제작 엑셀 템플릿 · 무료 계산기 확장판</span>
+          <span class="tpl-status">크몽 등록·심사 중 · 엑셀 자동화/맞춤 템플릿 문의</span>
+        </div>
+        <h2 id="tpl-title">9호 이직·연봉협상·퇴직금·실업급여 비교 마스터 (엑셀)</h2>
+        <p>이직 제안 비교, 연봉 협상, 퇴직금·실업급여를 한 파일에서 비교하는 엑셀입니다. 7개 시트·수식 635개·차트 8개 구성이며, 2027 국민연금 10%·최저임금 10,700원을 반영했습니다. 현재 크몽 등록 준비 중입니다.</p>
+        <ul class="tpl-features">
+          <li>7개 시트 · 수식 635 · 차트 8</li>
+          <li>이직·연봉협상·퇴직금·실업급여 비교</li>
+          <li>2027 국민연금 10%·최저임금 반영</li>
+          <li>시나리오 검증 12/12 통과</li>
+        </ul>
+        <p class="tpl-store"><strong>머니툴스 스토어(litt.ly/moneytools)</strong> — 2027 실무 엑셀 · 자격증 요약 PDF · HWP 서식을 모아 둔 리틀리 스토어입니다.</p>
+        <div class="tpl-actions">
+          <a class="btn btn-primary" href="https://litt.ly/moneytools" target="_blank" rel="noopener">머니툴스 스토어 바로가기 · 2027 실무 엑셀·자격증 PDF·HWP 서식 →</a>
+          <a class="btn btn-outline" href="mailto:bluesky2915@gmail.com?subject=%5B%EB%A8%B8%EB%8B%88%ED%88%B4%EC%8A%A4%5D%209%ED%98%B8%20%EC%9D%B4%EC%A7%81%C2%B7%EC%97%B0%EB%B4%89%C2%B7%ED%87%B4%EC%A7%81%EA%B8%88%20%EB%A7%88%EC%8A%A4%ED%84%B0%20%EC%97%91%EC%85%80%20%EB%AC%B8%EC%9D%98">이 템플릿 문의하기 (메일)</a>
+          <a class="btn btn-outline" href="https://kmong.com/gig/912344" target="_blank" rel="noopener sponsored">크몽 판매 중인 서비스 보기</a>
+        </div>
+        <p class="tpl-note">※ 크몽 등록·심사 중이거나 등록 준비 중인 엑셀 템플릿입니다. 문의 메일에 상품명과 원하시는 구성을 적어 주세요. ‘크몽 판매 중인 서비스 보기’는 현재 판매 중인 업무 자동화 서비스(쇼핑몰 정산 CSV 대조)로 연결됩니다. ‘머니툴스 스토어 바로가기’는 2027 실무 엑셀·자격증 요약 PDF·HWP 서식을 모아 둔 리틀리 스토어(litt.ly/moneytools)로 연결됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="step-badge">Q</span>
+        <div>
+          <h2 id="faq-title">연차수당·연차휴가 계산기 자주 묻는 질문</h2>
+          <p>연차수당·연차휴가 계산기 자주 묻는 질문에 대해 가장 많이 나오는 질문 5가지입니다.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>연차유급휴가는 1년에 며칠 생기나요?</summary>
+          <p>1년간 80% 이상 출근한 근로자는 15일이 생기고(근로기준법 제60조 제1항), 3년 이상 계속 근로하면 최초 1년을 초과하는 계속근로연수 매 2년마다 1일씩 가산되어 총 25일을 한도로 합니다(같은 조 제4항). 3년 차 16일, 5년 차 17일, 7년 차 18일, 21년 차 25일입니다. 입사 1년 미만이거나 1년간 80% 미만 출근한 경우에는 1개월 개근할 때마다 1일(최대 11일)이 생깁니다(제2항).</p>
+        </details>
+        <details class="faq-item">
+          <summary>연차수당은 어떻게 계산하나요?</summary>
+          <p>미사용 연차수당 = 1일 통상임금 × 미사용 연차일수입니다. 1일 통상임금은 월 통상임금을 월 소정근로시간으로 나눈 통상시급에 1일 소정근로시간(8시간)을 곱해 구합니다(근로기준법 시행령 제6조). 주 40시간·1일 8시간 근무자는 유급 주휴 8시간을 포함해 월 소정근로시간이 209시간입니다. 월 통상임금 350만 원이면 통상시급 16,746원, 1일 통상임금 133,971원이고, 12일이 남았다면 연차수당은 1,607,656원(세전)입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>통상임금에는 무엇을 넣어야 하나요?</summary>
+          <p>기본급과 함께 정기적·일률적으로 지급되는 고정 수당(직책수당, 식대 등)이 통상임금에 포함됩니다. 2024년 12월 대법원 전원합의체 판결로 재직 조건이 붙은 정기상여금도 통상임금에 포함되므로, 기본급만으로 계산하면 연차수당이 과소 지급될 수 있습니다. 회사 취업규칙에서 평균임금으로 정했다면 평균임금으로 계산합니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>딱 1년만 일하고 퇴직하면 연차는 얼마나 생기나요?</summary>
+          <p>연차는 1개월 또는 1년의 근로를 마친 다음 날에 발생하므로, 입사일부터 1년이 되는 날에 근로관계가 있어야 15일이 생깁니다(대법원 2021다227100, 고용노동부 2021.12.16. 행정해석 변경). 예를 들어 2025년 1월 1일 입사해 2025년 12월 31일까지 일하면 11일만, 하루 더 일해 2026년 1월 1일까지 근무하면 15일이 생겨 첫 2년 동안 최대 26일이 됩니다. 기준일에는 퇴직일이 아닌 마지막 근무일을 넣으세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>연차수당은 언제 받고 언제 소멸하나요?</summary>
+          <p>연차는 발생일로부터 1년간 사용하지 못하면 소멸하고, 그 다음 날 미사용 연차수당을 지급해야 합니다. 퇴직할 때 남은 연차수당은 퇴직 후 14일 이내에 지급해야 하며(근로기준법 제36조), 받지 못했다면 3년의 시효 안에 청구할 수 있습니다(제49조). 다만 회사가 제61조의 연차 사용 촉진 절차(서면 촉구·시기 지정)를 기한 안에 마쳤다면 미사용 연차 수당 지급 의무가 없어집니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>아르바이트도 연차가 생기나요?</summary>
+          <p>상시 5인 이상 사업장에서 4주 평균 1주 소정근로시간이 15시간 이상인 근로자는 단시간 근로자도 연차가 생깁니다. 이 경우 연차일수는 통상근로자의 연차일수에 주 소정근로시간 ÷ 40을 곱해 계산합니다(근로기준법 시행령 별표 2). 상시 5인 미만 사업장에는 제60조가 적용되지 않습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 다른 계산기 ================= -->
+  <section id="more" class="section section-alt" aria-labelledby="more-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="more-title">다른 계산기도 바로 써 보세요</h2>
+          <p>머니툴스의 무료 계산기 33종입니다. 지금 보시는 계산기와 함께 쓰면 좋은 것들을 먼저 보여 드립니다. 회원가입 없이 브라우저에서 바로 계산합니다.</p>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <a class="hero-card" href="seller.html">
+          <span class="hero-card-no">01</span>
+          <strong>셀러 마진·부가세</strong>
+          <span>쿠팡·스마트스토어 순이익과 권장 판매가</span>
+        </a>
+        <a class="hero-card" href="yearend.html">
+          <span class="hero-card-no">02</span>
+          <strong>연말정산 환급</strong>
+          <span>카드 25% 문턱·연금저축·IRP·기부금</span>
+        </a>
+        <a class="hero-card" href="salary.html">
+          <span class="hero-card-no">03</span>
+          <strong>2027 실수령액</strong>
+          <span>2026년과 나란히 비교</span>
+        </a>
+        <a class="hero-card" href="severance.html">
+          <span class="hero-card-no">04</span>
+          <strong>퇴직금·주휴수당</strong>
+          <span>근속일수·3개월 평균임금 / 시급·주 근무시간</span>
+        </a>
+        <a class="hero-card" href="loan.html">
+          <span class="hero-card-no">05</span>
+          <strong>대출 이자·상환</strong>
+          <span>원리금균등·원금균등·만기일시 비교</span>
+        </a>
+        <a class="hero-card" href="savings.html">
+          <span class="hero-card-no">06</span>
+          <strong>적금·배당 세후</strong>
+          <span>일반과세 15.4% vs ISA 9.9% 비교</span>
+        </a>
+        <a class="hero-card" href="housing.html">
+          <span class="hero-card-no">07</span>
+          <strong>청약 가점</strong>
+          <span>무주택기간·부양가족·청약통장 84점 만점</span>
+        </a>
+        <a class="hero-card" href="auto.html">
+          <span class="hero-card-no">08</span>
+          <strong>자동차 취득세·할부</strong>
+          <span>차종별 취득세·감면·월 할부금·총 이자</span>
+        </a>
+        <a class="hero-card" href="gift.html">
+          <span class="hero-card-no">09</span>
+          <strong>증여세 간이</strong>
+          <span>배우자 6억·자녀 5,000만 공제, 누진세율 10~50%</span>
+        </a>
+        <a class="hero-card" href="unemployment.html">
+          <span class="hero-card-no">10</span>
+          <strong>실업급여 모의계산</strong>
+          <span>1일 60%·상한 68,100원·소정급여일수 120~270일</span>
+        </a>
+        <a class="hero-card" href="refinance.html">
+          <span class="hero-card-no">11</span>
+          <strong>대환대출 갈아타기</strong>
+          <span>월 상환액·총 이자 절감, 중도상환수수료 손익분기</span>
+        </a>
+        <a class="hero-card" href="yearend2027.html">
+          <span class="hero-card-no">12</span>
+          <strong>2027 연말정산 카드·월세·의료비</strong>
+          <span>25% 문턱 소득공제·월세 17/15%·의료비 15%</span>
+        </a>
+        <a class="hero-card" href="tax2027.html">
+          <span class="hero-card-no">13</span>
+          <strong>종합소득세 간이</strong>
+          <span>6~45% 누진세율·기본공제·3.3% 기납부 환급</span>
+        </a>
+        <a class="hero-card" href="jeonse.html">
+          <span class="hero-card-no">14</span>
+          <strong>전월세 전환율·보증금</strong>
+          <span>법정 상한 5.25%·보증금↔월세·대출이자 비교</span>
+        </a>
+        <a class="hero-card" href="insurance.html">
+          <span class="hero-card-no">15</span>
+          <strong>4대보험 부담금</strong>
+          <span>근로자·사업주 부담·총 인건비 2026 vs 2027</span>
+        </a>
+        <a class="hero-card" href="pension.html">
+          <span class="hero-card-no">16</span>
+          <strong>연금저축·IRP 세액공제</strong>
+          <span>세액공제 16.5/13.2%·적립금·연금소득세 비교</span>
+        </a>
+        <a class="hero-card" href="parttime.html">
+          <span class="hero-card-no">17</span>
+          <strong>주휴수당·알바 급여</strong>
+          <span>2026 10,320원·2027 10,700원·주 15시간·실수령</span>
+        </a>
+        <a class="hero-card" href="dsr.html">
+          <span class="hero-card-no">18</span>
+          <strong>주담대·스트레스 DSR</strong>
+          <span>DSR 40%·스트레스 3.0/0.75%p·최대 한도</span>
+        </a>
+        <a class="hero-card" href="capital-gains.html">
+          <span class="hero-card-no">19</span>
+          <strong>해외주식 양도소득세</strong>
+          <span>250만 공제·22%·손익통산·환차익·절세 매도</span>
+        </a>
+        <a class="hero-card" href="inheritance.html">
+          <span class="hero-card-no">20</span>
+          <strong>상속세 (일괄·배우자공제)</strong>
+          <span>일괄 5억·배우자 5~30억·금융재산·기증여 합산</span>
+        </a>
+        <a class="hero-card" href="card-deduction.html">
+          <span class="hero-card-no">21</span>
+          <strong>카드 소득공제 최적화</strong>
+          <span>25% 문턱·신용 15% vs 체크 30%·2026/2027</span>
+        </a>
+        <a class="hero-card" href="compound.html">
+          <span class="hero-card-no">22</span>
+          <strong>복리·적립식 투자</strong>
+          <span>S&amp;P500·배당 재투자 세전/세후·15.4% 세금·복리 효과</span>
+        </a>
+        <a class="hero-card" href="jeonse-ins.html">
+          <span class="hero-card-no">23</span>
+          <strong>전세보증금 반환보증·안전도</strong>
+          <span>HUG·HF·SGI 보증료·부채비율·공시가 126% 룰</span>
+        </a>
+        <a class="hero-card" href="mortgage-early.html">
+          <span class="hero-card-no">24</span>
+          <strong>주담대 중도상환·조기상환</strong>
+          <span>절감 이자·중도상환수수료·만기 단축 vs 월 납입 감소</span>
+        </a>
+        <a class="hero-card" href="retirement-pension.html">
+          <span class="hero-card-no">25</span>
+          <strong>퇴직연금 DB·DC·퇴직소득세</strong>
+          <span>DB·DC 비교·퇴직소득세·연금 수령 감면·손익분기 수익률</span>
+        </a>
+        <a class="hero-card" href="jeonse-loan.html">
+          <span class="hero-card-no">26</span>
+          <strong>전세자금대출 이자·한도</strong>
+          <span>버팀목·신생아 특례·청년·시중은행 금리 비교</span>
+        </a>
+        <a class="hero-card" href="gift-tax.html">
+          <span class="hero-card-no">27</span>
+          <strong>증여세 절세 시뮬레이터</strong>
+          <span>10년 합산·혼인·출산 공제·분할 증여 절세</span>
+        </a>
+        <a class="hero-card" href="broker-tax.html">
+          <span class="hero-card-no">31</span>
+          <strong>부동산 중개보수·취득세</strong>
+          <span>복비 상한요율·취득세 1~3%·다주택 8·12%·농특세·생애최초 감면</span>
+        </a>
+        <a class="hero-card" href="work-credit.html">
+          <span class="hero-card-no">32</span>
+          <strong>근로장려금·자녀장려금</strong>
+          <span>단독 165만·홑벌이 285만·맞벌이 330만·재산 50% 감액</span>
+        </a>
+        <a class="hero-card is-current" href="annual-leave.html" aria-current="page">
+          <span class="hero-card-no">33</span>
+          <strong>연차수당·연차휴가</strong>
+          <span>근속별 발생 연차(최대 25일)·통상임금 209시간·미사용 수당</span>
+        </a>
+        <a class="hero-card" href="vat-seller.html">
+          <span class="hero-card-no">28</span>
+          <strong>간이·일반과세 부가세 비교</strong>
+          <span>간이 1.5~4% vs 일반 10%·손익분기 매입률·납부면제</span>
+        </a>
+        <a class="hero-card" href="pay-convert.html">
+          <span class="hero-card-no">29</span>
+          <strong>시급·일급·주급·월급 환산</strong>
+          <span>주휴수당 포함/미포함 토글·최저임금 2026·2027 비교</span>
+        </a>
+        <a class="hero-card" href="dividend-fire.html">
+          <span class="hero-card-no">30</span>
+          <strong>배당금 월수령·FIRE 목표자산</strong>
+          <span>배당소득세 15.4% 반영·목표자산·달성 기간</span>
+        </a>
+      </div>
+      <p class="related-links"><strong>바로가기</strong> <a href="index.html">머니툴스 전체 계산기 허브</a> · <a href="index.html#guide">33종 핵심 요약</a></p>
+    </div>
+  </section>
+
+  <section id="product" class="section section-dark" aria-labelledby="product-title">
+    <div class="container">
+      <div class="product-layout">
+        <div class="product-copy">
+          <p class="eyebrow light">셀러를 위한 유료 엑셀 · ₩29,000</p>
+          <h2 id="product-title">셀러 정산·마진 자동 대시보드 2027</h2>
+          <p class="product-lead">매 건마다 계산기를 두드리는 대신, <strong>주문 5칸(주문일·상품코드·채널·판매단가·수량)</strong>만 입력하면 정산예정액·예상 부가세·순이익·순마진율·정산예정일이 300행까지 자동으로 채워집니다. 위 무료 계산기 33종 중 셀러 마진·부가세 계산기와 같은 로직을 300건 주문 장부로 확장했습니다.</p>
+          <ul class="check-list">
+            <li><strong>5개 시트</strong> — 대시보드 · 채널설정 · 상품원가(50종) · 주문매출(300행) · 3분 사용가이드</li>
+            <li><strong>간이·일반과세 자동</strong> — 채널별 수수료율·정산 소요일, 간이과세율(기본 1.5%) 직접 수정</li>
+            <li><strong>상품 원가 마스터 &amp; 권장 판매가 역산</strong> — 목표 마진율을 넣으면 쿠팡 권장가 자동 계산</li>
+            <li><strong>정산 예정일 자동 계산</strong> — 주문일 + 채널별 정산 소요일</li>
+            <li><strong>매크로(VBA) 0 · 보안 경고 없음 · 구글 스프레드시트 100% 호환</strong> (PC·스마트폰)</li>
+            <li><strong>샘플 데이터 12건 포함</strong> — 받자마자 예시로 결과를 확인하고 내 데이터로 교체</li>
+          </ul>
+          <div class="product-cta">
+            <a class="btn btn-primary" href="#" data-cta="kmong">크몽에서 구매하기 · ₩29,000</a>
+            <a class="btn btn-ghost" href="#" data-cta="gumroad">Gumroad에서 구매하기</a>
+            <a class="btn btn-ghost" href="https://litt.ly/moneytools" target="_blank" rel="noopener">머니툴스 스토어 둘러보기 →</a>
+          </div>
+          <p class="product-note" id="product-link-note">※ 이 상품의 판매 링크는 출시와 함께 연결됩니다. 다른 실무 엑셀·자격증 요약 PDF·HWP 서식은 머니툴스 스토어(litt.ly/moneytools)에서 볼 수 있습니다. <!-- 운영자: js/app.js CONFIG.productLinks 에 크몽·Gumroad URL을 넣으면 이 문구가 바뀝니다. --></p>
+        </div>
+        <div class="product-mock" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">셀러_정산_마진_자동대시보드_2027.xlsx</span></div>
+            <div class="mock-body">
+              <div class="mock-kpis">
+                <div><span>총 판매매출</span><b>₩12,480,000</b></div>
+                <div><span>정산 예정 합계</span><b>₩11,010,400</b></div>
+                <div><span>최종 순이익</span><b class="pos">₩3,214,900</b></div>
+                <div><span>평균 순마진율</span><b class="pos">25.8%</b></div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-bar" style="--h:64%"><i>쿠팡</i></div>
+                <div class="mock-bar" style="--h:88%"><i>스마트스토어</i></div>
+                <div class="mock-bar" style="--h:41%"><i>11번가</i></div>
+                <div class="mock-bar" style="--h:27%"><i>G마켓</i></div>
+                <div class="mock-bar" style="--h:73%"><i>자사몰</i></div>
+              </div>
+              <div class="mock-rows">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="affiliate" class="section" aria-labelledby="affiliate-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="step-badge">＋</span>
+        <div>
+          <h2 id="affiliate-title">함께 쓰면 좋은 서비스</h2>
+          <p>이 섹션의 링크를 통해 예약·구매가 이뤄지면 운영자가 일정액의 수수료를 제공받을 수 있습니다. 이용자에게 추가 비용은 없습니다.</p>
+        </div>
+      </div>
+      <div class="aff-grid">
+        <article class="aff-card">
+          <span class="aff-tag">여행 · 액티비티</span>
+          <h3>클룩 (Klook)</h3>
+          <p>해외여행 입장권·투어·교통패스·렌터카. 제휴 링크로 예약하면 추가 비용 없이 운영자에게 수수료가 적립됩니다.</p>
+          <a class="btn btn-outline" href="https://www.klook.com/ko/" target="_blank" rel="noopener sponsored" data-aff="klook">클룩 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">호텔 · 항공</span>
+          <h3>트립닷컴 (Trip.com)</h3>
+          <p>국내외 호텔과 항공권을 한 번에. 여행 일정이 잡혔다면 가격을 비교해 보세요.</p>
+          <a class="btn btn-outline" href="https://kr.trip.com/" target="_blank" rel="noopener sponsored" data-aff="trip">트립닷컴 둘러보기 →</a>
+        </article>
+        <article class="aff-card">
+          <span class="aff-tag">셀러 용품 · 생활</span>
+          <h3>쿠팡 파트너스</h3>
+          <p>포장 자재, 배송 용품, 사무용품 등 셀러에게 필요한 물건을 로켓배송으로 찾아보세요.</p>
+          <a class="btn btn-outline" href="https://www.coupang.com/" target="_blank" rel="noopener sponsored" data-aff="coupang">쿠팡 둘러보기 →</a>
+        </article>
+      </div>
+      <p class="disclosure">공정거래위원회 고지: 이 페이지의 일부 링크는 클룩·트립닷컴·쿠팡파트너스 제휴 활동의 일환으로, 이용자가 구매·예약을 완료하면 운영자가 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- AdSense 슬롯 #3 (하단) -->
+  <div class="container">
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고 영역">
+      <!--
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8363592531094246" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <span class="ad-label">광고</span>
+      <span class="ad-note">AdSense 승인 후 이 자리에 반응형 광고가 표시됩니다</span>
+    </aside>
+  </div>
+
+  <section id="about" class="section section-alt" aria-labelledby="about-title">
+    <div class="container narrow prose">
+      <h2 id="about-title">사이트 소개</h2>
+      <p><strong>머니툴스(MoneyTools)</strong>는 셀러와 직장인이 돈 계산을 3초 안에 끝낼 수 있도록 만든 무료 계산기 사이트입니다. 쿠팡·스마트스토어 셀러의 정산·마진·부가세, 연말정산 환급, 연봉 실수령액, 퇴직금·주휴수당, 대출 이자·원리금 상환, 적금·복리·배당 세후 수익, 주택 청약 가점, 자동차 취득세·할부, 증여세까지 33종의 계산기를 계산기별 전용 페이지에서 제공합니다. 실업급여(구직급여) 모의 계산, 대환대출 갈아타기·중도상환수수료 손익 계산, 2027 연말정산 카드·월세·의료비 공제 간이 계산기, 2026·2027년 귀속 종합소득세(프리랜서 3.3%·2.2% 기납부세액 반영) 간이 계산기, 전월세 전환율·적정 보증금 계산기, 4대보험(국민연금·건강·장기요양·고용·산재) 부담금 계산기, 연금저축·IRP 세액공제·수령액 시뮬레이터, 주휴수당·알바 급여·최저임금 계산기(2026·2027), 주택담보대출·스트레스 DSR 한도 계산기, 해외주식 양도소득세·손익통산 계산기(2026·2027), 상속세 계산기(일괄공제·배우자공제·금융재산 상속공제), 연말정산 신용카드·체크카드·현금영수증 소득공제 최적화 계산기, 복리·적립식 투자 계산기(S&amp;P500·배당 재투자 세전·세후), 전세보증금 반환보증료·전세사기 안전도 계산기(HUG·HF·SGI), 주택담보대출 중도상환·조기상환 절감 이자 계산기, 퇴직연금 DB형·DC형·퇴직소득세 비교 계산기, 전세자금대출 이자·한도 비교 계산기(버팀목·신생아 특례·청년·시중은행), 증여세 면제한도·세율·절세 시뮬레이터(10년 합산·혼인·출산 공제), 간이과세자 vs 일반과세자 부가가치세·세부담 비교 계산기, 시급·일급·주급·월급·연봉 실시간 환산기(주휴수당 포함/미포함), 배당금 월수령·은퇴 FIRE 목표자산 계산기(배당소득세 15.4% 반영), 부동산 중개보수·취득세 통합 계산기(중개보수 상한요율·취득세·지방교육세·농어촌특별세·다주택 중과·생애최초 감면), 근로장려금·자녀장려금 모의계산기(2025년 귀속·시행령 별표 11 산정표·재산 감액), 연차수당·연차휴가 계산기(근로기준법 제60조 발생 연차·통상임금 209시간·미사용 수당)를 함께 제공합니다.</p>
+      <p>모든 계산은 외부 서버가 아닌 이용자의 브라우저에서 자바스크립트로 처리되며, 회원가입·로그인이 필요 없습니다. 세율·보험료율·공제 한도는 국세청 연말정산 안내, 조세특례제한법·소득세법, 보건복지부·국민연금공단 고시, 「주택공급에 관한 규칙」, 지방세법·지방세특례제한법, 상속세 및 증여세법, 고용보험법·같은 법 시행령, 고용노동부 최저임금 고시, 금융위원회 스트레스 DSR 행정지도 등 공개 자료를 기준으로 <strong>2026년 12월 26일</strong>에 마지막으로 정리했습니다. 제도가 바뀌면 이 날짜와 함께 수치를 갱신합니다.</p>
+      <p>운영 방식: 페이지의 일부 광고(Google AdSense)와 제휴 링크(클룩·트립닷컴·쿠팡파트너스)를 통해 사이트 운영 비용을 충당하며, 유료 엑셀 상품은 별도로 판매합니다. 광고·제휴는 계산 결과에 영향을 주지 않습니다.</p>
+      <p>문의: <a id="contact-email" href="#">bluesky2915@gmail.com</a></p>
+
+      <h2 id="privacy">개인정보처리방침</h2>
+      <p>시행일: 2026년 12월 24일</p>
+      <p><strong>1. 수집하는 개인정보</strong> — 머니툴스는 회원가입·로그인 기능이 없으며, 계산기에 입력한 값(연봉, 카드 사용액 등)은 이용자의 기기 브라우저 안에서만 처리되고 서버로 전송되거나 저장되지 않습니다.</p>
+      <p><strong>2. 쿠키 및 제3자 광고</strong> — 이 사이트에는 Google AdSense 등 제3자 광고 사업자의 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 해제하거나, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 제3자 광고 쿠키를 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google의 광고 쿠키 안내</a>를 확인하세요.</p>
+      <p><strong>3. 제휴 링크</strong> — 클룩·트립닷컴·쿠팡파트너스 등 외부 제휴 링크를 통해 이동하면 해당 서비스의 개인정보처리방침이 적용됩니다.</p>
+      <p><strong>4. 이용자의 권리</strong> — 광고 쿠키 사용을 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있으며, 이 경우 계산 기능은 그대로 이용할 수 있습니다.</p>
+      <p><strong>5. 문의처</strong> — 개인정보 관련 문의는 <a id="contact-email-2" href="#">bluesky2915@gmail.com</a>로 연락 주세요.</p>
+
+      <h2 id="disclaimer">면책조항</h2>
+      <p>이 사이트의 계산 결과는 공개된 세법·요율을 바탕으로 한 <strong>참고용 추정치</strong>이며, 세무·법률·투자 자문이 아닙니다. 실제 세금, 보험료, 마켓 수수료, 정산액은 개인의 소득·공제·사업 형태와 각 사업자의 정책에 따라 달라질 수 있습니다. 세금 신고나 의사결정 시에는 국세청 홈택스, 관할 세무서, 세무사 등 전문가의 확인을 받으시기 바랍니다.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <div>
+        <strong>머니툴스</strong>
+        <p>돈이 새는 곳, 3초면 보입니다.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="seller.html">셀러 마진 계산기</a>
+      <a href="yearend.html">연말정산 계산기</a>
+      <a href="salary.html">실수령액 계산기</a>
+      <a href="severance.html">퇴직금·주휴수당 계산기</a>
+      <a href="loan.html">대출 이자 계산기</a>
+      <a href="savings.html">적금·배당 세후 계산기</a>
+      <a href="housing.html">청약 가점 계산기</a>
+      <a href="auto.html">자동차 취득세·할부 계산기</a>
+      <a href="gift.html">증여세 간이 계산기</a>
+      <a href="unemployment.html">실업급여 모의 계산기</a>
+      <a href="refinance.html">대환대출 갈아타기 계산기</a>
+      <a href="yearend2027.html">연말정산 카드·월세·의료비 계산기</a>
+      <a href="tax2027.html">종합소득세 간이 계산기</a>
+      <a href="jeonse.html">전월세 전환율·보증금 계산기</a>
+      <a href="insurance.html">4대보험 부담금 계산기</a>
+      <a href="pension.html">연금저축·IRP 세액공제 계산기</a>
+      <a href="parttime.html">주휴수당·알바 급여 계산기</a>
+      <a href="dsr.html">주담대·스트레스 DSR 계산기</a>
+      <a href="capital-gains.html">해외주식 양도소득세 계산기</a>
+      <a href="inheritance.html">상속세 계산기</a>
+      <a href="card-deduction.html">카드 소득공제 최적화 계산기</a>
+      <a href="compound.html">복리·적립식 투자 계산기</a>
+      <a href="jeonse-ins.html">전세보증금 반환보증·안전도 계산기</a>
+      <a href="mortgage-early.html">주택담보대출 중도상환·조기상환 계산기</a>
+      <a href="retirement-pension.html">퇴직연금 DB·DC·퇴직소득세 계산기</a>
+      <a href="jeonse-loan.html">전세자금대출 이자·한도 비교 계산기</a>
+      <a href="gift-tax.html">증여세 면제한도·절세 시뮬레이터</a>
+      <a href="broker-tax.html">부동산 중개보수·취득세 통합 계산기</a>
+      <a href="work-credit.html">근로장려금·자녀장려금 모의계산기</a>
+      <a href="annual-leave.html">연차수당·연차휴가 계산기</a>
+      <a href="vat-seller.html">간이·일반과세 부가세 비교 계산기</a>
+      <a href="pay-convert.html">시급·일급·주급·월급·연봉 환산 계산기</a>
+      <a href="dividend-fire.html">배당금 월수령·FIRE 목표자산 계산기</a>
+      <a href="#product">자동 대시보드</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">사이트 소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+      <a href="#disclaimer">면책조항</a>
+    </nav>
+    <p class="footer-copy">기준일 2026-12-27 · 근거: 국세청 연말정산 안내, 조세특례제한법 제126조의2, 소득세법 제55조·제59조의3·제59조의4, 근로자퇴직급여보장법 제8조, 근로기준법 제55조·시행령 제30조, 고용노동부 고시 제2025-47호(2026년 최저임금)·제2026-60호(2027년 최저임금), 보건복지부·국민연금공단 공표 자료, 「주택공급에 관한 규칙」 제2조·별표 1, 지방세법 제12조, 지방세특례제한법 제66조·제67조, 상속세 및 증여세법 제53조·제55조·제56조·제69조, 고용보험법 제45조·제46조·제50조·별표 1·시행령 제68조, 조세특례제한법 제95조의2, 소득세법 제14조·제20조의3·제50조·제51조의3·제55조·제59조의2·제59조의4·제129조(2026.12.22. 법률 제22151호 포함), 주택임대차보호법 제7조의2·시행령 제9조, 국민연금법 부칙 제4조, 국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조, 고용보험법 시행령 제12조, 고용노동부고시 제2025-91호, 은행업감독규정 별표 6·은행업감독업무시행세칙 별표 18, 금융위원회 3단계 스트레스 DSR 행정지도(2026.12.18. 공고 제2026-848호), 소득세법 제94조·제102조·제103조·제104조·제118조의4·시행령 제178조의5, 지방세법 제103조의3, 상속세 및 증여세법 제13조·제18조부터 제22조까지·제24조부터 제26조까지·제28조·제69조, 조세특례제한법 제126조의2(2026.12.22. 법률 제22151호·제22152호 포함), 소득세법 제14조·제17조·제129조(이자·배당소득 15.4%), 조세특례제한법 제91조의3(ISA), 주택도시보증공사 전세보증금반환보증 상품개요·보증료율표(2025.3.31. 신청분부터), 전세보증 전월세전환율 안내(2026.12.18. 공지, 2027.1.1. 6.7%), 한국주택금융공사 일반전세지킴보증 안내, SGI서울보증 전세금보장신용보험 안내, 금융소비자 보호에 관한 법률 제20조·금융위원회 중도상환수수료 개편(2025.1.13.), KB국민은행 중도상환수수료 공시(2026.1.1.), 소득세법 제48조·제55조·제129조(퇴직소득공제·퇴직소득세·연금수령 감면, 2026.1.1. 시행), 근로자퇴직급여 보장법 제13조·제15조·제19조, 국토교통부 고시 버팀목 전세자금대출 금리(2026.10.19., 유효 2027.9.30.)·신생아 특례 버팀목 전세자금대출(2026.11.26.), 주택도시기금 청년전용 버팀목전세자금 안내, 금융감독원 금융상품통합비교공시 전세자금대출 금리(2026.12.), 상속세 및 증여세법 제53조·제53조의2·제55조·제56조·제69조(2026.1.1. 시행), 부가가치세법 제36조·제61조·제63조·제66조·제69조·시행령 제109조·제111조(간이과세 기준 1억 400만 원·업종별 부가가치율·매입 공급대가 0.5% 공제), 근로기준법 제55조·시행령 제30조(주휴수당), 고용노동부 고시 제2025-47호(2026년 최저임금 10,320원)·제2026-60호(2027년 최저임금 10,700원), 소득세법 제14조·제17조·제129조(배당소득세 15.4%·금융소득 2,000만 원 초과 종합과세), 공인중개사법 제32조·시행규칙 제20조·별표 1(주택 중개보수 상한요율, 2026.8.28. 시행), 지방세법 제11조·제13조의2·제151조·시행령 제28조의2·제28조의5(취득세·다주택 중과·지방교육세), 농어촌특별세법 제5조(85㎡ 초과 0.2~1.0%), 지방세특례제한법 제36조의3(생애최초 취득세 감면), 조세특례제한법 제100조의3·제100조의5·제100조의28·제100조의29·시행령 별표 11·별표 11의2(근로장려금·자녀장려금 산정표, 2025.2.28. 개정), 근로기준법 제60조·시행령 제6조(연차유급휴가·통상임금)<br>© 2026 머니툴스 (MoneyTools). 모든 계산은 브라우저에서만 처리됩니다.</p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
