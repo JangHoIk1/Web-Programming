@@ -127,7 +127,7 @@
         a.setAttribute('href', '#product');
         a.addEventListener('click', function (ev) {
           ev.preventDefault();
-          showToast('판매 링크가 아직 연결되지 않았습니다. 곧 크몽·Gumroad에 오픈됩니다.');
+          showToast('판매 링크가 아직 연결되지 않았습니다. 실무 엑셀·자격증 PDF·HWP 서식은 litt.ly/moneytools 에서 확인하세요.');
         });
       }
     });

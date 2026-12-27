@@ -1218,6 +1218,10 @@ input:focus, select:focus {
 }
 .tpl-features li { display: inline-flex; align-items: center; gap: 6px; }
 .tpl-features li::before { content: "✓"; color: var(--primary); font-weight: 800; }
+.tpl-card p.tpl-store {
+  background: var(--primary-soft); border-left: 3px solid var(--primary);
+  border-radius: 8px; padding: 8px 12px; margin: 0 0 12px;
+}
 .tpl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .tpl-actions .btn { padding: 11px 18px; font-size: 14px; }
 .tpl-card .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
