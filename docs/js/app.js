@@ -4021,6 +4021,377 @@
   }
 
   /* =====================================================================
+   * 34. 주택 양도소득세 계산기 (property-gains.html)
+   * ===================================================================== */
+  function readPropertyGainsInput() {
+    return {
+      salePrice: numVal($('pg-sale')),
+      acqPrice: numVal($('pg-acq')),
+      expenses: numVal($('pg-expense')),
+      holdYears: Math.floor(numVal($('pg-hold'))),
+      resideYears: Math.floor(numVal($('pg-reside'))),
+      households: parseInt($('pg-households') ? $('pg-households').value : '1', 10) || 1,
+      adjusted: $('pg-adjusted') ? $('pg-adjusted').checked : false
+    };
+  }
+
+  function updatePropertyGains() {
+    var r = E.calcPropertyGains(readPropertyGainsInput());
+
+    var hhLabel = r.households === 1 ? '1세대 1주택' : (r.households === 2 ? '2주택' : '3주택 이상');
+    var areaLabel = r.adjusted ? '조정대상지역' : '비조정대상지역';
+    var stateLabel = !r.valid ? '금액 입력'
+      : (r.fullyExempt ? '1세대 1주택 비과세'
+        : (r.exemptEligible && r.highPrice ? '고가주택 — 12억 초과분 과세' : '과세 대상'));
+    text($('pg-badge'), hhLabel + ' · ' + areaLabel + ' · ' + stateLabel + ' · 보유 ' + r.holdYears + '년·거주 ' + r.resideYears + '년');
+
+    // KPI
+    text($('res-pg-total'), won(r.totalTax));
+    text($('res-pg-total-sub'), r.fullyExempt ? '1세대 1주택 비과세 (양도가액 12억 원 이하)'
+      : ('양도소득세 ' + won(r.computedTax) + ' + 지방소득세 ' + won(r.localTax)));
+    text($('res-pg-computed'), won(r.computedTax));
+    text($('res-pg-computed-sub'), r.fullyExempt ? '비과세' : ('적용 세율 ' + pct(r.appliedRate, 0)
+      + (r.shortRate > 0 ? ' · 단기보유 세율 ' + pct(r.shortRate, 0) + ' 비교' : '')));
+    text($('res-pg-taxable'), won(r.taxableBase));
+    text($('res-pg-taxable-sub'), '양도소득금액 ' + won(r.incomeAfterLt) + ' − 기본공제 ' + won(r.basicDeduction));
+    text($('res-pg-gain'), won(r.gain));
+    text($('res-pg-gain-sub'), '양도가액 − 취득가액 − 필요경비');
+
+    // 안내/경고
+    var alertEl = $('pg-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '양도가액과 취득가액을 입력하면 양도소득세를 계산합니다.';
+      } else if (r.fullyExempt) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '1세대 1주택 비과세 요건을 충족하고 양도가액이 12억 원 이하라 양도소득세가 0원입니다. '
+          + '(보유 ' + r.holdYears + '년' + (r.adjusted ? ' · 조정대상지역 거주 ' + r.resideYears + '년' : '') + ')';
+      } else if (r.exemptEligible && r.highPrice) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '고가주택입니다 — 양도가액 12억 원 초과분 비율(' + pct(r.taxableRatio, 1) + ')의 양도차익에만 과세합니다. '
+          + '과세대상 양도차익 ' + won(r.chargeableGain) + '.';
+      } else if (r.surchargeApplies) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '조정대상지역 다주택(' + r.surchargeNotional + ') — 2027년 한시 완화 중과세율 기본세율 +' + pct(r.surcharge, 0) + 'p를 적용하고, '
+          + '중과 대상은 장기보유특별공제가 배제됩니다. 2026년 중과라면 ' + won(r.reliefSaving) + ' 더 냈습니다.';
+      } else if (!r.oneHome) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '비조정대상지역 다주택 — 기본세율과 장기보유특별공제 표1(보유 ' + pct(r.holdRate, 0) + ')을 적용합니다.';
+      } else if (!r.exemptEligible) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '1세대 1주택이지만 비과세 요건(보유 2년 이상' + (r.adjusted ? ' · 조정대상지역 취득 시 거주 2년 이상' : '')
+          + ')을 충족하지 않아 과세됩니다.';
+      } else if (r.longResident) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '장기거주 1주택(거주 ' + r.resideYears + '년 · 양도가액 30억 원 이하)이라 양도소득 기본공제 2,500만 원이 적용됩니다 (2027.1.1. 이후 양도분).';
+      } else {
+        alertEl.hidden = true;
+      }
+    }
+
+    // 상세
+    text($('res-pg-saleprice'), won(r.salePrice));
+    text($('res-pg-acqprice'), won(r.acqPrice));
+    text($('res-pg-expenses'), '−' + won(r.expenses));
+    text($('res-pg-gain2'), won(r.gain) + (r.loss ? ' (양도차손 — 과세 없음)' : ''));
+    text($('res-pg-exempt'), r.fullyExempt ? '전액 비과세'
+      : (r.exemptEligible && r.highPrice ? '고가주택 — 12억 초과분 비율 ' + pct(r.taxableRatio, 1) + '만 과세'
+        : (r.oneHome ? '과세 — 1세대 1주택 비과세 요건 미충족' : (r.adjusted ? '과세 — 다주택 조정대상지역 중과' : '과세 — 다주택 기본세율'))));
+    text($('res-pg-chargeable'), won(r.chargeableGain) + (r.taxableRatio < 1 ? ' (' + won(r.gain) + ' × ' + pct(r.taxableRatio, 1) + ')' : ''));
+    text($('res-pg-holdrate'), r.fullyExempt ? '—' : (r.useTable2 ? pct(r.holdRate, 0) + ' (표2 · 보유 ' + r.holdYears + '년)'
+      : (r.surchargeApplies ? '배제 (중과 대상)' : pct(r.holdRate, 0) + ' (표1 · 보유 ' + r.holdYears + '년)')));
+    text($('res-pg-residerate'), r.fullyExempt ? '—' : (r.useTable2 ? pct(r.resideRate, 0) + ' (거주 ' + r.resideYears + '년)' : '0% (표2 요건 미충족)'));
+    text($('res-pg-ltrate'), r.fullyExempt ? '—' : pct(r.ltRate, 0));
+    text($('res-pg-ltded'), '−' + won(r.longTermDeduction));
+    text($('res-pg-income'), won(r.incomeAfterLt));
+    text($('res-pg-basic'), (r.longResident ? '2,500만 원 (장기거주 1주택 특례)' : '250만 원') + ' → −' + won(r.basicDeduction));
+    text($('res-pg-taxable2'), won(r.taxableBase));
+    text($('res-pg-appliedrate'), r.fullyExempt ? '—' : (pct(r.bracketRate, 0)
+      + (r.surchargeApplies ? ' + ' + pct(r.surcharge, 0) + 'p = ' + pct(r.appliedRate, 0) + ' (중과)' : ' (기본세율)')
+      + (r.shortRate > 0 ? ' · 단기 ' + pct(r.shortRate, 0) + ' 비교' : '')));
+    text($('res-pg-computed2'), won(r.computedTax));
+    text($('res-pg-local'), won(r.localTax));
+    text($('res-pg-total2'), won(r.totalTax));
+    text($('res-pg-effective'), r.gain > 0 ? pct(r.effectiveRate, 2) + ' (양도차익 대비)' : '—');
+    text($('res-pg-surcharge'), r.surchargeApplies ? r.surchargeNotional + ' · 기본세율 +' + pct(r.surcharge, 0) + 'p (2027년 한시 완화)' : '해당 없음');
+    text($('res-pg-relief'), r.surchargeApplies ? won(r.reliefSaving) + ' (2026년 중과 대비 절감)' : '해당 없음');
+    text($('res-pg-short'), r.shortRate > 0 ? '보유 ' + (r.holdYears < 1 ? '1년 미만 ' : '1~2년 ') + pct(r.shortRate, 0) + ' 적용 (일반세율과 큰 금액)' : '해당 없음');
+
+    // 기간별 공제율 표
+    var body = $('pg-rate-body');
+    if (body && r.ltTable) {
+      var rows = [];
+      for (var i = 0; i < r.ltTable.length; i++) {
+        var t = r.ltTable[i];
+        rows.push('<tr' + (t.years === r.holdYears ? ' class="is-active"' : '') + '><td>' + t.years + '년</td>'
+          + '<td>' + pct(t.rate1, 0) + '</td>'
+          + '<td>' + pct(t.hold2, 0) + '</td>'
+          + '<td>' + pct(t.reside2, 0) + '</td>'
+          + '<td>' + pct(t.sum2, 0) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initPropertyGains() {
+    var form = $('property-gains-form');
+    if (!form) { return; }
+    form.addEventListener('input', updatePropertyGains);
+    form.addEventListener('change', updatePropertyGains);
+    qsa('.quick-btn[data-pg-sale]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('pg-sale').value = Number(parseFloat(btn.getAttribute('data-pg-sale'))).toLocaleString('ko-KR');
+        updatePropertyGains();
+      });
+    });
+    updatePropertyGains();
+  }
+
+  /* =====================================================================
+   * 35. 자동차세 계산기 (car-tax.html)
+   * ===================================================================== */
+  function readCarTaxInput() {
+    return {
+      kind: $('ct-kind') ? $('ct-kind').value : 'car',
+      cc: numVal($('ct-cc')),
+      regDate: $('ct-reg') ? $('ct-reg').value : '',
+      taxYear: parseInt($('ct-year') ? $('ct-year').value : '2027', 10) || 2027,
+      payment: $('ct-payment') ? $('ct-payment').value : 'split'
+    };
+  }
+
+  function updateCarTax() {
+    var r = E.calcCarTax(readCarTaxInput());
+    var ccField = document.querySelector('[data-ct-cc-field]');
+    if (ccField) {
+      if (r.kind === 'electric') { ccField.hidden = true; } else { ccField.hidden = false; }
+    }
+
+    var kindLabel = r.kind === 'electric' ? '전기·수소 등(배기량 없음)' : '일반 승용 ' + nf(r.cc) + 'cc';
+    var ageLabel = r.kind === 'electric' ? '차령 경감 없음'
+      : ('차령 ' + r.age1 + '년(1기분) / ' + r.age2 + '년(2기분)');
+    text($('ct-badge'), r.taxYear + '년 · ' + kindLabel + ' · ' + ageLabel);
+
+    // KPI
+    text($('res-ct-total'), won(r.annualTotal));
+    text($('res-ct-total-sub'), '자동차세 + 지방교육세 (연간)');
+    text($('res-ct-driver'), won(r.annualDriver));
+    text($('res-ct-driver-sub'), r.kind === 'electric' ? '정액 100,000원 (차령 경감 없음)'
+      : ('경감 후 (기준 ' + won(r.baseAnnual) + ')'));
+    text($('res-ct-edu'), won(r.annualEdu));
+    text($('res-ct-edu-sub'), '자동차세의 30%');
+    text($('res-ct-pay'), won(r.payTotal));
+    text($('res-ct-pay-sub'), r.payment === 'split' ? '6월·12월 분납 (할인 없음)'
+      : (r.paymentLabel.split(' (')[0] + ' · 절약 ' + won(r.saving)));
+
+    // 안내/경고
+    var alertEl = $('ct-alert');
+    if (alertEl) {
+      if (!r.valid) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '배기량과 최초 등록일을 입력하면 자동차세를 계산합니다.';
+      } else if (r.kind === 'electric') {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '전기·수소 등 배기량이 없는 승용차는 「그 밖의 승용자동차」로 비영업용 연 100,000원 정액입니다. '
+          + '차령 경감은 없고 지방교육세 30%를 더해 연 130,000원' + (r.lumpEligible ? '이며, 연세액이 10만 원 이하라 6월 1기분에 전액 고지되면 ' + won(r.lumpTotal) + '입니다.' : '입니다.');
+      } else if (r.lumpEligible) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '연세액(자동차세)이 10만 원 이하라 제1기분(6월)에 1년 치가 전액 고지될 수 있습니다 — 일괄 고지 시 ' + won(r.lumpTotal)
+          + ' (제2기분 세액의 5% ' + won(r.lumpDiscount) + ' 공제).';
+      } else if (r.payment !== 'split') {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = r.paymentLabel + ' 선택 → 자동차세 공제 ' + won(r.discount) + ', 지방교육세 포함 총 ' + won(r.payTotal)
+          + ' 납부 (분납 대비 ' + won(r.saving) + ' 절약).';
+      } else {
+        alertEl.hidden = true;
+      }
+    }
+
+    // 상세
+    text($('res-ct-kind'), r.kind === 'electric' ? '전기·수소 등 배기량 없는 승용 (비영업용)' : '일반 승용 자동차 (비영업용)');
+    text($('res-ct-cc'), r.kind === 'electric' ? '배기량 없음 (정액 과세)' : nf(r.cc) + 'cc');
+    text($('res-ct-unit'), r.kind === 'electric' ? '연 100,000원 정액' : 'cc당 ' + nf(r.unit) + '원');
+    text($('res-ct-base'), won(r.baseAnnual));
+    text($('res-ct-age1'), r.kind === 'electric' ? '경감 없음' : (r.age1 + '년 → ' + pct(r.h1.reduce, 0) + ' 경감'));
+    text($('res-ct-age2'), r.kind === 'electric' ? '경감 없음' : (r.age2 + '년 → ' + pct(r.h2.reduce, 0) + ' 경감'));
+    text($('res-ct-half1'), won(r.h1.driverTax) + ' + ' + won(r.h1.eduTax) + ' = ' + won(r.h1.driverTax + r.h1.eduTax));
+    text($('res-ct-half2'), won(r.h2.driverTax) + ' + ' + won(r.h2.eduTax) + ' = ' + won(r.h2.driverTax + r.h2.eduTax));
+    text($('res-ct-annualdriver'), won(r.annualDriver));
+    text($('res-ct-annualedu'), won(r.annualEdu));
+    text($('res-ct-annualtotal'), won(r.annualTotal));
+    text($('res-ct-mode'), r.paymentLabel);
+    text($('res-ct-discount'), '−' + won(r.discount));
+    text($('res-ct-after'), won(r.driverAfter) + ' + ' + won(r.eduAfter) + ' = ' + won(r.payTotal));
+    text($('res-ct-saving'), won(r.saving));
+    text($('res-ct-lump'), r.lumpEligible ? won(r.lumpTotal) + ' (제2기분의 5% ' + won(r.lumpDiscount) + ' 공제)' : '해당 없음 (연세액 10만 원 초과)');
+
+    var payBody = $('ct-pay-body');
+    if (payBody && r.options) {
+      var prow = [];
+      for (var i = 0; i < r.options.length; i++) {
+        var o = r.options[i];
+        prow.push('<tr' + (o.selected ? ' class="is-active"' : '') + '><td>' + o.label + '</td>'
+          + '<td>' + won(o.discount) + '</td>'
+          + '<td>' + won(o.payTotal) + '</td>'
+          + '<td>' + (o.saving > 0 ? won(o.saving) : '—') + '</td></tr>');
+      }
+      payBody.innerHTML = prow.join('');
+    }
+
+    var ageBody = $('ct-age-body');
+    if (ageBody && r.ageTable) {
+      if (r.kind === 'electric') {
+        ageBody.innerHTML = '<tr><td colspan="4">전기·수소 등 배기량 없는 승용은 차령 경감이 없습니다 (연 100,000원 + 지방교육세 30,000원 = 130,000원).</td></tr>';
+      } else {
+        var arow = [];
+        for (var a = 0; a < r.ageTable.length; a++) {
+          var t = r.ageTable[a];
+          arow.push('<tr' + (t.age === r.age1 && t.age === r.age2 ? ' class="is-active"' : '') + '><td>' + t.age + '년' + (t.age === 12 ? ' 이상' : '') + '</td>'
+            + '<td>' + pct(t.reduce, 0) + '</td>'
+            + '<td>' + won(t.driverTax) + '</td>'
+            + '<td>' + won(t.eduTax) + '</td>'
+            + '<td>' + won(t.total) + '</td></tr>');
+        }
+        ageBody.innerHTML = arow.join('');
+      }
+    }
+  }
+
+  function initCarTax() {
+    var form = $('car-tax-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateCarTax);
+    form.addEventListener('change', updateCarTax);
+    qsa('.quick-btn[data-ct-cc]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ct-cc').value = btn.getAttribute('data-ct-cc');
+        updateCarTax();
+      });
+    });
+    updateCarTax();
+  }
+
+  /* =====================================================================
+   * 36. 연말정산 인적공제·자녀세액공제 계산기 (family-deduction.html)
+   * ===================================================================== */
+  function readFamilyDeductionInput() {
+    return {
+      gross: numVal($('fd-gross')),
+      year: $('fd-year') ? $('fd-year').value : '2026',
+      spouse: $('fd-spouse') ? $('fd-spouse').checked : false,
+      parents: Math.floor(numVal($('fd-parents'))),
+      children: Math.floor(numVal($('fd-children'))),
+      siblings: Math.floor(numVal($('fd-siblings'))),
+      others: Math.floor(numVal($('fd-others'))),
+      elderly: Math.floor(numVal($('fd-elderly'))),
+      disabled: Math.floor(numVal($('fd-disabled'))),
+      femaleHead: $('fd-female') ? $('fd-female').checked : false,
+      singleParent: $('fd-single') ? $('fd-single').checked : false,
+      childCreditCount: Math.floor(numVal($('fd-childcredit'))),
+      birthCredit: $('fd-birth') ? $('fd-birth').value : 'none'
+    };
+  }
+
+  function updateFamilyDeduction() {
+    var r = E.calcFamilyDeduction(readFamilyDeductionInput());
+
+    text($('fd-badge'), r.year + '년 귀속 · 자녀세액공제 ' + r.childAgeMin + '세 이상 · 기본공제 ' + r.basicCount + '명');
+
+    // KPI
+    text($('res-fd-personal'), won(r.personalDeduction));
+    text($('res-fd-personal-sub'), '기본공제 ' + won(r.basicDeduction) + ' + 추가공제 ' + won(r.additionalDeduction));
+    text($('res-fd-basic'), won(r.basicDeduction));
+    text($('res-fd-basic-sub'), '본인 포함 ' + r.basicCount + '명 × 150만 원');
+    text($('res-fd-taxcredit'), won(r.taxCreditTotal));
+    text($('res-fd-taxcredit-sub'), '자녀세액공제 ' + won(r.childCredit) + ' + 출산·입양 ' + won(r.birthCredit));
+    text($('res-fd-saving'), won(r.totalSaving));
+    text($('res-fd-saving-sub'), '소득공제 절세 ' + won(r.deductionSaving) + ' + 세액공제 ' + won(r.creditSaving));
+
+    // 안내/경고
+    var alertEl = $('fd-alert');
+    if (alertEl) {
+      if (r.gross <= 0) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '총급여를 입력하면 인적공제 한도(종합소득금액)와 한계세율을 반영한 절세액을 계산합니다.';
+      } else if (r.limitApplied) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '인적공제 합계 ' + won(r.personalDeduction) + '이 종합소득금액 ' + won(r.incomeAmount)
+          + '을 초과해 초과분은 공제되지 않습니다(한도 적용 → ' + won(r.cappedDeduction) + ').';
+      } else if (r.singleEligible && r.femaleHead) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '부녀자 공제(50만)와 한부모 공제(100만)가 중복되면 한부모 공제만 적용됩니다.';
+      } else if (r.singleParent && !r.singleEligible) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '한부모 공제는 배우자가 없고 기본공제대상 직계비속(20세 이하 자녀 등)이 있어야 적용됩니다.';
+      } else if (r.femaleHead && !r.femaleEligible) {
+        alertEl.hidden = false; alertEl.className = 'alert error';
+        alertEl.textContent = '부녀자 공제는 종합소득금액 3,000만 원 이하인 여성 근로자로서 배우자가 있거나 기본공제대상자가 있는 세대주만 해당합니다.';
+      } else if (r.taxCreditTotal > 0) {
+        alertEl.hidden = false; alertEl.className = 'alert ok';
+        alertEl.textContent = '세액공제 ' + won(r.taxCreditTotal) + ' — 자녀세액공제 ' + won(r.childCredit)
+          + (r.birthCredit > 0 ? ' + 출산·입양 세액공제 ' + won(r.birthCredit) : '') + '. 산출세액에서 직접 뺍니다.';
+      } else {
+        alertEl.hidden = true;
+      }
+    }
+
+    // 상세
+    text($('res-fd-gross'), won(r.gross));
+    text($('res-fd-income'), won(r.incomeAmount) + ' (총급여 − 근로소득공제)');
+    text($('res-fd-basiccount'), r.basicCount + '명 (본인 1 + 배우자 ' + (r.spouse ? 1 : 0) + ' + 직계존속 ' + r.parents
+      + ' + 직계비속 ' + r.children + ' + 형제자매 ' + r.siblings + ' + 기타 ' + r.others + ')');
+    text($('res-fd-basic2'), won(r.basicDeduction));
+    text($('res-fd-elderly'), r.elderly + '명 × 100만 원 = ' + won(r.elderlyDeduction));
+    text($('res-fd-disabled'), r.disabled + '명 × 200만 원 = ' + won(r.disabledDeduction));
+    var famLabel = r.familyType === 'singleParent' ? '한부모 공제 100만 원'
+      : (r.familyType === 'femaleHead' ? '부녀자 공제 50만 원' : '해당 없음');
+    text($('res-fd-family'), famLabel + (r.familyDeduction > 0 ? ' = ' + won(r.familyDeduction) : ''));
+    text($('res-fd-additional'), won(r.additionalDeduction));
+    text($('res-fd-personal2'), won(r.personalDeduction));
+    text($('res-fd-capped'), won(r.cappedDeduction) + (r.limitApplied ? ' (종합소득금액 한도 적용)' : ' (한도 내 전액 공제)'));
+    text($('res-fd-childcount'), r.childCreditCount + '명 → ' + won(r.childCredit));
+    var birthLabel = r.birthCreditType === 'first' ? '첫째 30만 원'
+      : (r.birthCreditType === 'second' ? '둘째 50만 원' : (r.birthCreditType === 'third' ? '셋째 이상 70만 원' : '해당 없음'));
+    text($('res-fd-birthorder'), birthLabel + (r.birthCredit > 0 ? ' = ' + won(r.birthCredit) : ''));
+    text($('res-fd-taxcredit2'), won(r.taxCreditTotal));
+    text($('res-fd-marginal'), pct(r.marginalRate, 0) + ' (지방소득세 포함 ' + pct(r.marginalRate * 1.1, 1) + ')');
+    text($('res-fd-dedsaving'), won(r.deductionSaving));
+    text($('res-fd-creditsaving'), won(r.creditSaving));
+    text($('res-fd-totalsaving'), won(r.totalSaving));
+
+    var hint = $('fd-age-hint');
+    if (hint) {
+      hint.textContent = r.year + '년 귀속 자녀세액공제 대상 나이는 ' + r.childAgeMin + '세 이상입니다 (2026년 9세 · 2027년 10세 · 2028년 11세 · 2029년 12세, 2017년생은 특례 제외).';
+    }
+
+    var body = $('fd-credit-body');
+    if (body && r.childTable) {
+      var rows = [];
+      for (var i = 0; i < r.childTable.length; i++) {
+        var t = r.childTable[i];
+        rows.push('<tr' + (t.count === r.childCreditCount ? ' class="is-active"' : '') + '><td>' + t.count + '명</td><td>'
+          + won(t.credit) + '</td></tr>');
+      }
+      body.innerHTML = rows.join('');
+    }
+  }
+
+  function initFamilyDeduction() {
+    var form = $('family-deduction-form');
+    if (!form) { return; }
+    form.addEventListener('input', updateFamilyDeduction);
+    form.addEventListener('change', updateFamilyDeduction);
+    qsa('.quick-btn[data-fd-gross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('fd-gross').value = Number(parseFloat(btn.getAttribute('data-fd-gross'))).toLocaleString('ko-KR');
+        updateFamilyDeduction();
+      });
+    });
+    updateFamilyDeduction();
+  }
+
+  /* =====================================================================
    * 공통 초기화
    * ===================================================================== */
   /* =====================================================================
@@ -4105,6 +4476,9 @@
     initBrokerTax();
     initWorkCredit();
     initAnnualLeave();
+    initPropertyGains();
+    initCarTax();
+    initFamilyDeduction();
     initHubFilter();
     initToTop();
   }

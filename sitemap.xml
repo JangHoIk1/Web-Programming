@@ -204,4 +204,22 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://janghoik1.github.io/Web-Programming/property-gains.html</loc>
+    <lastmod>2026-12-27T17:45:00+09:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janghoik1.github.io/Web-Programming/car-tax.html</loc>
+    <lastmod>2026-12-27T17:45:00+09:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janghoik1.github.io/Web-Programming/family-deduction.html</loc>
+    <lastmod>2026-12-27T17:45:00+09:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

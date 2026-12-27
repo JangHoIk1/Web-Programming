@@ -1,10 +1,10 @@
-# 머니툴스 (MoneyTools) — 무료 돈 계산기 33종
+# 머니툴스 (MoneyTools) — 무료 돈 계산기 36종
 
 > 한국어 무료 계산기 허브. 회원가입·로그인 없이 브라우저에서만 계산하며 입력값은 서버로 전송되지 않습니다. 기준일 2026-12-27.
 
-## 계산기 (허브 + 33종)
+## 계산기 (허브 + 36종)
 
-- [머니툴스 허브](https://janghoik1.github.io/Web-Programming/): 머니툴스 허브 — 무료 돈 계산기 33종 목록·요약·FAQ
+- [머니툴스 허브](https://janghoik1.github.io/Web-Programming/): 머니툴스 허브 — 무료 돈 계산기 36종 목록·요약·FAQ
 - [셀러 마진·부가세](https://janghoik1.github.io/Web-Programming/seller.html): 셀러 마진·부가세 — 쿠팡·스마트스토어 순이익, 권장 판매가, 간이/일반 부가세
 - [연말정산 환급](https://janghoik1.github.io/Web-Programming/yearend.html): 연말정산 환급 — 카드 25% 문턱, 연금저축·IRP·기부금 세액공제
 - [2027 연봉·월급 실수령액](https://janghoik1.github.io/Web-Programming/salary.html): 2027 연봉·월급 실수령액 — 2026년과 나란히 비교
@@ -38,6 +38,9 @@
 - [부동산 중개보수·취득세 통합 계산기](https://janghoik1.github.io/Web-Programming/broker-tax.html): 부동산 중개보수·취득세 통합 계산기 — 주택 중개보수 상한요율(별표 1)·월세 거래금액(×100/×70)·취득세 1~3%·다주택 8%·12% 중과·지방교육세·농어촌특별세·생애최초 감면
 - [근로장려금·자녀장려금 모의계산기](https://janghoik1.github.io/Web-Programming/work-credit.html): 근로장려금·자녀장려금 모의계산기 — 단독 165만·홑벌이 285만·맞벌이 330만, 소득기준 2,200/3,200/4,400만, 재산 2.4억 미만(1.7억↑ 50% 감액), 시행령 별표 11 산정표 447구간, 자녀장려금 1인당 100만~50.6만
 - [연차수당·연차휴가 계산기](https://janghoik1.github.io/Web-Programming/annual-leave.html): 연차수당·연차휴가 계산기 — 근로기준법 제60조 발생 연차(1년 미만 월 1일·1년 이상 15일·3년 이상 2년마다 1일 최대 25일)·1일 통상임금(209시간)·미사용 연차수당
+- [주택 양도소득세 계산기](https://janghoik1.github.io/Web-Programming/property-gains.html): 주택 양도소득세 계산기 — 1세대 1주택 비과세 12억·고가주택 과세비율·장기보유특별공제 표1·표2(최대 80%)·2027 다주택 중과 한시 완화(+5/+10%p)·장기거주 1주택 기본공제 2,500만·단기세율 70/60%·지방소득세
+- [자동차세 계산기](https://janghoik1.github.io/Web-Programming/car-tax.html): 자동차세 계산기 — 배기량별 cc당 80·140·200원·지방교육세 30%·차령 경감 50%·1월/3월/6월/9월 연납 공제 5%·전기차 정액 10만 원·연세액 10만 원 이하 일괄 고지
+- [연말정산 인적공제·자녀세액공제 계산기](https://janghoik1.github.io/Web-Programming/family-deduction.html): 연말정산 인적공제·자녀세액공제 계산기 — 기본공제 150만·경로우대 100만·장애인 200만·부녀자 50만·한부모 100만·자녀세액 25/55/95만·출산입양 30/50/70만·인적공제 한도
 
 ## 안내
 

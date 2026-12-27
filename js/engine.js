@@ -5356,6 +5356,540 @@
   }
 
   /* =====================================================================
+   * 34. 주택 양도소득세 계산기 (2027년 양도 기준 · 소득세법 §89·§95·§103·§104)
+   *    - 1세대 1주택 비과세: 보유 2년 이상 + (조정대상지역 취득분은 거주 2년 이상)
+   *      양도가액 12억 원 이하 → 전액 비과세, 12억 원 초과(고가주택)는 초과분 비율만 과세 [§89①3, 시행령 §156]
+   *    - 장기보유특별공제 (2027년 양도분까지 — 2028.1.1. 이후 양도분은 장기거주 소득공제로 개편)
+   *      · 표1(일반): 보유 3년 6% → 15년 이상 30% (연 2%p) [§95② 표1]
+   *      · 표2(1세대 1주택, 보유 3년 이상·거주 2년 이상): 보유 3년 12% → 10년 40% + 거주 2년 8% → 10년 40% (최대 80%)
+   *      · 조정대상지역 다주택 중과 대상은 장기보유특별공제 배제 [§104⑧, 시행령 §167조의3]
+   *    - 양도소득 기본공제: 250만 원 / 2027.1.1. 이후 양도하는 '장기거주 1주택'
+   *      (1세대 1주택 · 거주 10년 이상 · 양도가액 30억 원 이하)은 연 2,500만 원 [§103① 단서, 법률 제22151호]
+   *    - 세율 [§104①·⑧]
+   *      · 기본세율 6~45% (소득세법 §55 누진세율)
+   *      · 단기보유 주택: 1년 미만 70% / 1년 이상 2년 미만 60%
+   *      · 다주택 조정대상지역 중과 2027년 한시 완화: 2주택 +5%p, 3주택 이상 +10%p
+   *        (2028년 +10/+15%p, 2029년 이후 +20/+30%p — 2027.1.1. 시행 법률 제22151호 §104⑧)
+   *    - 지방소득세: 양도소득세 산출세액의 10% [지방세법 §103의3]
+   * ===================================================================== */
+
+  var PROPERTY_GAINS = {
+    exemptLimit: 1200000000,          // 1세대 1주택 비과세 기준 양도가액
+    longResidentLimit: 3000000000,    // 장기거주 1주택 기본공제 2,500만 원 한도 양도가액
+    longResidentYears: 10,            // 장기거주 기본공제 거주기간 요건
+    basicDeduction: 2500000,          // 양도소득 기본공제
+    longResidentDeduction: 25000000,  // 장기거주 1주택 기본공제 (2027.1.1. 이후 양도)
+    localRate: 0.10,                  // 지방소득세 10%
+    surcharge2027: { two: 0.05, three: 0.10 },   // 2027년 한시 완화 중과
+    surchargeOld: { two: 0.20, three: 0.30 },    // 2026년(현행) 중과
+    shortTerm: { under1: 0.70, under2: 0.60 }
+  };
+
+  // 표1 — 일반 장기보유특별공제 (보유기간별)
+  function pgRate1(years) {
+    var y = Math.floor(nonNeg(years));
+    if (y < 3) { return 0; }
+    return Math.min(0.30, 0.06 + 0.02 * (y - 3));
+  }
+
+  // 표2 — 1세대 1주택 보유기간별 공제율 (3년 12% → 10년 이상 40%)
+  function pgRate2Hold(years) {
+    var y = Math.floor(nonNeg(years));
+    if (y < 3) { return 0; }
+    return Math.min(0.40, 0.12 + 0.04 * (y - 3));
+  }
+
+  // 표2 — 1세대 1주택 거주기간별 공제율 (2년 8% → 10년 이상 40%)
+  function pgRate2Reside(years) {
+    var y = Math.floor(nonNeg(years));
+    if (y < 2) { return 0; }
+    return Math.min(0.40, 0.04 * y);
+  }
+
+  /**
+   * calcPropertyGains(input) — 주택 양도소득세 (2027년 양도 기준)
+   * input: {
+   *   salePrice: 1500000000,   // 양도가액
+   *   acqPrice: 800000000,     // 취득가액
+   *   expenses: 20000000,      // 필요경비 (취득세·중개보수·법무비·자본적지출 등)
+   *   holdYears: 8,            // 보유연수 (만 년)
+   *   resideYears: 6,          // 거주연수 (만 년)
+   *   households: 1,           // 양도 주택 수 (1 | 2 | 3 → 3은 3주택 이상)
+   *   adjusted: false          // 조정대상지역 여부
+   * }
+   */
+  function calcPropertyGains(input) {
+    input = input || {};
+    var sale = nonNeg(input.salePrice);
+    var acq = nonNeg(input.acqPrice);
+    var expenses = nonNeg(input.expenses);
+    var holdYears = Math.max(0, Math.floor(nonNeg(input.holdYears)));
+    var resideYears = Math.max(0, Math.floor(nonNeg(input.resideYears)));
+    var householdsRaw = Math.floor(nonNeg(input.households));
+    var households = householdsRaw <= 1 ? 1 : (householdsRaw === 2 ? 2 : 3);
+    var adjusted = !!input.adjusted;
+    var valid = sale > 0 && acq > 0;
+
+    var oneHome = households === 1;
+    var rawGain = sale - acq - expenses;
+    var gain = Math.max(0, rawGain);                               // 양도차익
+    var holdingOk = holdYears >= 2;
+    var residenceOk = resideYears >= 2;
+    var exemptEligible = oneHome && holdingOk && (!adjusted || residenceOk);
+    var highPrice = sale > PROPERTY_GAINS.exemptLimit;
+    var fullyExempt = exemptEligible && !highPrice;
+    var taxableRatio = (exemptEligible && highPrice)
+      ? (sale - PROPERTY_GAINS.exemptLimit) / sale : 1;           // 고가주택 과세비율
+    var chargeableGain = roundWon(gain * taxableRatio);           // 과세대상 양도차익
+
+    // 다주택 조정대상지역 중과 (2027년 한시 완화)
+    var surcharge = 0;
+    if (!oneHome && adjusted) {
+      surcharge = households === 2 ? PROPERTY_GAINS.surcharge2027.two : PROPERTY_GAINS.surcharge2027.three;
+    }
+    var surchargeApplies = surcharge > 0;
+
+    // 장기보유특별공제
+    var useTable2 = false;
+    var holdRate = 0;
+    var resideRate = 0;
+    if (oneHome && holdYears >= 3 && resideYears >= 2) {
+      useTable2 = true;
+      holdRate = pgRate2Hold(holdYears);
+      resideRate = pgRate2Reside(resideYears);
+    } else if (surchargeApplies) {
+      holdRate = 0;
+      resideRate = 0;                                             // 중과 대상 → 배제
+    } else {
+      holdRate = pgRate1(holdYears);
+    }
+    var ltRate = Math.min(1, holdRate + resideRate);
+    var longTermDeduction = fullyExempt ? 0 : roundWon(chargeableGain * ltRate);
+    var incomeAfterLt = Math.max(0, chargeableGain - longTermDeduction);  // 양도소득금액
+
+    // 기본공제 (장기거주 1주택 2027 특례)
+    var longResident = oneHome && exemptEligible && resideYears >= PROPERTY_GAINS.longResidentYears
+      && sale <= PROPERTY_GAINS.longResidentLimit;
+    var basicDeduction = fullyExempt ? 0
+      : (longResident ? PROPERTY_GAINS.longResidentDeduction : PROPERTY_GAINS.basicDeduction);
+    var taxableBase = Math.max(0, incomeAfterLt - basicDeduction);  // 양도소득 과세표준
+
+    // 적용 세율 (기본세율 + 중과 가산)
+    var bracket = TAX_BRACKETS[TAX_BRACKETS.length - 1];
+    for (var i = 0; i < TAX_BRACKETS.length; i++) {
+      if (taxableBase <= TAX_BRACKETS[i].limit) { bracket = TAX_BRACKETS[i]; break; }
+    }
+    var appliedRate = bracket.rate + surcharge;
+    var progressiveDeduction = bracket.deduction;
+    var generalTax = fullyExempt ? 0 : Math.max(0, taxableBase * appliedRate - progressiveDeduction);
+
+    // 단기보유 세율 (1년 미만 70% / 1~2년 60%) — 일반·중과 세액과 큰 것
+    var shortRate = holdYears < 1 ? PROPERTY_GAINS.shortTerm.under1
+      : (holdYears < 2 ? PROPERTY_GAINS.shortTerm.under2 : 0);
+    var shortTax = fullyExempt ? 0 : roundWon(taxableBase * shortRate);
+    var computedTax = Math.round(Math.max(generalTax, shortTax));
+    var localTax = roundWon(computedTax * PROPERTY_GAINS.localRate);
+    var totalTax = computedTax + localTax;
+
+    // 중과 한시 완화 참고 (2026년 중과였다면)
+    var oldSurcharge = 0;
+    if (surchargeApplies) {
+      oldSurcharge = households === 2 ? PROPERTY_GAINS.surchargeOld.two : PROPERTY_GAINS.surchargeOld.three;
+    }
+    var oldTax = surchargeApplies
+      ? Math.max(0, taxableBase * (bracket.rate + oldSurcharge) - progressiveDeduction) : 0;
+    var oldTotal = roundWon(oldTax + oldTax * PROPERTY_GAINS.localRate);
+    var reliefSaving = surchargeApplies ? Math.max(0, oldTotal - totalTax) : 0;
+
+    // 표 (가이드용)
+    var ltTable = [];
+    for (var y = 3; y <= 15; y++) {
+      ltTable.push({
+        years: y,
+        rate1: pgRate1(y),
+        hold2: pgRate2Hold(y),
+        reside2: pgRate2Reside(y),
+        sum2: pgRate2Hold(y) + pgRate2Reside(y)
+      });
+    }
+
+    return {
+      valid: valid,
+      loss: rawGain < 0,
+      salePrice: roundWon(sale),
+      acqPrice: roundWon(acq),
+      expenses: roundWon(expenses),
+      gain: roundWon(gain),
+      holdYears: holdYears,
+      resideYears: resideYears,
+      households: households,
+      adjusted: adjusted,
+      oneHome: oneHome,
+      holdingOk: holdingOk,
+      residenceOk: residenceOk,
+      exemptEligible: exemptEligible,
+      highPrice: highPrice,
+      fullyExempt: fullyExempt,
+      taxableRatio: taxableRatio,
+      chargeableGain: chargeableGain,
+      surcharge: surcharge,
+      surchargeApplies: surchargeApplies,
+      surchargeNotional: surchargeApplies
+        ? (households === 2 ? '2주택' : '3주택 이상') : '',
+      useTable2: useTable2,
+      holdRate: holdRate,
+      resideRate: resideRate,
+      ltRate: ltRate,
+      longTermDeduction: longTermDeduction,
+      incomeAfterLt: incomeAfterLt,
+      longResident: longResident,
+      basicDeduction: basicDeduction,
+      taxableBase: taxableBase,
+      bracketRate: bracket.rate,
+      appliedRate: appliedRate,
+      progressiveDeduction: progressiveDeduction,
+      generalTax: roundWon(generalTax),
+      shortRate: shortRate,
+      shortTax: shortTax,
+      computedTax: computedTax,
+      localTax: localTax,
+      totalTax: totalTax,
+      effectiveRate: gain > 0 ? (fullyExempt ? 0 : totalTax / gain) : 0,
+      reliefSaving: reliefSaving,
+      ltTable: ltTable
+    };
+  }
+
+  /* =====================================================================
+   * 35. 자동차세 계산기 (2026~2027 비영업용 승용 · 지방세법 §127·§128·§151)
+   *    - 비영업용 승용(배기량): 1,000cc 이하 cc당 80원 / 1,600cc 이하 140원 / 1,600cc 초과 200원 [§127①1]
+   *    - 전기·수소 등 배기량 없는 승용('그 밖의 승용자동차'): 비영업용 연 100,000원 정액 [§127①3, 시행령 §123]
+   *      (차령 경감 없음, 지방교육세 30%는 붙음)
+   *    - 차령 경감: 차령 3년부터 매년 5%p, 12년 이상 50% 한도 — 각 기분세액 = A/2 − (A/2 × 5%) × (n − 2)
+   *      차령 n: 1~6월 기산일 → 과세연도 − 기산연도 + 1 (두 기분 동일)
+   *              7~12월 기산일 → 제1기분 과세연도 − 기산연도, 제2기분 과세연도 − 기산연도 + 1 [시행령 §122②]
+   *    - 지방교육세: 자동차세액의 30% (비영업용 승용만) [§151①7]
+   *    - 연납 공제: 이자율 연 5% [§128③, 시행령 §125⑥] — 1월 연납 334/365, 3월 275/365,
+   *      6월 제2기분의 5%, 9월 제2기분 × 92/184 × 5% (2027년도 5% 유지 — 3% 축소 철회)
+   *    - 기분별 10원 미만 절사 (지방세기본법 §59, 국고금관리법 §47)
+   *    - 연세액(자동차세) 10만 원 이하 → 제1기분(6월)에 전액 고지 가능 [§128④]
+   * ===================================================================== */
+
+  var CAR_TAX = {
+    tiers: [
+      { max: 1000, rate: 80 },
+      { max: 1600, rate: 140 },
+      { max: Infinity, rate: 200 }
+    ],
+    educationRate: 0.30,
+    electricAnnual: 100000,       // 비영업용 전기·수소 등 정액
+    discountRate: 0.05,           // 연납 공제 이자율 5% (시행령 §125⑥)
+    discountCap: 0.10,            // 지방세법 §128③ 상한 10%
+    lumpSumLimit: 100000,         // 연세액 10만 원 이하 → 1기분 일괄 고지 가능
+    periods: ['split', 'jan', 'mar', 'jun', 'sep'],
+    periodLabels: {
+      split: '6월·12월 분납 (정기분·할인 없음)',
+      jan: '1월 연납 (1.16~1.31 · 334/365)',
+      mar: '3월 연납 (3.16~3.31 · 275/365)',
+      jun: '6월 연납 (6.16~6.30 · 제2기분 5%)',
+      sep: '9월 연납 (9.16~9.30 · 제2기분 92/184×5%)'
+    }
+  };
+
+  function carTaxUnit(cc) {
+    var c = Math.floor(nonNeg(cc));
+    for (var i = 0; i < CAR_TAX.tiers.length; i++) {
+      if (c <= CAR_TAX.tiers[i].max) { return CAR_TAX.tiers[i].rate; }
+    }
+    return 200;
+  }
+
+  function carTaxDateParts(s) {
+    var m = /^(\d{4})-(\d{1,2})/.exec(String(s == null ? '' : s));
+    if (!m) { return null; }
+    var mo = parseInt(m[2], 10);
+    if (!(mo >= 1 && mo <= 12)) { return null; }
+    return { year: parseInt(m[1], 10), month: mo };
+  }
+
+  function carTaxHalf(driverBase, age, electric) {
+    // driverBase = 연 자동차세 (차령 경감 전)
+    if (electric) {
+      return { age: 0, reduce: 0, driverTax: floor10(driverBase / 2), eduTax: floor10(floor10(driverBase / 2) * CAR_TAX.educationRate) };
+    }
+    if (age < 1) {
+      return { age: age, reduce: 0, driverTax: 0, eduTax: 0 };
+    }
+    var reduce = age >= 3 ? Math.min(0.50, 0.05 * (age - 2)) : 0;
+    var d = floor10((driverBase / 2) * (1 - reduce));
+    var e = floor10(d * CAR_TAX.educationRate);
+    return { age: age, reduce: reduce, driverTax: d, eduTax: e };
+  }
+
+  /**
+   * calcCarTax(input) — 자동차세 (비영업용 승용)
+   * input: {
+   *   kind: 'car' | 'electric',   // 일반 승용(배기량) | 전기·수소 등 배기량 없는 승용
+   *   cc: 1998,                   // 배기량 (kind 'car')
+   *   regDate: '2022-03-15',      // 최초 등록일 = 차령기산일
+   *   taxYear: 2027,              // 과세연도
+   *   payment: 'split' | 'jan' | 'mar' | 'jun' | 'sep'
+   * }
+   */
+  function calcCarTax(input) {
+    input = input || {};
+    var kind = input.kind === 'electric' ? 'electric' : 'car';
+    var electric = kind === 'electric';
+    var cc = electric ? 0 : Math.floor(nonNeg(input.cc));
+    var taxYear = Math.floor(nonNeg(input.taxYear));
+    if (taxYear < 2000) { taxYear = 2027; }
+    var dp = carTaxDateParts(input.regDate);
+    var unit = electric ? 0 : carTaxUnit(cc);
+    var baseAnnual = electric ? CAR_TAX.electricAnnual : cc * unit;
+    var valid = !!dp && (electric || cc > 0);
+
+    var age1 = 0;
+    var age2 = 0;
+    if (dp) {
+      if (dp.month <= 6) {
+        age1 = taxYear - dp.year + 1;
+        age2 = age1;
+      } else {
+        age1 = taxYear - dp.year;
+        age2 = age1 + 1;
+      }
+    }
+    var h1 = carTaxHalf(baseAnnual, age1, electric);
+    var h2 = carTaxHalf(baseAnnual, age2, electric);
+    var annualDriver = h1.driverTax + h2.driverTax;
+    var annualEdu = h1.eduTax + h2.eduTax;
+    var annualTotal = annualDriver + annualEdu;
+
+    var payment = CAR_TAX.periods.indexOf(input.payment) >= 0 ? input.payment : 'split';
+    var discountOf = function (p) {
+      if (p === 'jan') { return floor10(annualDriver * 334 / 365 * CAR_TAX.discountRate); }
+      if (p === 'mar') { return floor10(annualDriver * 275 / 365 * CAR_TAX.discountRate); }
+      if (p === 'jun') { return floor10(h2.driverTax * CAR_TAX.discountRate); }
+      if (p === 'sep') { return floor10(h2.driverTax * 92 / 184 * CAR_TAX.discountRate); }
+      return 0;
+    };
+    var payOf = function (p) {
+      var dc = discountOf(p);
+      var after = annualDriver - dc;
+      var edu = floor10(after * CAR_TAX.educationRate);
+      return { discount: dc, driverAfter: after, eduAfter: edu, payTotal: after + edu, saving: annualTotal - (after + edu) };
+    };
+    var selected = payOf(payment);
+    var options = [];
+    for (var pi = 0; pi < CAR_TAX.periods.length; pi++) {
+      var pk = CAR_TAX.periods[pi];
+      var po = payOf(pk);
+      options.push({
+        key: pk, label: CAR_TAX.periodLabels[pk], discount: po.discount,
+        payTotal: po.payTotal, saving: po.saving, selected: pk === payment
+      });
+    }
+
+    // 연세액 10만 원 이하 → 6월 1기분 일괄 고지 가능
+    var lumpEligible = annualDriver > 0 && annualDriver <= CAR_TAX.lumpSumLimit;
+    var lumpDisc = floor10(h2.driverTax * CAR_TAX.discountRate);
+    var lumpDriver = annualDriver - lumpDisc;
+    var lumpEdu = floor10(lumpDriver * CAR_TAX.educationRate);
+    var lumpTotal = lumpDriver + lumpEdu;
+
+    // 차령별 연간 합계 표 (두 기분 동일 차령 가정)
+    var ageTable = [];
+    for (var a = 2; a <= 12; a++) {
+      var ah1 = carTaxHalf(baseAnnual, a, electric);
+      var ah2 = carTaxHalf(baseAnnual, a, electric);
+      ageTable.push({
+        age: a, reduce: ah1.reduce,
+        driverTax: ah1.driverTax + ah2.driverTax,
+        eduTax: ah1.eduTax + ah2.eduTax,
+        total: ah1.driverTax + ah2.driverTax + ah1.eduTax + ah2.eduTax
+      });
+    }
+
+    return {
+      valid: valid,
+      kind: kind,
+      cc: cc,
+      unit: unit,
+      baseAnnual: baseAnnual,
+      taxYear: taxYear,
+      regYear: dp ? dp.year : 0,
+      regMonth: dp ? dp.month : 0,
+      age1: age1,
+      age2: age2,
+      h1: h1,
+      h2: h2,
+      annualDriver: annualDriver,
+      annualEdu: annualEdu,
+      annualTotal: annualTotal,
+      payment: payment,
+      paymentLabel: CAR_TAX.periodLabels[payment],
+      discount: selected.discount,
+      driverAfter: selected.driverAfter,
+      eduAfter: selected.eduAfter,
+      payTotal: selected.payTotal,
+      saving: selected.saving,
+      options: options,
+      lumpEligible: lumpEligible,
+      lumpDiscount: lumpDisc,
+      lumpTotal: lumpTotal,
+      ageTable: ageTable
+    };
+  }
+
+  /* =====================================================================
+   * 36. 연말정산 인적공제·자녀세액공제 계산기 (2026·2027년 귀속 · 소득세법 §50·§51·§59의2)
+   *    - 기본공제: 본인·배우자·부양가족 1명당 연 150만 원 [§50]
+   *      · 소득요건: 연간 소득금액 100만 원 이하 (근로소득만 있는 자는 총급여 500만 원 이하)
+   *      · 나이요건: 직계존속 60세 이상, 직계비속·형제자매 20세 이하 (장애인은 나이 제한 없음)
+   *    - 추가공제 [§51]: 경로우대(70세 이상) 1명당 100만 / 장애인 1명당 200만 /
+   *      부녀자 50만 (종합소득금액 3,000만 원 이하 여성 근로자) / 한부모 100만 (배우자 없음 + 부양 자녀)
+   *      · 부녀자·한부모 중복 시 한부모만 적용
+   *    - 인적공제 한도: 인적공제 합계액이 종합소득금액을 초과하면 초과분은 공제하지 않음 [§50②]
+   *    - 자녀세액공제 [§59의2①]: 1명 25만 / 2명 55만 / 3명 이상 55만 + 2명 초과 1명당 40만
+   *      · 나이요건(2026~2029년 특례): 2026년 귀속 9세 이상, 2027년 10세 이상, 2028년 11세, 2029년 12세
+   *        (2017년생은 특례 연령기준 미적용)
+   *    - 출산·입양 세액공제 [§59의2③]: 해당 과세기간 출산·입양 신고 순서 기준
+   *      첫째 30만 / 둘째 50만 / 셋째 이상 70만 원
+   *    - 절세 추정: 인적공제 × 한계세율(지방소득세 10% 포함), 세액공제 × 1.1 (국세 + 지방소득세 감소 효과)
+   * ===================================================================== */
+
+  var FAMILY_DEDUCTION = {
+    basicPerPerson: 1500000,
+    senior: 1000000,
+    disabled: 2000000,
+    femaleHead: 500000,
+    singleParent: 1000000,
+    femaleIncomeLimit: 30000000,
+    childAgeByYear: { '2026': 9, '2027': 10, '2028': 11, '2029': 12 },
+    childCredit: { one: 250000, two: 550000, thirdBase: 550000, thirdExtra: 400000 },
+    birth: { none: 0, first: 300000, second: 500000, third: 700000 },
+    localRate: 0.10
+  };
+
+  function familyChildCredit(count) {
+    var n = Math.floor(nonNeg(count));
+    if (n <= 0) { return 0; }
+    if (n === 1) { return FAMILY_DEDUCTION.childCredit.one; }
+    if (n === 2) { return FAMILY_DEDUCTION.childCredit.two; }
+    return FAMILY_DEDUCTION.childCredit.thirdBase + FAMILY_DEDUCTION.childCredit.thirdExtra * (n - 2);
+  }
+
+  /**
+   * calcFamilyDeduction(input)
+   * input: {
+   *   gross: 60000000,          // 총급여
+   *   year: '2026' | '2027',    // 귀속 연도 (자녀세액공제 나이 기준)
+   *   spouse: true,             // 배우자 (기본공제)
+   *   parents: 2,               // 직계존속 60세 이상 수 (기본공제)
+   *   children: 1,              // 직계비속 20세 이하 수 (기본공제)
+   *   siblings: 0,              // 형제자매 수 (기본공제)
+   *   others: 0,                // 기타 부양가족 (위탁아동·수급자 등)
+   *   elderly: 2,               // 70세 이상 경로우대 수 (기본공제대상자 중)
+   *   disabled: 0,              // 장애인 수 (기본공제대상자 중)
+   *   femaleHead: false,        // 부녀자 공제 해당
+   *   singleParent: false,      // 한부모 공제 해당
+   *   childCreditCount: 1,      // 자녀세액공제 대상 자녀 수
+   *   birthCredit: 'none' | 'first' | 'second' | 'third'  // 출산·입양 자녀 순번
+   * }
+   */
+  function calcFamilyDeduction(input) {
+    input = input || {};
+    var gross = nonNeg(input.gross);
+    var year = String(input.year || '2026');
+    if (!FAMILY_DEDUCTION.childAgeByYear[year]) { year = '2026'; }
+    var spouse = !!input.spouse;
+    var parents = Math.floor(nonNeg(input.parents));
+    var children = Math.floor(nonNeg(input.children));
+    var siblings = Math.floor(nonNeg(input.siblings));
+    var others = Math.floor(nonNeg(input.others));
+    var elderly = Math.floor(nonNeg(input.elderly));
+    var disabled = Math.floor(nonNeg(input.disabled));
+    var femaleHead = !!input.femaleHead;
+    var singleParent = !!input.singleParent;
+    var childCreditCount = Math.floor(nonNeg(input.childCreditCount));
+    var birthKey = FAMILY_DEDUCTION.birth[input.birthCredit] !== undefined ? input.birthCredit : 'none';
+
+    var basicCount = 1 + (spouse ? 1 : 0) + parents + children + siblings + others;
+    var basicDeduction = basicCount * FAMILY_DEDUCTION.basicPerPerson;
+    var incomeAmount = Math.max(0, gross - earnedIncomeDeduction(gross));  // 근로소득금액(종합소득금액)
+
+    // 추가공제
+    var elderlyDeduction = elderly * FAMILY_DEDUCTION.senior;
+    var disabledDeduction = disabled * FAMILY_DEDUCTION.disabled;
+    var femaleEligible = femaleHead && gross > 0 && incomeAmount <= FAMILY_DEDUCTION.femaleIncomeLimit;
+    var femaleDeduction = femaleEligible ? FAMILY_DEDUCTION.femaleHead : 0;
+    var singleEligible = singleParent && !spouse && children > 0;
+    var singleDeduction = singleEligible ? FAMILY_DEDUCTION.singleParent : 0;
+    var familyDeduction = singleEligible ? singleDeduction : femaleDeduction;
+    var familyType = singleEligible ? 'singleParent' : (femaleEligible ? 'femaleHead' : 'none');
+    var additionalDeduction = elderlyDeduction + disabledDeduction + familyDeduction;
+    var personalDeduction = basicDeduction + additionalDeduction;       // 인적공제 합계
+
+    var cappedDeduction = gross > 0 ? Math.min(personalDeduction, incomeAmount) : personalDeduction;
+    var limitApplied = personalDeduction > cappedDeduction;
+
+    // 세액공제
+    var childCredit = familyChildCredit(childCreditCount);
+    var birthCredit = FAMILY_DEDUCTION.birth[birthKey];
+    var taxCreditTotal = childCredit + birthCredit;
+
+    // 절세 효과 추정
+    var taxableEstimate = Math.max(0, incomeAmount - cappedDeduction);
+    var marginalRate = bracketRate(taxableEstimate);
+    var incomeTaxSaving = roundWon(cappedDeduction * marginalRate);
+    var deductionSaving = roundWon(incomeTaxSaving * (1 + FAMILY_DEDUCTION.localRate));
+    var creditSaving = roundWon(taxCreditTotal * (1 + FAMILY_DEDUCTION.localRate));
+    var totalSaving = deductionSaving + creditSaving;
+
+    var childTable = [];
+    for (var n = 1; n <= 5; n++) { childTable.push({ count: n, credit: familyChildCredit(n) }); }
+
+    return {
+      year: year,
+      childAgeMin: FAMILY_DEDUCTION.childAgeByYear[year],
+      gross: roundWon(gross),
+      incomeAmount: roundWon(incomeAmount),
+      spouse: spouse,
+      parents: parents,
+      children: children,
+      siblings: siblings,
+      others: others,
+      basicCount: basicCount,
+      basicDeduction: roundWon(basicDeduction),
+      elderly: elderly,
+      elderlyDeduction: roundWon(elderlyDeduction),
+      disabled: disabled,
+      disabledDeduction: roundWon(disabledDeduction),
+      femaleHead: femaleHead,
+      femaleEligible: femaleEligible,
+      singleParent: singleParent,
+      singleEligible: singleEligible,
+      familyType: familyType,
+      familyDeduction: roundWon(familyDeduction),
+      additionalDeduction: roundWon(additionalDeduction),
+      personalDeduction: roundWon(personalDeduction),
+      cappedDeduction: roundWon(cappedDeduction),
+      limitApplied: limitApplied,
+      childCreditCount: childCreditCount,
+      childCredit: roundWon(childCredit),
+      birthCreditType: birthKey,
+      birthCredit: roundWon(birthCredit),
+      taxCreditTotal: roundWon(taxCreditTotal),
+      marginalRate: marginalRate,
+      incomeTaxSaving: incomeTaxSaving,
+      deductionSaving: deductionSaving,
+      creditSaving: creditSaving,
+      totalSaving: totalSaving,
+      childTable: childTable
+    };
+  }
+
+  /* =====================================================================
    * 공개 API
    * ===================================================================== */
 
@@ -5399,6 +5933,9 @@
     BROKER_TAX: BROKER_TAX,
     WORK_CREDIT: WORK_CREDIT,
     ANNUAL_LEAVE: ANNUAL_LEAVE,
+    PROPERTY_GAINS: PROPERTY_GAINS,
+    CAR_TAX: CAR_TAX,
+    FAMILY_DEDUCTION: FAMILY_DEDUCTION,
     // 함수
     getChannel: getChannel,
     calcSeller: calcSeller,
@@ -5440,6 +5977,9 @@
     calcBrokerTax: calcBrokerTax,
     calcWorkCredit: calcWorkCredit,
     calcAnnualLeave: calcAnnualLeave,
+    calcPropertyGains: calcPropertyGains,
+    calcCarTax: calcCarTax,
+    calcFamilyDeduction: calcFamilyDeduction,
     // 보조
     unemploymentDays: unemploymentDays,
     monthlyPaymentOf: monthlyPaymentOf,
@@ -5471,6 +6011,11 @@
     dividendFireMonths: dividendFireMonths,
     btStandardRatePct: btStandardRatePct,
     alDaysForYears: alDaysForYears,
+    pgRate1: pgRate1,
+    pgRate2Hold: pgRate2Hold,
+    pgRate2Reside: pgRate2Reside,
+    carTaxUnit: carTaxUnit,
+    familyChildCredit: familyChildCredit,
     wcPhaseOf: wcPhaseOf
   };
 
