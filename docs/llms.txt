@@ -42,11 +42,15 @@
 - [자동차세 계산기](https://janghoik1.github.io/Web-Programming/car-tax.html): 자동차세 계산기 — 배기량별 cc당 80·140·200원·지방교육세 30%·차령 경감 50%·1월/3월/6월/9월 연납 공제 5%·전기차 정액 10만 원·연세액 10만 원 이하 일괄 고지
 - [연말정산 인적공제·자녀세액공제 계산기](https://janghoik1.github.io/Web-Programming/family-deduction.html): 연말정산 인적공제·자녀세액공제 계산기 — 기본공제 150만·경로우대 100만·장애인 200만·부녀자 50만·한부모 100만·자녀세액 25/55/95만·출산입양 30/50/70만·인적공제 한도
 
-## 유료 상품 — 리틀리·크티 스토어 판매 중 11종
+## 유료 상품 — 리틀리·크티 스토어 판매 중 15종
 
 - 머니툴스 스토어(리틀리): https://litt.ly/moneytools
 - 머니툴스 스토어(크티): https://ctee.kr/place/moneytools/store
 - 허브 스토어 목록: https://janghoik1.github.io/Web-Programming/#store
+- [2027 급여명세서 4대보험 퇴직금 연차 통합 마스터](https://litt.ly/moneytools/sale/YcwBdCB): 급여대장 180행 4대보험·소득세·실수령·회사부담 자동 + 퇴직금·퇴직소득세·연차·급여명세서 출력 (9시트·수식 8,682) — 리틀리·크티 스토어 판매 중 (9,900원부터) · 크티 https://ctee.kr/item/store/144099
+- [2027 스마트 자동결산 엑셀 가계부](https://litt.ly/moneytools/sale/TFa7YJ8): 거래 800행 → 월별 자동결산·고정비·순자산·연말정산 카드 25% 문턱·목표 저축 시뮬레이션 (9시트·수식 3,877) — 리틀리·크티 스토어 판매 중 (9,900원부터) · 크티 https://ctee.kr/item/store/144055
+- [2027 주식·ETF 매매일지 배당 양도세 통합 마스터](https://litt.ly/moneytools/sale/bdGsOBd): 매매일지 150행 평균단가·실현손익 자동 + 배당 캘린더 80행 + 해외주식 양도세 250만 원 공제 모의 (8시트·수식 4,124) — 리틀리·크티 스토어 판매 중 (9,900원부터) · 크티 https://ctee.kr/item/store/144043
+- [2027 보고서·제안서·사업계획서 한글 컴포넌트 100종](https://litt.ly/moneytools/sale/Uk4GCL6): 표지·목차·간지·콜아웃·비교표·전략 프레임워크·KPI 카드 100종(HWPX·HWP·PDF 104쪽) + 3색 테마 — 리틀리·크티 스토어 판매 중 (9,900원부터) · 크티 https://ctee.kr/item/store/143995
 - [2027 한능검 심화 핵심요약노트 + OX 자동채점 엑셀](https://litt.ly/moneytools/sale/quduwy2): 전범위 핵심요약 PDF 38쪽 + OX 120문항 자동채점 엑셀(시대별·유형별 정답률) + 연표 포스터 — 리틀리·크티 스토어 판매 중 (9,000원부터) · 크티 https://ctee.kr/item/store/142663
 - [2027 영어면접 50문항 답변 템플릿 + 면접 트래커](https://litt.ly/moneytools/sale/KchMu6M): STAR 빈칸 템플릿 PDF 31쪽 + 50문항 트래커 엑셀 7시트 + 영문 전용 Playbook — 리틀리·크티 스토어 판매 중 (19,000원부터) · 크티 https://ctee.kr/item/store/142679
 - [2027 토익스피킹 2주완성 만능답변틀 + 점수트래커](https://litt.ly/moneytools/sale/PYMbdr9): 11문항 만능답변틀 PDF 27쪽 + 14일 체크리스트·점수트래커 엑셀 6시트 — 리틀리·크티 스토어 판매 중 (15,000원부터) · 크티 https://ctee.kr/item/store/142686
