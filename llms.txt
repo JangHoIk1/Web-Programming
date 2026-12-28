@@ -42,6 +42,23 @@
 - [자동차세 계산기](https://janghoik1.github.io/Web-Programming/car-tax.html): 자동차세 계산기 — 배기량별 cc당 80·140·200원·지방교육세 30%·차령 경감 50%·1월/3월/6월/9월 연납 공제 5%·전기차 정액 10만 원·연세액 10만 원 이하 일괄 고지
 - [연말정산 인적공제·자녀세액공제 계산기](https://janghoik1.github.io/Web-Programming/family-deduction.html): 연말정산 인적공제·자녀세액공제 계산기 — 기본공제 150만·경로우대 100만·장애인 200만·부녀자 50만·한부모 100만·자녀세액 25/55/95만·출산입양 30/50/70만·인적공제 한도
 
+## 유료 상품 — 리틀리·크티 스토어 판매 중 11종
+
+- 머니툴스 스토어(리틀리): https://litt.ly/moneytools
+- 머니툴스 스토어(크티): https://ctee.kr/place/moneytools/store
+- 허브 스토어 목록: https://janghoik1.github.io/Web-Programming/#store
+- [2027 한능검 심화 핵심요약노트 + OX 자동채점 엑셀](https://litt.ly/moneytools/sale/quduwy2): 전범위 핵심요약 PDF 38쪽 + OX 120문항 자동채점 엑셀(시대별·유형별 정답률) + 연표 포스터 — 리틀리·크티 스토어 판매 중 (9,000원부터) · 크티 https://ctee.kr/item/store/142663
+- [2027 영어면접 50문항 답변 템플릿 + 면접 트래커](https://litt.ly/moneytools/sale/KchMu6M): STAR 빈칸 템플릿 PDF 31쪽 + 50문항 트래커 엑셀 7시트 + 영문 전용 Playbook — 리틀리·크티 스토어 판매 중 (19,000원부터) · 크티 https://ctee.kr/item/store/142679
+- [2027 토익스피킹 2주완성 만능답변틀 + 점수트래커](https://litt.ly/moneytools/sale/PYMbdr9): 11문항 만능답변틀 PDF 27쪽 + 14일 체크리스트·점수트래커 엑셀 6시트 — 리틀리·크티 스토어 판매 중 (15,000원부터) · 크티 https://ctee.kr/item/store/142686
+- [2027 B2B 한글 HWP 서식 13종 + 자동계산 엑셀](https://litt.ly/moneytools/sale/YklyCPy): 견적·거래명세·발주·지출결의 등 HWP 13종(HWPX·HWP·PDF) + 자동계산 엑셀 마스터 9시트 — 리틀리·크티 스토어 판매 중 (29,000원부터) · 크티 https://ctee.kr/item/store/142691
+- [2027 전기기사 필기 핵심공식 요약노트 + OX 자동채점](https://litt.ly/moneytools/sale/W3vzkkq): 5과목 핵심공식 요약 PDF 31쪽 + OX 120문항 자동채점 엑셀 6시트 + 시험 전날 1장 요약 — 리틀리·크티 스토어 판매 중 (15,000원부터) · 크티 https://ctee.kr/item/store/142701
+- [2027 포트폴리오·경력기술서 AI 프롬프트 키트](https://litt.ly/moneytools/sale/toxqexd): 포트폴리오·경력기술서 PDF 32쪽 + STAR 매핑 엑셀 7시트 + HWP 서식 3종 — 리틀리·크티 스토어 판매 중 (29,000원부터) · 크티 https://ctee.kr/item/store/142730
+- [만년형 노션 가계부 템플릿 + 자동결산 엑셀](https://litt.ly/moneytools/sale/5Ze4Ldt): 노션 가계부 CSV 4종 + KR/EN 템플릿 + 자동결산 엑셀 8시트(수식 2,059·차트 7) — 리틀리·크티 스토어 판매 중 (15,000원부터) · 크티 https://ctee.kr/item/store/142738
+- [2027 외식업·카페 메뉴원가·배달수익·재고 마스터](https://litt.ly/moneytools/sale/fNmsFQ0): 초간편 1분 메뉴 원가표 3시트 + 통합마스터 7시트(배달앱 8채널·BEP·재고발주·차트 12개) — 리틀리·크티 스토어 판매 중 (15,000원부터) · 크티 https://ctee.kr/item/store/142746
+- [2027 건설현장 위험성평가·안전관리 마스터](https://litt.ly/moneytools/sale/r4kOO6z): 간편 작성판 3시트 30행(공종별 40건) + 통합마스터 7시트(150행·위험요인 80건·TBM·점검) — 리틀리·크티 스토어 판매 중 (39,000원부터) · 크티 https://ctee.kr/item/store/142755
+- [2027 이커머스 광고 ROAS·손익·재고발주 마스터](https://litt.ly/moneytools/sale/ZHgG7xt): 광고 성과 원장 350행·SKU 마스터 20개·재고 발주점 자동 계산 엑셀 7시트 + 사용가이드 PDF — 리틀리·크티 스토어 판매 중 (29,000원부터) · 크티 https://ctee.kr/item/store/142762
+- [2027 직장인 N잡·부업수익·건보료·종소세 트래커](https://litt.ly/moneytools/sale/X4yN4Ov): N잡 소득·건보료 2,000만 원 경보·종합소득세 계산 트래커 7시트 + 예시 원장 97건 + 가이드 PDF — 리틀리·크티 스토어 판매 중 (29,000원부터) · 크티 https://ctee.kr/item/store/142773
+
 ## 안내
 
 - 허브: https://janghoik1.github.io/Web-Programming/

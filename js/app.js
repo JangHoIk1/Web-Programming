@@ -13,10 +13,14 @@
   var CONFIG = {
     siteUrl: 'https://janghoik1.github.io/Web-Programming/',
     contactEmail: 'bluesky2915@gmail.com', // 문의 이메일 (2026-12-25 교체)
-    // 유료 엑셀 상품 판매 링크 (비워 두면 "준비 중" 토스트가 뜹니다)
+    // 머니툴스 스토어 (검증된 살아 있는 URL만 — placeholder·빈 해시 링크 금지)
+    storeUrl: 'https://litt.ly/moneytools',              // 리틀리 스토어 (1순위)
+    cteeUrl: 'https://ctee.kr/place/moneytools/store',   // 크티 스토어
+    // 유료 엑셀 상품 판매 링크 — 2026-12-28 실측 확인 (모두 HTTP 200)
     productLinks: {
-      kmong: '',    // 예: 'https://kmong.com/gig/123456'
-      gumroad: ''   // 예: 'https://yourname.gumroad.com/l/seller-margin-2027'
+      kmong: 'https://kmong.com/gig/912344',             // 크몽 판매 중 — 쇼핑몰 정산 CSV 대조 자동화(49,000원부터)
+      littly: 'https://litt.ly/moneytools',              // 리틀리 스토어 루트
+      ctee: 'https://ctee.kr/place/moneytools/store'     // 크티 스토어 루트
     },
     // 제휴 링크 (비워 두면 각 서비스 홈페이지로 연결)
     affiliateLinks: {
@@ -112,24 +116,15 @@
       }
     });
 
-    // 유료 상품 CTA
+    // 유료 상품 CTA — data-cta 키에 연결된 살아 있는 링크를 넣고, 없으면 스토어 루트로 보낸다 (빈 해시 링크·미연결 토스트 금지)
     qsa('[data-cta]').forEach(function (a) {
       var key = a.getAttribute('data-cta');
       if (key === 'upsell-inline') { return; } // 페이지 내 #product 이동
-      var url = CONFIG.productLinks[key];
-      if (url) {
-        a.setAttribute('href', url);
-        a.setAttribute('target', '_blank');
-        a.setAttribute('rel', 'noopener sponsored');
-        var note = $('product-link-note');
-        if (note) { note.textContent = '※ 구매 링크는 새 창에서 열립니다. 결제 전 상품 구성과 환불 규정을 확인하세요.'; }
-      } else {
-        a.setAttribute('href', '#product');
-        a.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          showToast('판매 링크가 아직 연결되지 않았습니다. 실무 엑셀·자격증 PDF·HWP 서식은 litt.ly/moneytools 에서 확인하세요.');
-        });
-      }
+      var url = CONFIG.productLinks[key] || CONFIG.storeUrl;
+      if (!url) { return; }
+      a.setAttribute('href', url);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', key === 'kmong' ? 'noopener sponsored' : 'noopener');
     });
 
     // 제휴 링크

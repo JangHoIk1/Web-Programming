@@ -800,6 +800,40 @@ input:focus, select:focus {
 .upsell-sub { font-size: 13px; color: #cfe0ff; line-height: 1.45; }
 .upsell-arrow { margin-left: auto; font-size: 24px; font-weight: 700; flex-shrink: 0; }
 
+/* ---------- 계산기별 관련 유료 엑셀 카드 (리틀리·크티 딥링크) ---------- */
+.related-card {
+  margin-top: 16px;
+  padding: 18px 20px 16px;
+  background: linear-gradient(110deg, #0f1f4b, #1d4ed8 70%, #0e7490);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.related-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.related-badge {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.related-status {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22); color: #a7f3d0; border: 1px solid rgba(110, 231, 183, 0.45);
+}
+.related-status.pending { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(253, 230, 138, 0.45); }
+.related-line { margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: #dbe7ff; }
+.related-line strong { color: #fff; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+.related-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.related-actions .btn { padding: 11px 16px; font-size: 14px; }
+.related-card .btn-primary { background: #fff; color: #16357a; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); }
+.related-card .btn-primary:hover { background: #eaf1ff; }
+.related-card .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #e8eefc; border-color: rgba(255, 255, 255, 0.35); }
+.related-card .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+.related-note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: #b8c9ea; }
+
 /* ---------- Product section ---------- */
 .section-dark {
   background:
@@ -949,7 +983,35 @@ input:focus, select:focus {
 .aff-card h3 { font-size: 19px; font-weight: 800; }
 .aff-card p { font-size: 13.5px; color: var(--ink-2); flex: 1; }
 .aff-card .btn { align-self: flex-start; margin-top: 4px; }
+
+/* ---------- 허브 유료 스토어 목록 (판매 중 11종) ---------- */
+.store-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 14px; }
+.store-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.store-card h3 { font-size: 16.5px; font-weight: 800; line-height: 1.4; }
+.store-card p { font-size: 13px; color: var(--ink-2); flex: 1; line-height: 1.55; }
+.store-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.store-actions .btn { padding: 11px 13px; font-size: 13px; border-radius: 10px; align-self: auto; margin-top: 0; }
+.store-card .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
+.store-card .btn-primary:hover { background: var(--primary-dark); }
+.store-card .btn-outline { background: #fff; }
 .disclosure {
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--bg-alt);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  line-height: 1.5;
+}
+.store-note {
   font-size: 12.5px;
   color: var(--muted);
   background: var(--bg-alt);
@@ -1267,6 +1329,7 @@ input:focus, select:focus {
   .product-layout { grid-template-columns: 1fr; gap: 28px; }
   .product-mock { max-width: 520px; }
   .aff-grid { grid-template-columns: 1fr 1fr; }
+  .store-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 760px) {
@@ -1305,6 +1368,13 @@ input:focus, select:focus {
   .upsell-arrow { display: none; }
   .upsell-body strong { font-size: 15px; }
   .upsell-sub { font-size: 12.5px; }
+
+  .related-card { padding: 14px 16px 14px; }
+  .related-line { font-size: 14px; }
+  .related-line strong { font-size: 15px; }
+  .related-actions { flex-direction: column; align-items: stretch; }
+  .related-actions .btn { width: 100%; }
+  .store-grid { grid-template-columns: 1fr; }
 
   .aff-grid { grid-template-columns: 1fr; }
   .product-cta { flex-direction: column; align-items: stretch; }
