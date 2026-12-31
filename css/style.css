@@ -996,6 +996,8 @@ input:focus, select:focus {
   gap: 8px;
   box-shadow: var(--shadow-sm);
 }
+.store-card.is-featured { border-color: #bfdbfe; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.10); }
+.store-card.is-featured .aff-tag { color: #fff; background: var(--primary); }
 .store-card h3 { font-size: 16.5px; font-weight: 800; line-height: 1.4; }
 .store-card p { font-size: 13px; color: var(--ink-2); flex: 1; line-height: 1.55; }
 .store-actions { display: flex; flex-wrap: wrap; gap: 8px; }
