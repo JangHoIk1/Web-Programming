@@ -31,6 +31,86 @@
   };
 
   /* =====================================================================
+   * 계산 결과 직후 CTA 1순위 매핑 — 2027-01-01 라이브 확인 URL
+   * (정적 .result-upsell 이 없는 페이지에서만 initResultUpsell 이 같은 내용을 삽입)
+   * ===================================================================== */
+  // 계산기 파일명 → 결과 직후 CTA 1순위 (2027-01-01 라이브 확인 URL)
+  var RESULT_CTA = {
+  'seller.html':            { ho:82, name:'해외 구매대행 마진 실행 키트', price:'49,000원부터', url:'https://litt.ly/moneytools/sale/yvWfSba',
+                              line:'이 마진 계산, 주문 100건·상품 100행은 엑셀이 대신합니다' },
+  'yearend.html':           { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'환급액 확인 끝 — 급여명세서·4대보험은 한 파일로' },
+  'salary.html':            { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'매달 실수령액, 180행 급여대장·급여명세서 출력까지' },
+  'severance.html':         { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'퇴직금·연차·4대보험을 9시트 통합마스터로' },
+  'loan.html':              { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'월 상환액을 가계부에 넣으면 월별 자동결산으로 흐름이 보입니다' },
+  'savings.html':           { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'배당·이자는 매매 150행·배당 80행 원장으로 — 세금까지 자동' },
+  'housing.html':           { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'청약·비상금 목표를 순자산·목표 저축 시뮬레이션으로' },
+  'auto.html':              { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'할부·유지비까지 가계부 월별 자동결산으로' },
+  'gift.html':              { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'증여세 계산 뒤 양도·배당 절세를 한 원장에서 관리' },
+  'unemployment.html':      { ho:75, name:'취업 자소서·면접 답변 실전 키트', price:'19,000원부터', url:'https://litt.ly/moneytools/sale/80UVq59',
+                              line:'실업급여 기간에 면접 답변까지 준비하려면' },
+  'refinance.html':         { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'갈아탄 뒤 월 절감액, 가계부 월별 결산으로 추적' },
+  'yearend2027.html':       { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'카드·의료비 공제, 급여명세서와 함께 정리' },
+  'tax2027.html':           { ho:12, name:'직장인 N잡 부업 건보료·종소세 트래커', price:'29,000원', url:'https://litt.ly/moneytools/sale/X4yN4Ov',
+                              line:'건보료 2,000만 원 경보·종소세 예비금까지' },
+  'jeonse.html':            { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'전세대출·월세를 가계부 월별 결산으로' },
+  'insurance.html':         { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'4대보험·연차·퇴직금을 9시트로 자동' },
+  'pension.html':           { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'연금저축 세액공제 확인 뒤 배당·양도세를 한 원장으로' },
+  'parttime.html':          { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'알바 급여도 급여명세서·4대보험 형식으로' },
+  'dsr.html':               { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'대출 한도와 함께 월 상환 흐름까지' },
+  'capital-gains.html':     { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'매매 150행·배당 80행, 해외주식 양도세 자동' },
+  'inheritance.html':       { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'상속세 계산 뒤 양도·배당 절세를 한 원장으로' },
+  'card-deduction.html':    { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'카드 내역을 가계부에 넣으면 공제·목표 저축까지' },
+  'compound.html':          { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'복리 계산을 매매·배당 일지로 이어서' },
+  'jeonse-ins.html':        { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'보증금·대출·현금을 가계부 월별 결산으로 관리' },
+  'mortgage-early.html':    { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'중도상환 후 월 현금흐름을 가계부로' },
+  'retirement-pension.html':{ ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'퇴직금·퇴직소득세·연차를 9시트 통합마스터로' },
+  'jeonse-loan.html':       { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'전세대출 이자를 월 지출에 넣어 가계부로 관리' },
+  'gift-tax.html':          { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'증여·양도·배당 절세를 한 원장에서' },
+  'vat-seller.html':        { ho:84, name:'국내 위탁판매 소싱 마진 키트', price:'39,000원부터', url:'https://litt.ly/moneytools/sale/2rqgOfj',
+                              line:'간이·일반 부가세를 상품 100개 마진으로 자동 계산' },
+  'pay-convert.html':       { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'시급 계산을 급여명세서·4대보험까지' },
+  'dividend-fire.html':     { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'목표 배당금을 배당 캘린더 80행 원장으로' },
+  'broker-tax.html':        { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'취득세·대출·관리비를 가계부 월별 결산으로' },
+  'work-credit.html':       { ho:12, name:'직장인 N잡 부업 건보료·종소세 트래커', price:'29,000원', url:'https://litt.ly/moneytools/sale/X4yN4Ov',
+                              line:'장려금·부업 소득·종소세를 한 파일로' },
+  'annual-leave.html':      { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'연차·퇴직금·4대보험 9시트 자동' },
+  'property-gains.html':    { ho:25, name:'주식·ETF 매매일지 배당 양도세', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/bdGsOBd',
+                              line:'양도세·배당 절세를 한 원장에서' },
+  'car-tax.html':           { ho:26, name:'스마트 자동결산 엑셀 가계부', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/TFa7YJ8',
+                              line:'자동차세·할부·유지비를 가계부로' },
+  'family-deduction.html':  { ho:27, name:'급여·4대보험·퇴직금·연차 통합마스터', price:'9,900원부터', url:'https://litt.ly/moneytools/sale/YcwBdCB',
+                              line:'인적공제·급여명세서를 한 번에 정리' }
+};
+
+  /* =====================================================================
    * 유틸
    * ===================================================================== */
   function $(id) { return document.getElementById(id); }
@@ -4435,6 +4515,31 @@
     onScroll();
   }
 
+  // 계산 결과 직후 슬림 CTA — 정적 HTML이 이미 있으면 그대로 두고, 없을 때만 RESULT_CTA 로 삽입
+  function initResultUpsell() {
+    var file = (location.pathname || '').split('/').pop() || '';
+    var cta = RESULT_CTA[file];
+    if (!cta || qs('.result-upsell')) { return; }
+    var basis = qs('.basis-box');
+    if (!basis || !basis.parentNode) { return; }
+    var box = document.createElement('div');
+    box.className = 'result-upsell';
+    var span = document.createElement('span');
+    var strong = document.createElement('strong');
+    strong.textContent = cta.line + ' →';
+    span.appendChild(strong);
+    span.appendChild(document.createTextNode(' ' + cta.name));
+    var link = document.createElement('a');
+    link.className = 'btn btn-primary';
+    link.href = cta.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '리틀리에서 보기 · ' + cta.price + ' →';
+    box.appendChild(span);
+    box.appendChild(link);
+    basis.parentNode.insertBefore(box, basis);
+  }
+
   function init() {
     initConfig();
     initNumberInputs();
@@ -4474,6 +4579,7 @@
     initPropertyGains();
     initCarTax();
     initFamilyDeduction();
+    initResultUpsell();
     initHubFilter();
     initToTop();
   }
