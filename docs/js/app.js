@@ -2053,17 +2053,22 @@
   function readPartTimeInput() {
     var yEl = qs('input[name="pt-year"]:checked');
     var tEl = qs('input[name="pt-paytype"]:checked');
+    var fEl = qs('input[name="pt-fratetype"]:checked');
     return {
       year: yEl ? yEl.value : '2026',
       hourlyWage: numVal($('pt-wage')),
       hoursPerDay: $('pt-hours') ? parseFloat($('pt-hours').value) : 0,
       daysPerWeek: $('pt-days') ? parseFloat($('pt-days').value) : 0,
-      payType: tEl ? tEl.value : 'employee'
+      payType: tEl ? tEl.value : 'employee',
+      freelanceRate: fEl ? fEl.value : 'standard'
     };
   }
 
   function updatePartTime() {
     var r = E.calcPartTime(readPartTimeInput());
+
+    var rateField = $('pt-fratetype-field');
+    if (rateField) { rateField.hidden = (r.payType !== 'freelance'); }
 
     text($('pt-badge'), r.year + '년 · 시급 ' + won(r.hourlyWage) + ' · 최저임금 ' + won(r.minWage) + ' 대비 ' + pct(r.wageRatio, 1));
 
@@ -2071,7 +2076,7 @@
     if (r.weeklyHolidayEligible) {
       text($('res-pt-holiday-sub'), '주휴 ' + hoursText(r.weeklyHolidayHours) + ' × 시급 ' + won(r.hourlyWage) + ' · 월 ' + won(r.monthlyHolidayPay));
     } else if (r.payType === 'freelance') {
-      text($('res-pt-holiday-sub'), '프리랜서(3.3%)는 근로자가 아니라 주휴수당 대상이 아닙니다');
+      text($('res-pt-holiday-sub'), '프리랜서(' + r.freelanceRatePct + '%)는 근로자가 아니라 주휴수당 대상이 아닙니다');
     } else {
       text($('res-pt-holiday-sub'), '주 ' + hoursText(r.weeklyHours) + ' → 15시간 미만이라 대상 아님');
     }
@@ -2083,7 +2088,7 @@
     text($('res-pt-net'), won(r.netMonthly));
     var dedText;
     if (r.deductionType === 'insurance') { dedText = '4대보험 ' + won(r.deduction.total) + ' 공제 후'; }
-    else if (r.deductionType === 'freelance') { dedText = '3.3% 원천징수 ' + won(r.deduction.total) + ' 차감 후'; }
+    else if (r.deductionType === 'freelance') { dedText = r.freelanceRatePct + '% 원천징수 ' + won(r.deduction.total) + ' 차감 후'; }
     else { dedText = '공제 없음 (초단시간)'; }
     text($('res-pt-net-sub'), dedText + ' · 연 ' + won(r.netAnnual));
 
@@ -2099,7 +2104,8 @@
     } else if (r.payType === 'freelance') {
       alertEl.hidden = false;
       alertEl.className = 'alert';
-      alertEl.textContent = '3.3% 사업소득(프리랜서)은 근로자가 아니어서 주휴수당·최저임금 적용 대상이 아닙니다. 소득세 3% + 지방소득세 0.3%를 원천징수합니다.';
+      alertEl.textContent = '프리랜서(' + r.freelanceRatePct + '% 사업소득)는 근로자가 아니어서 주휴수당·최저임금 적용 대상이 아닙니다. 소득세 ' + r.freelanceIncomePct + '% + 지방소득세 ' + r.freelanceLocalPct + '%를 원천징수합니다.'
+        + (r.freelanceRate === 'standard' ? ' 2027년 1월 1일 지급분부터 일반 인적용역은 2.2%입니다(예외 직종·2026년 지급분은 3.3%).' : '');
     } else if (!r.insuranceApplicable) {
       alertEl.hidden = false;
       alertEl.className = 'alert';
@@ -2128,6 +2134,13 @@
     text($('res-pt-health'), r.deduction.health > 0 ? '−' + won(r.deduction.health) : '0원 (가입 대상 아님)');
     text($('res-pt-ltc'), r.deduction.ltc > 0 ? '−' + won(r.deduction.ltc) : '0원 (가입 대상 아님)');
     text($('res-pt-employment'), r.deduction.employment > 0 ? '−' + won(r.deduction.employment) : '0원 (가입 대상 아님)');
+    if (r.payType === 'freelance') {
+      text($('res-pt-incometax-label'), '소득세 (' + r.freelanceRatePct + '% 중 ' + r.freelanceIncomePct + '%)');
+      text($('res-pt-localtax-label'), '지방소득세 (' + r.freelanceLocalPct + '%)');
+    } else {
+      text($('res-pt-incometax-label'), '소득세 (프리랜서 원천징수 시 2.2%)');
+      text($('res-pt-localtax-label'), '지방소득세 (프리랜서 원천징수 시 0.2%)');
+    }
     text($('res-pt-incometax'), r.deduction.incomeTax > 0 ? '−' + won(r.deduction.incomeTax) : '—');
     text($('res-pt-localtax'), r.deduction.localTax > 0 ? '−' + won(r.deduction.localTax) : '—');
     text($('res-pt-deduction'), '−' + won(r.deduction.total));

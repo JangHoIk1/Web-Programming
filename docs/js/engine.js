@@ -2387,7 +2387,13 @@
       '2026': { pension: 0.0475, health: 0.03595, ltcRatio: 0.1314, employment: 0.0090 },
       '2027': { pension: 0.0500, health: 0.03595, ltcRatio: 0.1390, employment: 0.0100 }
     },
-    freelance: { incomeTax: 0.03, localTax: 0.003, total: 0.033 }
+    // 프리랜서(인적용역 사업소득) 원천징수 — 소득세법 §129①3, 법률 제22151호(2026.12.22 공포, 2027.1.1 시행)·부칙 §16
+    //   2027.1.1 지급분부터 일반 인적용역: 소득세 2% + 지방소득세 0.2% = 2.2%
+    //   예외 직종(의료보건 용역·보험모집인·방문판매원·음료품 계약배달원 등)과 2026년 지급분: 3% + 0.3% = 3.3% 유지
+    freelance: {
+      standard:  { incomeTax: 0.02, localTax: 0.002, total: 0.022, pct: 2.2, incomePct: 2, localPct: 0.2 },
+      exception: { incomeTax: 0.03, localTax: 0.003, total: 0.033, pct: 3.3, incomePct: 3, localPct: 0.3 }
+    }
   };
 
   /**
@@ -2397,7 +2403,8 @@
    *   hourlyWage: 10320,      // 시급 (원)
    *   hoursPerDay: 8,         // 1일 소정근로시간
    *   daysPerWeek: 5,         // 주 근무일수
-   *   payType: 'employee' | 'freelance'
+   *   payType: 'employee' | 'freelance',
+   *   freelanceRate: 'standard' (기본 · 2027.1.1 지급분부터 2.2%) | 'exception' (예외 직종·2026년 지급분 3.3%)
    * }
    * 계산 규칙:
    *   주 소정근로시간 = 1일 시간 × 주 근무일수
@@ -2405,7 +2412,7 @@
    *   주급(세전) = 시급 × 주 소정근로시간 + 주휴수당
    *   월급(세전) = (시급 × 주 소정근로시간 + 주휴수당) × 365 ÷ 84
    *   근로자 4대보험(월 60시간 이상): 국민연금·건강보험·장기요양·고용보험 근로자 부담
-   *   프리랜서(3.3%): 월급 × 3.3% 원천징수 (주휴수당 없음)
+   *   프리랜서: 월급 × 원천징수율 (기본 2.2% = 2% + 0.2%, 예외 직종·2026년 지급분 3.3% = 3% + 0.3%) · 주휴수당 없음
    */
   function calcPartTime(input) {
     input = input || {};
@@ -2417,6 +2424,8 @@
     var daysPerWeek = Math.min(7, nonNeg(input.daysPerWeek));
     var payType = input.payType === 'freelance' ? 'freelance' : 'employee';
     var isEmployee = payType === 'employee';
+    var freelanceRate = input.freelanceRate === 'exception' ? 'exception' : 'standard';
+    var fr = PARTTIME.freelance[freelanceRate];
 
     var weeklyHours = hoursPerDay * daysPerWeek;
     var monthlyHours = weeklyHours * PARTTIME.weeksPerMonth;
@@ -2453,8 +2462,8 @@
         deductionType = 'none';
       }
     } else {
-      deduction.incomeTax = roundWon(monthlyGross * PARTTIME.freelance.incomeTax);
-      deduction.localTax = roundWon(monthlyGross * PARTTIME.freelance.localTax);
+      deduction.incomeTax = roundWon(monthlyGross * fr.incomeTax);
+      deduction.localTax = roundWon(monthlyGross * fr.localTax);
       deduction.total = deduction.incomeTax + deduction.localTax;
       deductionType = 'freelance';
     }
@@ -2473,7 +2482,11 @@
       hoursPerDay: hoursPerDay,
       daysPerWeek: daysPerWeek,
       payType: payType,
-      payTypeName: isEmployee ? '근로자 (4대보험)' : '프리랜서 (3.3% 사업소득)',
+      payTypeName: isEmployee ? '근로자 (4대보험)' : '프리랜서 (' + fr.pct + '% 사업소득)',
+      freelanceRate: isEmployee ? null : freelanceRate,
+      freelanceRatePct: isEmployee ? 0 : fr.pct,
+      freelanceIncomePct: isEmployee ? 0 : fr.incomePct,
+      freelanceLocalPct: isEmployee ? 0 : fr.localPct,
       weeklyHours: weeklyHours,
       monthlyHours: roundWon(monthlyHours),
       weeklyHolidayEligible: weeklyHolidayEligible,
